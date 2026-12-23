@@ -2,6 +2,7 @@
 // Copyright (C) 2026 UroborosCompany
 
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using UMC.Core.FFmpeg;
 using UMC.Core.Media;
@@ -270,8 +271,9 @@ public sealed partial class MediaConverter(FfmpegTools tools)
 
     private static async Task DeleteAsync(string path)
     {
-        // Антивирус может ненадолго удержать файл сразу после остановки ffmpeg.
-        for (var attempt = 1; ; attempt++)
+        // Сразу после остановки ffmpeg файл может держать антивирус: обычно меньше 0,1 с, но на занятом компьютере и несколько секунд.
+        var time = Stopwatch.StartNew();
+        while (true)
         {
             try
             {
@@ -280,7 +282,7 @@ public sealed partial class MediaConverter(FfmpegTools tools)
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                if (attempt == 10)
+                if (time.Elapsed > TimeSpan.FromSeconds(10))
                 {
                     return;
                 }

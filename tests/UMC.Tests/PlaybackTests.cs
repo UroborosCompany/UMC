@@ -9,9 +9,6 @@ using Xunit;
 
 namespace UMC.Tests;
 
-/// <summary>Эти тесты сверяются с настоящими часами, поэтому не идут одновременно с кодированием видео из других тестов.</summary>
-[CollectionDefinition(nameof(PlaybackTests), DisableParallelization = true)]
-[Collection(nameof(PlaybackTests))]
 public class PlaybackTests(SampleMedia samples)
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -58,29 +55,43 @@ public class PlaybackTests(SampleMedia samples)
     [InlineData(0.5)]
     public async Task Plays_in_step_with_the_sound(double speed)
     {
+        var time = new ManualTime();
         FakeSound? sound = null;
-        using var player = new MediaPlayer(samples.RequireTools(), () => sound = new FakeSound());
+        using var player = new MediaPlayer(samples.RequireTools(), () => sound = new FakeSound(time), time);
         player.Open(await MakeAsync());
         player.Speed = speed;
         player.Seek(TimeSpan.FromSeconds(1));
         player.Play();
-        await TickAsync(player, () => player.Position > TimeSpan.FromSeconds(1.2));
+        await PlayAsync(() => player.Position > TimeSpan.FromSeconds(1.2));
 
-        var watch = Stopwatch.StartNew();
         var from = player.Position;
-        await TickAsync(player, () => watch.Elapsed > TimeSpan.FromSeconds(1));
-        Assert.InRange((player.Position - from).TotalSeconds, (speed * watch.Elapsed.TotalSeconds) - 0.2, (speed * watch.Elapsed.TotalSeconds) + 0.2);
-        Assert.InRange(Brightness(player), (player.Position.TotalSeconds * 50) - 10, (player.Position.TotalSeconds * 50) + 5);
+        var start = time.Now;
+        await PlayAsync(() => time.Now - start >= TimeSpan.FromSeconds(1));
+        Assert.Equal(speed, (player.Position - from).TotalSeconds, 0.1);
         Assert.Equal(1 + (sound!.Played.TotalSeconds * speed), player.Position.TotalSeconds, 0.12);
 
         player.Pause();
         var stopped = player.Position;
-        await Task.Delay(300, Token);
+        time.Advance(TimeSpan.FromMilliseconds(300));
         Assert.Equal(stopped, player.Position);
         player.Play();
         Assert.Equal(stopped, player.Position);
-        await TickAsync(player, () => player.Position > stopped);
+        await PlayAsync(() => player.Position > stopped);
         Assert.InRange((player.Position - stopped).TotalSeconds, 0, 0.1);
+
+        // Время стоит, пока ffmpeg не отдаст кадр и звук для этого места: занятый компьютер на результат не влияет.
+        async Task PlayAsync(Func<bool> until)
+        {
+            while (!until())
+            {
+                time.Advance(TimeSpan.FromMilliseconds(20));
+                await TickAsync(player, () => player.Frame is not null && sound!.HasReserve && FrameLag() < 10);
+                Assert.True(FrameLag() > -5, $"Кадр обогнал время на {-FrameLag() / 50} с.");
+            }
+        }
+
+        // Одна секунда видео – 50 единиц яркости.
+        double FrameLag() => (player.Position.TotalSeconds * 50) - Brightness(player);
     }
 
     [Fact]
@@ -103,7 +114,7 @@ public class PlaybackTests(SampleMedia samples)
     public async Task Goes_on_without_a_lost_sound_device()
     {
         FakeSound? sound = null;
-        using var player = new MediaPlayer(samples.RequireTools(), () => sound = new FakeSound());
+        using var player = new MediaPlayer(samples.RequireTools(), () => sound = new FakeSound(TimeProvider.System));
         player.Open(await MakeAsync());
         player.Play();
         await TickAsync(player, () => player.Position > TimeSpan.FromSeconds(0.5));
@@ -207,13 +218,18 @@ public class PlaybackTests(SampleMedia samples)
     }
 
     /// <summary>Устройство, которое играет с правильной скоростью, но беззвучно. Время, как в Windows, идёт ступеньками.</summary>
-    private sealed class FakeSound : IAudioOutput
+    private sealed class FakeSound(TimeProvider time) : IAudioOutput
     {
-        private readonly Stopwatch _clock = new();
         private readonly Lock _lock = new();
         private long _written;
+        private long _started;
+        private TimeSpan _before;
+        private bool _isOn;
 
         public bool IsBroken { get; set; }
+
+        /// <summary>Звука хватит ещё на 100 мс.</summary>
+        public bool HasReserve => _written - (Played.TotalSeconds * IAudioOutput.BytesPerSecond) > IAudioOutput.BytesPerSecond / 10;
 
         public TimeSpan Played
         {
@@ -221,7 +237,7 @@ public class PlaybackTests(SampleMedia samples)
             {
                 lock (_lock)
                 {
-                    var time = TimeSpan.FromMilliseconds(Math.Floor(_clock.Elapsed.TotalMilliseconds / 10) * 10);
+                    var time = TimeSpan.FromMilliseconds(Math.Floor(Elapsed.TotalMilliseconds / 10) * 10);
                     var written = TimeSpan.FromSeconds((double)_written / IAudioOutput.BytesPerSecond);
                     return time < written ? time : written;
                 }
@@ -248,10 +264,33 @@ public class PlaybackTests(SampleMedia samples)
             }
         }
 
-        public void Pause() => _clock.Stop();
+        private TimeSpan Elapsed => _isOn ? _before + time.GetElapsedTime(_started) : _before;
 
-        public void Resume() => _clock.Start();
+        public void Pause()
+        {
+            _before = Elapsed;
+            _isOn = false;
+        }
 
-        public void Dispose() => _clock.Stop();
+        public void Resume()
+        {
+            _before = Elapsed;
+            _started = time.GetTimestamp();
+            _isOn = true;
+        }
+
+        public void Dispose() => Pause();
+    }
+
+    /// <summary>Часы, которые идут, только когда их двигают.</summary>
+    private sealed class ManualTime : TimeProvider
+    {
+        public TimeSpan Now { get; private set; }
+
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        public override long GetTimestamp() => Now.Ticks;
+
+        public void Advance(TimeSpan by) => Now += by;
     }
 }

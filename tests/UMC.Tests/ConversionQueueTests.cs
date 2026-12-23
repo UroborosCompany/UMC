@@ -56,10 +56,18 @@ public class ConversionQueueTests(SampleMedia samples)
         await WaitAsync(() => item.Progress is not null);
 
         queue.PauseAll();
-        await Task.Delay(700, Token);
-        var (position, elapsed) = (item.Progress!.Position, item.Elapsed);
-        await Task.Delay(1200, Token);
-        Assert.Equal((position, elapsed), (item.Progress!.Position, item.Elapsed));
+        var elapsed = item.Elapsed;
+        // На занятом компьютере отчёты, отправленные до паузы, доходят с опозданием: ждём, пока они закончатся.
+        TimeSpan position;
+        var checks = 0;
+        do
+        {
+            Assert.True(++checks <= 10, "На паузе работа продолжается.");
+            position = item.Progress!.Position;
+            await Task.Delay(1200, Token);
+        }
+        while (item.Progress!.Position != position);
+        Assert.Equal((QueueItemState.Running, elapsed), (item.State, item.Elapsed));
 
         queue.Start();
         await WaitAsync(() => item.Progress!.Position > position);

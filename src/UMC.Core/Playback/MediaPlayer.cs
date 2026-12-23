@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Copyright (C) 2026 UroborosCompany
 
-using System.Diagnostics;
 using UMC.Core.FFmpeg;
 using UMC.Core.Media;
 
@@ -12,13 +11,15 @@ namespace UMC.Core.Playback;
 /// обычно из потока окна; он же несколько десятков раз в секунду вызывает <see cref="Tick"/>.
 /// </summary>
 /// <param name="openSound">Открывает звуковое устройство; null, если его нет. Тогда видео идёт по часам.</param>
-public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSound = null) : IDisposable
+/// <param name="time">Часы. Свои нужны тестам, чтобы не зависеть от занятости компьютера.</param>
+public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSound = null, TimeProvider? time = null) : IDisposable
 {
     // Если кадры отстали сильнее, ждём их, а не показываем слайды.
     private static readonly TimeSpan MaxLag = TimeSpan.FromSeconds(0.5);
 
     private readonly Func<IAudioOutput?> _openSound = openSound ?? DefaultSound;
-    private readonly Stopwatch _clock = new();
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    private long _started;
     private MediaInfo? _media;
     private MediaTrack? _video;
     private MediaTrack? _audio;
@@ -51,7 +52,7 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
     {
         get
         {
-            var position = IsPlaying && !_isWaiting ? _anchor + _clock.Elapsed * _speed : _anchor;
+            var position = IsPlaying && !_isWaiting ? _anchor + _time.GetElapsedTime(_started) * _speed : _anchor;
             return position < Duration ? position : Duration;
         }
     }
@@ -226,7 +227,7 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
             }
 
             _isWaiting = false;
-            _clock.Restart();
+            _started = _time.GetTimestamp();
             _sound?.Resume();
         }
 
@@ -268,7 +269,7 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
         if (drift.Duration() > TimeSpan.FromSeconds(0.15))
         {
             _anchor = heard;
-            _clock.Restart();
+            _started = _time.GetTimestamp();
         }
         else
         {

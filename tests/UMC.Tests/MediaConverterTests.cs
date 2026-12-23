@@ -154,6 +154,35 @@ public class MediaConverterTests(SampleMedia samples)
     }
 
     [Fact]
+    public async Task Cancel_waits_for_a_file_held_by_another_program()
+    {
+        var tools = samples.RequireTools();
+        var folder = samples.NewFolder();
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        var job = new ConversionJob
+        {
+            Source = await new MediaReader(tools).ReadAsync(samples.Series, Token),
+            OutputPath = Path.Combine(folder, "a.mp4"),
+            Container = Container.Mp4,
+            Tracks = [new EncodeVideo(0, VideoCodec.H265, new RateControl.Quality(18), EncodingSpeed.Best)],
+        };
+        Task? release = null;
+        var progress = new ProgressLog(() =>
+        {
+            // Так файл держит антивирус: читать и писать можно, удалить нельзя.
+            var held = new FileStream(Assert.Single(Directory.GetFiles(folder)), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            release ??= Task.Delay(TimeSpan.FromSeconds(3), Token).ContinueWith(_ => held.Dispose(), TaskScheduler.Default);
+            cancel.Cancel();
+        });
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => new MediaConverter(tools).RunAsync(job, progress, cancellationToken: cancel.Token));
+
+        Assert.Empty(Directory.GetFileSystemEntries(folder));
+        await release!;
+    }
+
+    [Fact]
     public async Task Error_in_progress_handler_stops_ffmpeg()
     {
         var tools = samples.RequireTools();

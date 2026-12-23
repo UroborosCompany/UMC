@@ -1,0 +1,336 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 UroborosCompany
+
+using System.Diagnostics;
+using UMC.Core.FFmpeg;
+using UMC.Core.Media;
+
+namespace UMC.Core.Playback;
+
+/// <summary>
+/// Плеер на FFmpeg: одна его копия отдаёт кадры, другая звук. Все методы вызываются из одного потока,
+/// обычно из потока окна; он же несколько десятков раз в секунду вызывает <see cref="Tick"/>.
+/// </summary>
+/// <param name="openSound">Открывает звуковое устройство; null, если его нет. Тогда видео идёт по часам.</param>
+public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSound = null) : IDisposable
+{
+    // Если кадры отстали сильнее, ждём их, а не показываем слайды.
+    private static readonly TimeSpan MaxLag = TimeSpan.FromSeconds(0.5);
+
+    private readonly Func<IAudioOutput?> _openSound = openSound ?? DefaultSound;
+    private readonly Stopwatch _clock = new();
+    private MediaInfo? _media;
+    private MediaTrack? _video;
+    private MediaTrack? _audio;
+    private FrameStream? _frames;
+    private SoundStream? _sound;
+    private (int Width, int Height) _view = (640, 360);
+    private TimeSpan _anchor;
+    private TimeSpan _shown;
+    private bool _isWaiting;
+    private bool _needsFrame;
+    private bool _seekAgain;
+    private double _volume = 0.7;
+    private double _speed = 1;
+
+    public MediaInfo? Media => _media;
+
+    /// <summary>Дорожка, которая звучит; null, если звука нет.</summary>
+    public MediaTrack? Audio => _audio;
+
+    public TimeSpan Duration => _media?.Duration ?? TimeSpan.Zero;
+    public bool IsPlaying { get; private set; }
+
+    /// <summary>Нужны вызовы <see cref="Tick"/>: видео идёт или кадр ещё не готов.</summary>
+    public bool IsBusy => IsPlaying || _needsFrame;
+
+    /// <summary>Кадр, который сейчас на экране.</summary>
+    public VideoFrame? Frame { get; private set; }
+
+    public TimeSpan Position
+    {
+        get
+        {
+            var position = IsPlaying && !_isWaiting ? _anchor + _clock.Elapsed * _speed : _anchor;
+            return position < Duration ? position : Duration;
+        }
+    }
+
+    /// <summary>От 0 до 1.</summary>
+    public double Volume
+    {
+        get => _volume;
+        set
+        {
+            _volume = Math.Clamp(value, 0, 1);
+            if (_sound is not null)
+            {
+                _sound.Volume = _volume;
+            }
+        }
+    }
+
+    /// <summary>От 0,5 до 2. Высота голоса не меняется.</summary>
+    public double Speed
+    {
+        get => _speed;
+        set
+        {
+            if (Math.Abs(_speed - value) < 0.001)
+            {
+                return;
+            }
+
+            Hold(Position);
+            _speed = value;
+            StopSound();
+            if (IsPlaying)
+            {
+                StartSound();
+            }
+        }
+    }
+
+    public void Open(MediaInfo media)
+    {
+        Close();
+        _media = media;
+        _video = media.Tracks.FirstOrDefault(t => t.Kind == TrackKind.Video);
+        var sounds = media.Tracks.Where(t => t.Kind == TrackKind.Audio).ToList();
+        _audio = sounds.Find(t => t.IsDefault) ?? sounds.FirstOrDefault();
+        Seek(TimeSpan.Zero);
+    }
+
+    public void Close()
+    {
+        Release();
+        IsPlaying = false;
+        _media = null;
+        _video = _audio = null;
+        Frame = null;
+        Hold(TimeSpan.Zero);
+    }
+
+    /// <summary>Отпускает файл: пока плеер не нужен, видео можно переименовать или удалить. Последний кадр остаётся.</summary>
+    public void Release()
+    {
+        Pause();
+        StopSound();
+        _frames?.Dispose();
+        _frames = null;
+        _needsFrame = _seekAgain = false;
+    }
+
+    /// <summary>Размер места для видео в точках экрана: крупнее распаковывать незачем.</summary>
+    public void SetViewSize(int width, int height)
+    {
+        _view = (Math.Max(16, width), Math.Max(16, height));
+        if (_media is not null && _frames is not null && (_frames.Width, _frames.Height) != FrameSize())
+        {
+            StartFrames(Position);
+        }
+    }
+
+    public void Play()
+    {
+        if (_media is null || IsPlaying)
+        {
+            return;
+        }
+
+        if (Position >= Duration - TimeSpan.FromMilliseconds(100))
+        {
+            Seek(TimeSpan.Zero);
+        }
+
+        IsPlaying = true;
+        Hold(_anchor);
+        if (_frames is null)
+        {
+            StartFrames(_anchor);
+        }
+
+        if (_sound is null)
+        {
+            StartSound();
+        }
+    }
+
+    public void Pause()
+    {
+        if (IsPlaying)
+        {
+            var position = Position;
+            IsPlaying = false;
+            Hold(position);
+            _sound?.Pause();
+        }
+    }
+
+    public void Seek(TimeSpan position)
+    {
+        if (_media is null)
+        {
+            return;
+        }
+
+        Hold(position < TimeSpan.Zero ? TimeSpan.Zero : position > Duration ? Duration : position);
+        StopSound();
+        if (_frames is not null && _needsFrame)
+        {
+            // Пока тянут ползунок, показываем каждый кадр, который успел распаковаться.
+            _seekAgain = true;
+        }
+        else
+        {
+            StartFrames(_anchor);
+        }
+
+        if (IsPlaying)
+        {
+            StartSound();
+        }
+    }
+
+    /// <summary>Двигает время и выбирает кадр.</summary>
+    /// <returns>true, если появился новый <see cref="Frame"/>.</returns>
+    public bool Tick()
+    {
+        if (_media is null)
+        {
+            return false;
+        }
+
+        var hasNew = false;
+        if (_needsFrame && _frames is not null && (!_frames.IsEmpty || _frames.HasEnded))
+        {
+            hasNew = Show(_frames.TakeFirst());
+            _needsFrame = false;
+            if (_seekAgain)
+            {
+                StartFrames(_anchor);
+                return hasNew;
+            }
+        }
+
+        if (!IsPlaying)
+        {
+            return hasNew;
+        }
+
+        if (_isWaiting)
+        {
+            if (_needsFrame || _frames is { IsReady: false } || _sound is { IsReady: false })
+            {
+                return hasNew;
+            }
+
+            _isWaiting = false;
+            _clock.Restart();
+            _sound?.Resume();
+        }
+
+        FollowSound();
+        hasNew |= Show(_frames?.Take(Position));
+        if (Position >= Duration)
+        {
+            Pause();
+        }
+        else if (_frames is { IsEmpty: true, HasEnded: false } && Position - _shown > MaxLag)
+        {
+            Hold(Position);
+            _sound?.Pause();
+        }
+
+        return hasNew;
+    }
+
+    public void Dispose() => Close();
+
+    private static IAudioOutput? DefaultSound() => OperatingSystem.IsWindows() ? WaveOutput.Open() : null;
+
+    /// <summary>Останавливает время в этом месте. Если видео идёт, время снова пойдёт, когда будут готовы и кадры, и звук.</summary>
+    private void Hold(TimeSpan position)
+    {
+        _anchor = position;
+        _isWaiting = IsPlaying;
+    }
+
+    private void FollowSound()
+    {
+        if (_sound?.Position is not { } heard)
+        {
+            return;
+        }
+
+        // Устройство сообщает время ступеньками. Маленькую разницу сглаживаем, большую исправляем сразу.
+        var drift = heard - Position;
+        if (drift.Duration() > TimeSpan.FromSeconds(0.15))
+        {
+            _anchor = heard;
+            _clock.Restart();
+        }
+        else
+        {
+            _anchor += drift * 0.05;
+        }
+    }
+
+    private bool Show(VideoFrame? frame)
+    {
+        if (frame is null)
+        {
+            return false;
+        }
+
+        _frames?.Recycle(Frame);
+        Frame = frame;
+        _shown = frame.Time;
+        return true;
+    }
+
+    private void StartFrames(TimeSpan from)
+    {
+        _frames?.Dispose();
+        _frames = null;
+        _needsFrame = _seekAgain = false;
+        if (_video is null)
+        {
+            return;
+        }
+
+        // В самом конце файла кадров нет, поэтому берём последний.
+        var last = Duration - TimeSpan.FromSeconds(1 / Math.Max(1, _video.FrameRate ?? 25)) * 1.5;
+        from = from > last ? (last > TimeSpan.Zero ? last : TimeSpan.Zero) : from;
+        var (width, height) = FrameSize();
+        _frames = new FrameStream(tools, _media!, _video, from, width, height);
+        _shown = from;
+        _needsFrame = true;
+    }
+
+    private void StartSound()
+    {
+        StopSound();
+        if (_audio is not null && _openSound() is { } output)
+        {
+            _sound = new SoundStream(tools, _media!, _audio, _anchor, _speed, _volume, output);
+        }
+    }
+
+    private void StopSound()
+    {
+        _sound?.Dispose();
+        _sound = null;
+    }
+
+    /// <summary>Наибольший размер с пропорциями видео, который помещается в отведённое место.</summary>
+    private (int Width, int Height) FrameSize()
+    {
+        var height = (double)(_video!.Height ?? 360);
+        var width = (_video.Width ?? 640) * _video.PixelRatio;
+        var scale = Math.Min(1, Math.Min(_view.Width / width, _view.Height / height));
+        return (Even(width * scale), Even(height * scale));
+
+        static int Even(double value) => Math.Max(2, (int)Math.Round(value / 2) * 2);
+    }
+}

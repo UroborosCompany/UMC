@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v6
+        with:
+          path: tools/ffmpeg
+          key: ffmpeg-${{ hashFiles('scripts/Get-FFmpeg.ps1') }}
+      - name: FFmpeg
+        run: ./scripts/Get-FFmpeg.ps1
+        shell: pwsh
+      - name: Сборка
+        run: dotnet build UMC.slnx -c Release
+      - name: Тесты
+        run: dotnet test UMC.slnx -c Release --no-build
+
+  # Установщик и портативная версия: их можно скачать со страницы запуска в разделе Artifacts.
+  package:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v6
+        with:
+          path: tools/ffmpeg
+          key: ffmpeg-${{ hashFiles('scripts/Get-FFmpeg.ps1') }}
+      - name: Сборка
+        run: ./scripts/Build-Release.ps1
+        shell: pwsh
+      - name: Проверка
+        run: ./scripts/Test-Release.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: UrosMovieCore
+          path: artifacts/release/*
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error

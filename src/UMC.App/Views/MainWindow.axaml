@@ -1,0 +1,216 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:UMC.App.Controls"
+        xmlns:res="using:UMC.App.Resources"
+        xmlns:s="using:UMC.App.Services"
+        xmlns:v="using:UMC.App.Views"
+        xmlns:vm="using:UMC.App.ViewModels"
+        x:Class="UMC.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{Binding Title}"
+        Icon="/Assets/umc.ico"
+        Width="1440" Height="860"
+        MinWidth="940" MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="34"
+        WindowDecorations="BorderOnly"
+        DragDrop.AllowDrop="True"
+        Background="{DynamicResource Win}"
+        Foreground="{DynamicResource Text}"
+        FontFamily="{StaticResource AppFont}"
+        FontSize="14">
+  <Window.Styles>
+    <Style Selector="Button.rail">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Height" Value="58" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+    </Style>
+    <Style Selector="Button.rail:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Panel}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="Button.rail c|Icon">
+      <Setter Property="Width" Value="23" />
+      <Setter Property="Height" Value="23" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.rail TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.rail Border.mark">
+      <Setter Property="IsVisible" Value="False" />
+      <Setter Property="Width" Value="3" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Margin" Value="0,15" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Background" Value="{DynamicResource Acc}" />
+    </Style>
+    <Style Selector="Button.rail.current">
+      <Setter Property="Background" Value="{DynamicResource Bg}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="Button.rail.current c|Icon">
+      <Setter Property="Foreground" Value="{DynamicResource Acc}" />
+    </Style>
+    <Style Selector="Button.rail.current Border.mark">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.caption">
+      <Setter Property="Width" Value="46" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Cursor" Value="Arrow" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+    </Style>
+    <Style Selector="Button.caption:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Ctl}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="Button.caption.close:pointerover">
+      <Setter Property="Background" Value="#c42b1c" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.caption c|Icon">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+    </Style>
+  </Window.Styles>
+
+  <Panel Margin="{Binding $parent[Window].OffScreenMargin}">
+    <Grid RowDefinitions="34,*">
+      <!-- Заголовок окна -->
+      <Border Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar">
+        <DockPanel Margin="12,0,0,0">
+          <Image Source="/Assets/logo.png" Width="19" Height="19" RenderOptions.BitmapInterpolationMode="HighQuality" />
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button x:Name="MinimizeButton" Classes="caption" ToolTip.Tip="{x:Static res:Strings.Minimize}"
+                    WindowDecorationProperties.ElementRole="MinimizeButton">
+              <c:Icon Kind="Minimize" StrokeWidth="1.3" />
+            </Button>
+            <Button x:Name="MaximizeButton" Classes="caption" ToolTip.Tip="{x:Static res:Strings.Maximize}"
+                    WindowDecorationProperties.ElementRole="MaximizeButton">
+              <c:Icon Kind="Maximize" StrokeWidth="1.3" />
+            </Button>
+            <Button x:Name="CloseButton" Classes="caption close" ToolTip.Tip="{x:Static res:Strings.Close}"
+                    WindowDecorationProperties.ElementRole="CloseButton">
+              <c:Icon Kind="Close" StrokeWidth="1.3" />
+            </Button>
+          </StackPanel>
+          <TextBlock Text="{Binding Title}" FontSize="12.5" Margin="9,0,0,0" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <Grid Grid.Row="1" ColumnDefinitions="80,*">
+        <!-- Разделы -->
+        <DockPanel x:Name="Rail" Margin="6,4,6,6">
+          <Image DockPanel.Dock="Top" Source="/Assets/logo.png" Width="50" Height="50" Margin="0,2,0,14"
+                 RenderOptions.BitmapInterpolationMode="HighQuality" />
+          <Button DockPanel.Dock="Top" Classes="rail" Classes.current="{Binding IsConverter}"
+                  Command="{Binding GoCommand}" CommandParameter="{x:Static s:Section.Converter}">
+            <Panel>
+              <Border Classes="mark" />
+              <StackPanel VerticalAlignment="Center" Spacing="4">
+                <c:Icon Kind="Converter" />
+                <TextBlock Text="{x:Static res:Strings.ConverterTitle}" />
+              </StackPanel>
+            </Panel>
+          </Button>
+          <Button DockPanel.Dock="Top" Classes="rail" Classes.current="{Binding IsQueue}"
+                  Command="{Binding GoCommand}" CommandParameter="{x:Static s:Section.Queue}">
+            <Panel>
+              <Border Classes="mark" />
+              <StackPanel VerticalAlignment="Center" Spacing="4">
+                <c:Icon Kind="Queue" />
+                <TextBlock Text="{x:Static res:Strings.QueueTitle}" />
+              </StackPanel>
+              <Border IsVisible="{Binding Queue.HasUnfinished}" Background="{DynamicResource Fill}" CornerRadius="9"
+                      Height="17" MinWidth="17" Padding="4,0" Margin="39,4,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <TextBlock Text="{Binding Queue.Unfinished}" Foreground="White" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+              </Border>
+            </Panel>
+          </Button>
+          <Button DockPanel.Dock="Top" Classes="rail" Classes.current="{Binding IsSubtitles}"
+                  Command="{Binding GoCommand}" CommandParameter="{x:Static s:Section.Subtitles}">
+            <Panel>
+              <Border Classes="mark" />
+              <StackPanel VerticalAlignment="Center" Spacing="4">
+                <c:Icon Kind="Subtitles" />
+                <TextBlock Text="{x:Static res:Strings.SubtitlesTitle}" />
+              </StackPanel>
+            </Panel>
+          </Button>
+          <Button DockPanel.Dock="Bottom" VerticalAlignment="Bottom" Classes="rail" Classes.current="{Binding IsSettings}"
+                  Command="{Binding GoCommand}" CommandParameter="{x:Static s:Section.Settings}">
+            <Panel>
+              <Border Classes="mark" />
+              <StackPanel VerticalAlignment="Center" Spacing="4">
+                <c:Icon Kind="Settings" />
+                <TextBlock Text="{x:Static res:Strings.SettingsTitle}" />
+              </StackPanel>
+            </Panel>
+          </Button>
+          <Panel />
+        </DockPanel>
+
+        <!-- Экраны -->
+        <Border Grid.Column="1" Background="{DynamicResource Bg}" CornerRadius="7,0,0,0" ClipToBounds="True">
+          <Panel>
+            <v:ConverterView DataContext="{Binding Converter}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsConverter}" />
+            <v:QueueView DataContext="{Binding Queue}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsQueue}" />
+            <v:SettingsView DataContext="{Binding Settings}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsSettings}" />
+            <v:SubtitlesView x:Name="Editor" DataContext="{Binding Subtitles}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsSubtitles}" />
+          </Panel>
+        </Border>
+      </Grid>
+
+      <!-- Короткие сообщения -->
+      <ItemsControl Grid.Row="1" ItemsSource="{Binding App.Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="18,18,18,62">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="s:Toast">
+            <Border Background="{DynamicResource Head}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="5"
+                    Padding="14,9" Margin="0,0,0,8" MaxWidth="420" HorizontalAlignment="Right" BoxShadow="{DynamicResource PopupShadow}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="lnk" Content="{Binding Action}" Command="{Binding Run}"
+                        IsVisible="{Binding Action, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
+
+    <!-- Видео на весь экран -->
+    <c:VideoScreen x:Name="FullScreen" Player="{Binding Subtitles.Player}" Caption="{Binding Subtitles.Caption}"
+                   IsActive="{Binding Subtitles.Player.IsFullScreen}" IsVisible="{Binding Subtitles.Player.IsFullScreen}" />
+    <ItemsControl x:Name="FullScreenToasts" IsVisible="{Binding Subtitles.Player.IsFullScreen}" ItemsSource="{Binding App.Toasts}"
+                  HorizontalAlignment="Center" VerticalAlignment="Top" Margin="24" IsHitTestVisible="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="s:Toast">
+          <Border Background="#b0000000" CornerRadius="4" Padding="14,8" Margin="0,0,0,8">
+            <TextBlock Text="{Binding Text}" Foreground="White" />
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- Диалог -->
+    <Border x:Name="Backdrop" Background="#70000000" Margin="0,34,0,0"
+            IsVisible="{Binding App.Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <ContentControl Content="{Binding App.Dialog}" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:DialogViewModel">
+            <v:DialogView />
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </Border>
+  </Panel>
+</Window>

@@ -1,0 +1,35 @@
+# Сборка
+bin/
+obj/
+artifacts/
+publish/
+TestResults/
+*.binlog
+
+# Среды разработки
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Внешние программы (ffmpeg, mkvtoolnix): скачиваются при сборке, в git не хранятся
+/tools/
+
+# Секреты: никогда не попадают в репозиторий
+.env
+.env.*
+*.pfx
+*.p12
+*.snk
+*.key
+*.pem
+secrets.json
+
+# Локальные файлы
+*.log
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store

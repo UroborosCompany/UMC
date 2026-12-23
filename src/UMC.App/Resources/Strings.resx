@@ -1,0 +1,661 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ConverterTitle" xml:space="preserve"><value>Конвертер</value></data>
+  <data name="QueueTitle" xml:space="preserve"><value>Очередь</value></data>
+  <data name="SubtitlesTitle" xml:space="preserve"><value>Субтитры</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Настройки</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>Добавить файлы</value></data>
+  <data name="AddFolder" xml:space="preserve"><value>Добавить папку</value></data>
+  <data name="AddFolderTip" xml:space="preserve"><value>Добавить все видео из папки</value></data>
+  <data name="Remove" xml:space="preserve"><value>Убрать</value></data>
+  <data name="RemoveFileTip" xml:space="preserve"><value>Убрать выбранный файл из списка (Del)</value></data>
+  <data name="Clear" xml:space="preserve"><value>Очистить</value></data>
+  <data name="ClearTip" xml:space="preserve"><value>Очистить список</value></data>
+  <data name="Preset" xml:space="preserve"><value>Пресет</value></data>
+  <data name="PresetSaveTip" xml:space="preserve"><value>Сохранить настройки как пресет</value></data>
+  <data name="PresetOwn" xml:space="preserve"><value>Свои настройки</value></data>
+  <data name="PresetTv" xml:space="preserve"><value>Телевизор: MP4, 4K</value></data>
+  <data name="PresetPhone" xml:space="preserve"><value>Телефон: MP4, 1080p</value></data>
+  <data name="PresetArchive" xml:space="preserve"><value>Архив: MKV без потерь</value></data>
+  <data name="PresetWeb" xml:space="preserve"><value>Сайт: WebM, 1080p</value></data>
+  <data name="PresetMp3" xml:space="preserve"><value>Только звук: MP3</value></data>
+  <data name="PresetSaveTitle" xml:space="preserve"><value>Сохранить пресет</value></data>
+  <data name="PresetName" xml:space="preserve"><value>Название</value></data>
+  <data name="PresetDefaultName" xml:space="preserve"><value>Мой пресет</value></data>
+  <data name="PresetSaved" xml:space="preserve"><value>Пресет «{0}» сохранён</value></data>
+  <data name="DropHere" xml:space="preserve"><value>Перетащите сюда видео, звук или папку</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Перетащите сюда видео</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Подойдут MP4, MKV, MOV, AVI, WMV, WebM, TS и другие форматы.</value></data>
+  <data name="Change" xml:space="preserve"><value>Изменить</value></data>
+  <data name="AddToQueue" xml:space="preserve"><value>Добавить в очередь</value></data>
+  <data name="StartNow" xml:space="preserve"><value>Начать</value></data>
+  <data name="ScopeAll" xml:space="preserve"><value>Для всех файлов</value></data>
+  <data name="ScopeOne" xml:space="preserve"><value>Только для этого</value></data>
+  <data name="Format" xml:space="preserve"><value>Формат</value></data>
+  <data name="Mode" xml:space="preserve"><value>Режим</value></data>
+  <data name="FormatMp4Hint" xml:space="preserve"><value>Открывается почти везде</value></data>
+  <data name="FormatMkvHint" xml:space="preserve"><value>Вмещает любые дорожки и стили субтитров</value></data>
+  <data name="FormatMovHint" xml:space="preserve"><value>Для монтажа и техники Apple</value></data>
+  <data name="FormatWebMHint" xml:space="preserve"><value>Для сайтов и браузеров</value></data>
+  <data name="FormatAviHint" xml:space="preserve"><value>Для старых плееров</value></data>
+  <data name="FormatTsHint" xml:space="preserve"><value>Для телевизионных приставок</value></data>
+  <data name="FormatMp3Hint" xml:space="preserve"><value>Только звук, открывается везде</value></data>
+  <data name="FormatFlacHint" xml:space="preserve"><value>Только звук, без потерь</value></data>
+  <data name="ModeLossless" xml:space="preserve"><value>Без потерь</value></data>
+  <data name="ModeFast" xml:space="preserve"><value>Быстро</value></data>
+  <data name="ModeBalanced" xml:space="preserve"><value>Баланс</value></data>
+  <data name="ModeBest" xml:space="preserve"><value>Качество</value></data>
+  <data name="ModeLosslessHint" xml:space="preserve"><value>Дорожки только копируются. Быстрее всего, качество не меняется.</value></data>
+  <data name="ModeFastHint" xml:space="preserve"><value>Кодирует видеокарта на самой высокой скорости.</value></data>
+  <data name="ModeBalancedHint" xml:space="preserve"><value>Что можно, копируется. Остальное кодирует видеокарта.</value></data>
+  <data name="ModeBestHint" xml:space="preserve"><value>Кодирует процессор: дольше, но файл меньше и чище.</value></data>
+  <data name="KindVideo" xml:space="preserve"><value>Видео</value></data>
+  <data name="KindAudio" xml:space="preserve"><value>Звук</value></data>
+  <data name="KindSubtitles" xml:space="preserve"><value>Субтитры</value></data>
+  <data name="Codec" xml:space="preserve"><value>Кодек</value></data>
+  <data name="CopyIfPossible" xml:space="preserve"><value>Копия, если можно</value></data>
+  <data name="EncodesWith" xml:space="preserve"><value>Кодирует</value></data>
+  <data name="Auto" xml:space="preserve"><value>Авто</value></data>
+  <data name="Processor" xml:space="preserve"><value>Процессор</value></data>
+  <data name="Quality" xml:space="preserve"><value>Качество</value></data>
+  <data name="QualityByBitrate" xml:space="preserve"><value>задаётся битрейтом</value></data>
+  <data name="QualityHigh" xml:space="preserve"><value>почти как исходник</value></data>
+  <data name="QualityGood" xml:space="preserve"><value>хорошее</value></data>
+  <data name="QualityEconomy" xml:space="preserve"><value>экономное</value></data>
+  <data name="QualitySmall" xml:space="preserve"><value>маленький файл</value></data>
+  <data name="Bitrate" xml:space="preserve"><value>Битрейт</value></data>
+  <data name="BitrateByQuality" xml:space="preserve"><value>По качеству</value></data>
+  <data name="BitrateOwn" xml:space="preserve"><value>Свой…</value></data>
+  <data name="BitrateTitle" xml:space="preserve"><value>Свой битрейт видео</value></data>
+  <data name="BitrateLabel" xml:space="preserve"><value>Битрейт, кбит/с</value></data>
+  <data name="BitrateHint" xml:space="preserve"><value>1000 кбит/с = 1 Мбит/с. Чем больше, тем лучше картинка и крупнее файл.</value></data>
+  <data name="BitrateRange" xml:space="preserve"><value>Введите число от 100 до 200 000.</value></data>
+  <data name="FrameSize" xml:space="preserve"><value>Размер кадра</value></data>
+  <data name="AsSource" xml:space="preserve"><value>Как в исходном</value></data>
+  <data name="FrameRate" xml:space="preserve"><value>Кадров в секунду</value></data>
+  <data name="Channels" xml:space="preserve"><value>Каналы</value></data>
+  <data name="Stereo" xml:space="preserve"><value>Стерео</value></data>
+  <data name="WhatToDo" xml:space="preserve"><value>Что сделать</value></data>
+  <data name="SubtitlesKeep" xml:space="preserve"><value>Оставить дорожками</value></data>
+  <data name="SubtitlesBurn" xml:space="preserve"><value>Вшить в картинку</value></data>
+  <data name="SubtitlesSide" xml:space="preserve"><value>Сохранить рядом, .srt</value></data>
+  <data name="SubtitlesRemove" xml:space="preserve"><value>Убрать</value></data>
+  <data name="SubtitlesBurnHint" xml:space="preserve"><value>Вшитые субтитры видны везде, но видео придётся перекодировать.</value></data>
+  <data name="SubtitlesHint" xml:space="preserve"><value>Править текст и время можно на вкладке «Субтитры».</value></data>
+  <data name="NoVideoHint" xml:space="preserve"><value>Видео в этот формат не входит.</value></data>
+  <data name="CopiedByBitrateHint" xml:space="preserve"><value>Битрейт исходника не больше выбранного, поэтому видео копируется.</value></data>
+  <data name="CopiedHint" xml:space="preserve"><value>Видео копируется, поэтому качество настраивать не нужно.</value></data>
+  <data name="InSource" xml:space="preserve"><value>В исходном файле</value></data>
+  <data name="InResult" xml:space="preserve"><value>В готовом {0}</value></data>
+  <data name="CopyTrack" xml:space="preserve"><value>Копировать</value></data>
+  <data name="EncodeTrack" xml:space="preserve"><value>Перекодировать</value></data>
+  <data name="SideFile" xml:space="preserve"><value>Отдельный файл</value></data>
+  <data name="AutoCopy" xml:space="preserve"><value>Авто: копия</value></data>
+  <data name="AutoEncode" xml:space="preserve"><value>Авто: в {0}</value></data>
+  <data name="AutoText" xml:space="preserve"><value>Авто: в текст</value></data>
+  <data name="AutoBurn" xml:space="preserve"><value>Авто: в картинку</value></data>
+  <data name="AutoSide" xml:space="preserve"><value>Авто: в файл</value></data>
+  <data name="AutoRemove" xml:space="preserve"><value>Авто: убрать</value></data>
+  <data name="LockedCopy" xml:space="preserve"><value>Копия</value></data>
+  <data name="LockedText" xml:space="preserve"><value>В текст</value></data>
+  <data name="LockedSide" xml:space="preserve"><value>В файл</value></data>
+  <data name="LockedEncode" xml:space="preserve"><value>В {0}</value></data>
+  <data name="DoNotTake" xml:space="preserve"><value>Не брать</value></data>
+  <data name="WillNotEnter" xml:space="preserve"><value>Не войдёт</value></data>
+  <data name="DoesNotFit" xml:space="preserve"><value>Не подходит</value></data>
+  <data name="CodecNotIn" xml:space="preserve"><value>{0} не бывает в {1}</value></data>
+  <data name="Unchanged" xml:space="preserve"><value>без изменений</value></data>
+  <data name="FewPlayers" xml:space="preserve"><value>откроют не все плееры</value></data>
+  <data name="Lossless" xml:space="preserve"><value>без потерь</value></data>
+  <data name="InPicture" xml:space="preserve"><value>В картинке</value></data>
+  <data name="AlwaysVisible" xml:space="preserve"><value>видны всегда</value></data>
+  <data name="OnlyOneBurned" xml:space="preserve"><value>вшить можно одну дорожку</value></data>
+  <data name="ImageSubtitles" xml:space="preserve"><value>картинки сохраняет только MKV</value></data>
+  <data name="OnlyOneAudio" xml:space="preserve"><value>в звуковом файле одна дорожка</value></data>
+  <data name="HdrToSdr" xml:space="preserve"><value>HDR станет обычным видео</value></data>
+  <data name="TextFormat" xml:space="preserve"><value>Текст</value></data>
+  <data name="TextKept" xml:space="preserve"><value>весь текст на месте</value></data>
+  <data name="StylesLost" xml:space="preserve"><value>стили ASS пропадут</value></data>
+  <data name="StylesSimplified" xml:space="preserve"><value>стили ASS упростятся</value></data>
+  <data name="DefaultTrackTip" xml:space="preserve"><value>Дорожка по умолчанию</value></data>
+  <data name="OpenEditorTip" xml:space="preserve"><value>Открыть в редакторе субтитров</value></data>
+  <data name="TakeTrack" xml:space="preserve"><value>{0}: взять в готовый файл</value></data>
+  <data name="OwnSettings" xml:space="preserve"><value>свои настройки</value></data>
+  <data name="InQueue" xml:space="preserve"><value>в очереди</value></data>
+  <data name="NotFor" xml:space="preserve"><value>не подходит для {0}</value></data>
+  <data name="OnlyAudioIn" xml:space="preserve"><value>только звук, {0}</value></data>
+  <data name="NoEncodingIn" xml:space="preserve"><value>без перекодирования, {0}</value></data>
+  <data name="SayNeedsEncoding" xml:space="preserve"><value>**{0} нельзя положить в {1} без перекодирования.**</value></data>
+  <data name="SayCodecNotAllowed" xml:space="preserve"><value>**{0} в {1} не бывает.** Выберите другой кодек или формат.</value></data>
+  <data name="SayNothing" xml:space="preserve"><value>**В файл ничего не войдёт.** Отметьте хотя бы одну дорожку или выберите другой формат.</value></data>
+  <data name="SayCopied" xml:space="preserve"><value>**Видео копируется как есть.** Качество не изменится, готово примерно за {0}.</value></data>
+  <data name="SayAudioOnly" xml:space="preserve"><value>**Останется только звук.** Готово примерно за {0}.</value></data>
+  <data name="SayNoVideo" xml:space="preserve"><value>**Видео не войдёт в файл.** Готово примерно за {0}.</value></data>
+  <data name="SayEncoded" xml:space="preserve"><value>**Видео перекодируется: {0}.** Работает {1}, примерно {2}.</value></data>
+  <data name="ProcessorWorks" xml:space="preserve"><value>процессор</value></data>
+  <data name="UseMkv" xml:space="preserve"><value>Взять MKV</value></data>
+  <data name="CodecAuto" xml:space="preserve"><value>Кодек «Авто»</value></data>
+  <data name="FilesForms" xml:space="preserve"><value>файл|файла|файлов</value></data>
+  <data name="FilesTotal" xml:space="preserve"><value>{0} {1}, примерно {2}</value></data>
+  <data name="AllQueued" xml:space="preserve"><value>Все файлы уже в очереди</value></data>
+  <data name="FileRemoved" xml:space="preserve"><value>{0} убран из списка</value></data>
+  <data name="ListCleared" xml:space="preserve"><value>Список очищен</value></data>
+  <data name="Undo" xml:space="preserve"><value>Вернуть</value></data>
+  <data name="FolderAdded" xml:space="preserve"><value>Из папки добавлено: {0}</value></data>
+  <data name="FolderEmpty" xml:space="preserve"><value>В папке нет видео и звука</value></data>
+  <data name="CannotRead" xml:space="preserve"><value>Не удалось открыть {0}: это не видео и не звук или файл повреждён</value></data>
+  <data name="Reading" xml:space="preserve"><value>Читаю файлы…</value></data>
+  <data name="QueuedCount" xml:space="preserve"><value>В очередь добавлено: {0} {1}</value></data>
+  <data name="OpenQueue" xml:space="preserve"><value>Открыть очередь</value></data>
+  <data name="FilterVideo" xml:space="preserve"><value>Видео и звук</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Все файлы</value></data>
+  <data name="Pause" xml:space="preserve"><value>Приостановить</value></data>
+  <data name="Resume" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="Stop" xml:space="preserve"><value>Остановить</value></data>
+  <data name="StopTip" xml:space="preserve"><value>Остановить всё и вернуть задачи в ожидание</value></data>
+  <data name="RetryErrors" xml:space="preserve"><value>Повторить ошибки</value></data>
+  <data name="RetryErrorsTip" xml:space="preserve"><value>Повторить задачи с ошибками</value></data>
+  <data name="RemoveDone" xml:space="preserve"><value>Убрать готовые</value></data>
+  <data name="RemoveDoneTip" xml:space="preserve"><value>Убрать готовые задачи</value></data>
+  <data name="FilterAllTasks" xml:space="preserve"><value>Все</value></data>
+  <data name="FilterRunning" xml:space="preserve"><value>В работе</value></data>
+  <data name="FilterWaiting" xml:space="preserve"><value>Ждут</value></data>
+  <data name="FilterDone" xml:space="preserve"><value>Готово</value></data>
+  <data name="FilterFailed" xml:space="preserve"><value>Ошибки</value></data>
+  <data name="ColumnFrame" xml:space="preserve"><value>Кадр</value></data>
+  <data name="ColumnFile" xml:space="preserve"><value>Файл</value></data>
+  <data name="ColumnTask" xml:space="preserve"><value>Задача</value></data>
+  <data name="ColumnProgress" xml:space="preserve"><value>Ход</value></data>
+  <data name="ColumnSpeed" xml:space="preserve"><value>Скорость</value></data>
+  <data name="ColumnLeft" xml:space="preserve"><value>Осталось</value></data>
+  <data name="ColumnSize" xml:space="preserve"><value>Размер</value></data>
+  <data name="QueueEmpty" xml:space="preserve"><value>Очередь пуста</value></data>
+  <data name="QueueEmptyText" xml:space="preserve"><value>Добавьте файлы на вкладке «Конвертер».</value></data>
+  <data name="OpenConverter" xml:space="preserve"><value>Открыть конвертер</value></data>
+  <data name="NoSuchTasks" xml:space="preserve"><value>Таких задач сейчас нет</value></data>
+  <data name="NoTasks" xml:space="preserve"><value>Задач нет</value></data>
+  <data name="AllFinished" xml:space="preserve"><value>Все задачи закончены</value></data>
+  <data name="PausedLeft" xml:space="preserve"><value>Пауза. Осталось примерно {0}</value></data>
+  <data name="LeftUntil" xml:space="preserve"><value>Осталось примерно {0}, закончится в {1}</value></data>
+  <data name="NotStarted" xml:space="preserve"><value>Очередь не запущена. Займёт примерно {0}</value></data>
+  <data name="StartQueue" xml:space="preserve"><value>Запустить</value></data>
+  <data name="Limits" xml:space="preserve"><value>Одновременно: {0}</value></data>
+  <data name="LimitProcessor" xml:space="preserve"><value>процессор {0}</value></data>
+  <data name="LimitOff" xml:space="preserve"><value>выключена</value></data>
+  <data name="FreeSpace" xml:space="preserve"><value>Свободно на {0} {1}</value></data>
+  <data name="AfterQueue" xml:space="preserve"><value>После очереди</value></data>
+  <data name="AfterNothing" xml:space="preserve"><value>Ничего не делать</value></data>
+  <data name="AfterFolder" xml:space="preserve"><value>Открыть папку</value></data>
+  <data name="AfterSleep" xml:space="preserve"><value>Усыпить компьютер</value></data>
+  <data name="AfterShutdown" xml:space="preserve"><value>Выключить компьютер</value></data>
+  <data name="SleepSoon" xml:space="preserve"><value>Компьютер уснёт через {0} с</value></data>
+  <data name="ShutdownSoon" xml:space="preserve"><value>Компьютер выключится через {0} с</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="DoneIn" xml:space="preserve"><value>Готово за {0}</value></data>
+  <data name="DoneTruncated" xml:space="preserve"><value>Готово, но исходник обрывается на {0}</value></data>
+  <data name="WaitTurn" xml:space="preserve"><value>Ждёт своей очереди</value></data>
+  <data name="WaitProcessor" xml:space="preserve"><value>Ждёт процессор</value></data>
+  <data name="WaitCard" xml:space="preserve"><value>Ждёт, когда освободится {0}</value></data>
+  <data name="QueuePaused" xml:space="preserve"><value>Очередь на паузе</value></data>
+  <data name="QueuePausedShort" xml:space="preserve"><value>очередь на паузе</value></data>
+  <data name="Held" xml:space="preserve"><value>на паузе</value></data>
+  <data name="FrameOf" xml:space="preserve"><value>кадр {0} из {1}</value></data>
+  <data name="NoEncoding" xml:space="preserve"><value>Без перекодирования</value></data>
+  <data name="AudioOnlyTask" xml:space="preserve"><value>Только звук</value></data>
+  <data name="DiskOnly" xml:space="preserve"><value>только диск</value></data>
+  <data name="BurnSuffix" xml:space="preserve"><value>, вшить субтитры</value></data>
+  <data name="Fps" xml:space="preserve"><value>{0} к/с</value></data>
+  <data name="MbPerSecond" xml:space="preserve"><value>{0} МБ/с</value></data>
+  <data name="Became" xml:space="preserve"><value>стало {0}</value></data>
+  <data name="WillBe" xml:space="preserve"><value>будет ≈ {0}</value></data>
+  <data name="NotWritten" xml:space="preserve"><value>не записан</value></data>
+  <data name="HoldTip" xml:space="preserve"><value>Приостановить</value></data>
+  <data name="ResumeTip" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="CancelTip" xml:space="preserve"><value>Отменить</value></data>
+  <data name="OpenFolderTip" xml:space="preserve"><value>Открыть папку</value></data>
+  <data name="RemoveFromListTip" xml:space="preserve"><value>Убрать из списка</value></data>
+  <data name="RetryTip" xml:space="preserve"><value>Повторить</value></data>
+  <data name="UpTip" xml:space="preserve"><value>Выше</value></data>
+  <data name="DownTip" xml:space="preserve"><value>Ниже</value></data>
+  <data name="RemoveFromQueueTip" xml:space="preserve"><value>Убрать из очереди</value></data>
+  <data name="TabSpeed" xml:space="preserve"><value>Скорость</value></data>
+  <data name="TabTracks" xml:space="preserve"><value>Дорожки</value></data>
+  <data name="TabLog" xml:space="preserve"><value>Журнал</value></data>
+  <data name="Encoder" xml:space="preserve"><value>Кодировщик</value></data>
+  <data name="EncoderCopy" xml:space="preserve"><value>копирование</value></data>
+  <data name="WillTake" xml:space="preserve"><value>Займёт</value></data>
+  <data name="SourceFile" xml:space="preserve"><value>Исходный файл</value></data>
+  <data name="ResultFile" xml:space="preserve"><value>Готовый файл</value></data>
+  <data name="SavedTo" xml:space="preserve"><value>Сохранится в</value></data>
+  <data name="SavedIn" xml:space="preserve"><value>Сохранён в</value></data>
+  <data name="Took" xml:space="preserve"><value>Заняло</value></data>
+  <data name="AverageSpeed" xml:space="preserve"><value>Средняя скорость</value></data>
+  <data name="Elapsed" xml:space="preserve"><value>Прошло</value></data>
+  <data name="StoppedAt" xml:space="preserve"><value>Остановилась на</value></data>
+  <data name="Written" xml:space="preserve"><value>Записано</value></data>
+  <data name="Nothing" xml:space="preserve"><value>ничего</value></data>
+  <data name="WrittenOf" xml:space="preserve"><value>{0} из ≈ {1}</value></data>
+  <data name="NoGraph" xml:space="preserve"><value>График появится, когда задача начнётся.</value></data>
+  <data name="NoLog" xml:space="preserve"><value>Записи появятся, когда задача начнётся.</value></data>
+  <data name="AverageFps" xml:space="preserve"><value>В среднем {0} к/с, в {1} раза быстрее просмотра</value></data>
+  <data name="CopySpeed" xml:space="preserve"><value>Скорость копирования</value></data>
+  <data name="TimeOf" xml:space="preserve"><value>{0} из {1}</value></data>
+  <data name="LogSource" xml:space="preserve"><value>Источник: {0}</value></data>
+  <data name="LogPlan" xml:space="preserve"><value>План: {0}</value></data>
+  <data name="LogPlanCopy" xml:space="preserve"><value>копируется</value></data>
+  <data name="LogPlanEncode" xml:space="preserve"><value>в {0}</value></data>
+  <data name="LogEncoder" xml:space="preserve"><value>Кодировщик {0}, {1}</value></data>
+  <data name="LogFallback" xml:space="preserve"><value>Видеокарта не справилась, продолжает процессор</value></data>
+  <data name="LogDone" xml:space="preserve"><value>Готово за {0}. {1}</value></data>
+  <data name="LogStopped" xml:space="preserve"><value>Задача остановлена и ждёт запуска</value></data>
+  <data name="LogCleaned" xml:space="preserve"><value>Недописанный файл удалён, остальные задачи продолжаются</value></data>
+  <data name="TracksCopy" xml:space="preserve"><value>копия</value></data>
+  <data name="TracksText" xml:space="preserve"><value>текст</value></data>
+  <data name="TracksInPicture" xml:space="preserve"><value>в картинке</value></data>
+  <data name="TracksSideFile" xml:space="preserve"><value>файл .srt</value></data>
+  <data name="StoppedToast" xml:space="preserve"><value>Задачи остановлены и ждут запуска</value></data>
+  <data name="RemovedDone" xml:space="preserve"><value>Убрано готовых задач: {0}</value></data>
+  <data name="DoneToast" xml:space="preserve"><value>Готово: {0}</value></data>
+  <data name="FailedToast" xml:space="preserve"><value>Ошибка: {0}</value></data>
+  <data name="QueueFinished" xml:space="preserve"><value>Очередь закончена</value></data>
+  <data name="QueueFinishedErrors" xml:space="preserve"><value>Очередь закончена. Задач с ошибками: {0}</value></data>
+  <data name="ErrorUnknown" xml:space="preserve"><value>Не получилось, подробности в журнале</value></data>
+  <data name="ErrorInputNotFound" xml:space="preserve"><value>Исходный файл не найден</value></data>
+  <data name="ErrorInputDamaged" xml:space="preserve"><value>Файл повреждён или не дописан</value></data>
+  <data name="ErrorOutputIsInput" xml:space="preserve"><value>Готовый файл совпадает с исходным</value></data>
+  <data name="ErrorOutputExists" xml:space="preserve"><value>Файл с таким именем уже есть</value></data>
+  <data name="ErrorAccessDenied" xml:space="preserve"><value>Нет доступа к папке для готовых файлов</value></data>
+  <data name="ErrorDiskFull" xml:space="preserve"><value>На диске закончилось место</value></data>
+  <data name="ErrorEncoderFailed" xml:space="preserve"><value>Кодировщик не запустился</value></data>
+  <data name="ErrorTrackNotSupported" xml:space="preserve"><value>Формат не принимает одну из дорожек</value></data>
+  <data name="TabGeneral" xml:space="preserve"><value>Общие</value></data>
+  <data name="TabCards" xml:space="preserve"><value>Видеокарты</value></data>
+  <data name="TabAbout" xml:space="preserve"><value>О программе</value></data>
+  <data name="Language" xml:space="preserve"><value>Язык</value></data>
+  <data name="LanguageRestart" xml:space="preserve"><value>Язык сменится при следующем запуске</value></data>
+  <data name="Theme" xml:space="preserve"><value>Тема</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Тёмная</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Светлая</value></data>
+  <data name="ThemeAuto" xml:space="preserve"><value>Как в Windows</value></data>
+  <data name="OutputFolder" xml:space="preserve"><value>Папка для готовых файлов</value></data>
+  <data name="Choose" xml:space="preserve"><value>Выбрать</value></data>
+  <data name="NextToSource" xml:space="preserve"><value>Рядом с исходным файлом</value></data>
+  <data name="OtherFolder" xml:space="preserve"><value>Другая папка…</value></data>
+  <data name="IfExists" xml:space="preserve"><value>Если файл уже есть</value></data>
+  <data name="ExistsNumber" xml:space="preserve"><value>Добавить номер к имени</value></data>
+  <data name="ExistsAsk" xml:space="preserve"><value>Спросить</value></data>
+  <data name="ExistsReplace" xml:space="preserve"><value>Заменить</value></data>
+  <data name="ExistsSkip" xml:space="preserve"><value>Пропустить</value></data>
+  <data name="ExistsTitle" xml:space="preserve"><value>Файл уже есть</value></data>
+  <data name="ExistsText" xml:space="preserve"><value>В папке уже есть: {0}</value></data>
+  <data name="ExistsMore" xml:space="preserve"><value>{0} и ещё {1}</value></data>
+  <data name="WhenFinished" xml:space="preserve"><value>Когда очередь закончится</value></data>
+  <data name="NotifyShow" xml:space="preserve"><value>Показать уведомление</value></data>
+  <data name="NotifyHide" xml:space="preserve"><value>Ничего не показывать</value></data>
+  <data name="CardsTitle" xml:space="preserve"><value>Чем кодировать видео</value></data>
+  <data name="CardsText" xml:space="preserve"><value>Каждая видеокарта проверяется пробным кадром. Если она не справится, задачу закончит процессор.</value></data>
+  <data name="CheckAgain" xml:space="preserve"><value>Проверить снова</value></data>
+  <data name="HardwareEncoding" xml:space="preserve"><value>Аппаратное кодирование {0}</value></data>
+  <data name="ProcessorNote" xml:space="preserve"><value>Нужен для VP9 и режима «Качество»</value></data>
+  <data name="CardChecking" xml:space="preserve"><value>Проверяю пробным кадром</value></data>
+  <data name="CardWorks" xml:space="preserve"><value>Работает</value></data>
+  <data name="CardOff" xml:space="preserve"><value>Выключена</value></data>
+  <data name="CardMissing" xml:space="preserve"><value>В этом компьютере не найдена</value></data>
+  <data name="CardFailed" xml:space="preserve"><value>Есть, но не кодирует: обновите драйвер</value></data>
+  <data name="ProcessorReady" xml:space="preserve"><value>Готов к работе</value></data>
+  <data name="JobsAtOnce" xml:space="preserve"><value>Задач сразу</value></data>
+  <data name="Less" xml:space="preserve"><value>Меньше</value></data>
+  <data name="More" xml:space="preserve"><value>Больше</value></data>
+  <data name="CardsWork" xml:space="preserve"><value>Проверка закончена. Работают: {0}</value></data>
+  <data name="CardsNone" xml:space="preserve"><value>Видеокарт для кодирования нет: работать будет процессор</value></data>
+  <data name="AllCardsOff" xml:space="preserve"><value>Все видеокарты выключены: кодировать будет процессор</value></data>
+  <data name="PreferredCard" xml:space="preserve"><value>Какую видеокарту брать первой</value></data>
+  <data name="PreferredFree" xml:space="preserve"><value>Ту, что свободна</value></data>
+  <data name="IfCardFails" xml:space="preserve"><value>Если видеокарта не справилась</value></data>
+  <data name="FallbackCpu" xml:space="preserve"><value>Повторить на процессоре</value></data>
+  <data name="FallbackStop" xml:space="preserve"><value>Остановить задачу</value></data>
+  <data name="FfmpegBuiltIn" xml:space="preserve"><value>Встроенный, отдельно ставить не нужно</value></data>
+  <data name="ShortestLine" xml:space="preserve"><value>Самая короткая строка</value></data>
+  <data name="ShortestLineHint" xml:space="preserve"><value>Короче отмечаются красным</value></data>
+  <data name="CharsPerSecond" xml:space="preserve"><value>Символов в секунду, не больше</value></data>
+  <data name="CharsPerSecondHint" xml:space="preserve"><value>Быстрее зритель не успеет прочитать</value></data>
+  <data name="CharsPerLine" xml:space="preserve"><value>Символов в одной строке, не больше</value></data>
+  <data name="SaveEncoding" xml:space="preserve"><value>Кодировка при сохранении</value></data>
+  <data name="EncodingSource" xml:space="preserve"><value>Как в исходном файле</value></data>
+  <data name="OpenEncoding" xml:space="preserve"><value>Кодировка при открытии</value></data>
+  <data name="EncodingAuto" xml:space="preserve"><value>Определяется сама</value></data>
+  <data name="Version" xml:space="preserve"><value>Версия {0}</value></data>
+  <data name="AboutText" xml:space="preserve"><value>Конвертер видео и редактор субтитров в одной программе. Меняет формат без лишнего перекодирования, кодирует на процессоре и видеокартах, открывает и сохраняет больше 200 форматов субтитров.</value></data>
+  <data name="Repository" xml:space="preserve"><value>Репозиторий</value></data>
+  <data name="License" xml:space="preserve"><value>Лицензия</value></data>
+  <data name="LicenseName" xml:space="preserve"><value>GNU GPL версии 2</value></data>
+  <data name="Team" xml:space="preserve"><value>Команда</value></data>
+  <data name="ThirdParty" xml:space="preserve"><value>Авторы стороннего кода</value></data>
+  <data name="LicenseText" xml:space="preserve"><value>Текст лицензии</value></data>
+  <data name="Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="Minimize" xml:space="preserve"><value>Свернуть</value></data>
+  <data name="Maximize" xml:space="preserve"><value>Развернуть</value></data>
+  <data name="Seconds" xml:space="preserve"><value>{0} с</value></data>
+  <data name="Minutes" xml:space="preserve"><value>{0} мин</value></data>
+  <data name="MinutesSeconds" xml:space="preserve"><value>{0} мин {1} с</value></data>
+  <data name="HoursMinutes" xml:space="preserve"><value>{0} ч {1} мин</value></data>
+  <data name="SizeKb" xml:space="preserve"><value>{0} КБ</value></data>
+  <data name="SizeMb" xml:space="preserve"><value>{0} МБ</value></data>
+  <data name="SizeGb" xml:space="preserve"><value>{0} ГБ</value></data>
+  <data name="RateMbit" xml:space="preserve"><value>{0} Мбит/с</value></data>
+  <data name="RateKbit" xml:space="preserve"><value>{0} кбит/с</value></data>
+  <data name="FfmpegMissingTitle" xml:space="preserve"><value>FFmpeg не найден</value></data>
+  <data name="FfmpegMissing" xml:space="preserve"><value>Рядом с программой должна быть папка ffmpeg. Переустановите UrosMovieCore или распакуйте архив целиком.</value></data>
+  <data name="ExitTitle" xml:space="preserve"><value>Закрыть программу?</value></data>
+  <data name="ExitText" xml:space="preserve"><value>Очередь ещё работает. Незаконченные файлы будут удалены, исходные останутся.</value></data>
+  <data name="ExitOk" xml:space="preserve"><value>Остановить и закрыть</value></data>
+  <data name="CannotSave" xml:space="preserve"><value>Не удалось сохранить настройки: {0}</value></data>
+  <data name="Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Apply" xml:space="preserve"><value>Применить</value></data>
+  <data name="Order" xml:space="preserve"><value>Порядок</value></data>
+  <data name="DeviceOff" xml:space="preserve"><value>выкл.</value></data>
+  <data name="UseCard" xml:space="preserve"><value>Использовать {0}</value></data>
+  <data name="MenuFile" xml:space="preserve"><value>_Файл</value></data>
+  <data name="MenuEdit" xml:space="preserve"><value>_Правка</value></data>
+  <data name="MenuTools" xml:space="preserve"><value>_Инструменты</value></data>
+  <data name="MenuSpelling" xml:space="preserve"><value>_Орфография</value></data>
+  <data name="MenuVideo" xml:space="preserve"><value>_Видео</value></data>
+  <data name="MenuTiming" xml:space="preserve"><value>С_инхронизация</value></data>
+  <data name="MenuTranslate" xml:space="preserve"><value>Пе_ревод</value></data>
+  <data name="MenuOptions" xml:space="preserve"><value>П_араметры</value></data>
+  <data name="MenuHelp" xml:space="preserve"><value>_Справка</value></data>
+  <data name="SubNew" xml:space="preserve"><value>Создать</value></data>
+  <data name="SubNewTip" xml:space="preserve"><value>Создать новый файл субтитров (Ctrl+N)</value></data>
+  <data name="SubOpen" xml:space="preserve"><value>Открыть…</value></data>
+  <data name="SubOpenTip" xml:space="preserve"><value>Открыть файл субтитров (Ctrl+O)</value></data>
+  <data name="SubReopen" xml:space="preserve"><value>Открыть в другой кодировке…</value></data>
+  <data name="SubSaveTip" xml:space="preserve"><value>Сохранить субтитры (Ctrl+S)</value></data>
+  <data name="SubSaveAs" xml:space="preserve"><value>Сохранить как…</value></data>
+  <data name="SubBatch" xml:space="preserve"><value>Конвертировать несколько файлов…</value></data>
+  <data name="SubExtract" xml:space="preserve"><value>Извлечь из видео…</value></data>
+  <data name="SubExtractTip" xml:space="preserve"><value>Извлечь субтитры из видео</value></data>
+  <data name="SubSource" xml:space="preserve"><value>Показать как текст</value></data>
+  <data name="SubUndo" xml:space="preserve"><value>Отменить</value></data>
+  <data name="SubRedo" xml:space="preserve"><value>Повторить</value></data>
+  <data name="SubFind" xml:space="preserve"><value>Найти</value></data>
+  <data name="SubFindTip" xml:space="preserve"><value>Найти текст (Ctrl+F)</value></data>
+  <data name="SubReplace" xml:space="preserve"><value>Заменить</value></data>
+  <data name="SubReplaceTip" xml:space="preserve"><value>Найти и заменить (Ctrl+H)</value></data>
+  <data name="SubAddLine" xml:space="preserve"><value>Вставить строку</value></data>
+  <data name="SubDeleteLine" xml:space="preserve"><value>Удалить строку</value></data>
+  <data name="SubFix" xml:space="preserve"><value>Исправить типичные ошибки…</value></data>
+  <data name="SubFixTip" xml:space="preserve"><value>Исправить типичные ошибки (Ctrl+Shift+F)</value></data>
+  <data name="SubSplit" xml:space="preserve"><value>Разделить строку</value></data>
+  <data name="SubMerge" xml:space="preserve"><value>Объединить со следующей</value></data>
+  <data name="SubWrap" xml:space="preserve"><value>Расставить переносы</value></data>
+  <data name="SubUnwrap" xml:space="preserve"><value>Убрать переносы</value></data>
+  <data name="SubSpelling" xml:space="preserve"><value>Проверка орфографии</value></data>
+  <data name="SubExtractVideo" xml:space="preserve"><value>Извлечь субтитры из видео…</value></data>
+  <data name="SubEmbed" xml:space="preserve"><value>Добавить в видео…</value></data>
+  <data name="SubEmbedButton" xml:space="preserve"><value>Добавить в видео</value></data>
+  <data name="SubPlay" xml:space="preserve"><value>Воспроизвести или пауза</value></data>
+  <data name="SubFullScreen" xml:space="preserve"><value>На весь экран</value></data>
+  <data name="SubShift" xml:space="preserve"><value>Сдвинуть все тайм-коды…</value></data>
+  <data name="SubRate" xml:space="preserve"><value>Сменить частоту кадров…</value></data>
+  <data name="SubSetAll" xml:space="preserve"><value>Начало строки здесь, остальные сдвинуть</value></data>
+  <data name="SubTwoPoints" xml:space="preserve"><value>Синхронизация по двум точкам</value></data>
+  <data name="SubTranslate" xml:space="preserve"><value>Автоперевод</value></data>
+  <data name="SubOptions" xml:space="preserve"><value>Настройки субтитров</value></data>
+  <data name="SubLayout" xml:space="preserve"><value>Расположение панелей…</value></data>
+  <data name="SubLayoutTip" xml:space="preserve"><value>Расположение панелей</value></data>
+  <data name="SubKeys" xml:space="preserve"><value>Сочетания клавиш…</value></data>
+  <data name="SubKeysTitle" xml:space="preserve"><value>Сочетания клавиш</value></data>
+  <data name="SubKeysTip" xml:space="preserve"><value>Сочетания клавиш (F1)</value></data>
+  <data name="SubKeysLines" xml:space="preserve"><value>↑ ↓</value></data>
+  <data name="SubKeysLinesText" xml:space="preserve"><value>Предыдущая и следующая строка</value></data>
+  <data name="Later" xml:space="preserve"><value>позже</value></data>
+  <data name="AllFormats" xml:space="preserve"><value>Все форматы…</value></data>
+  <data name="AllFormatsTitle" xml:space="preserve"><value>Все форматы</value></data>
+  <data name="FindFormat" xml:space="preserve"><value>Название или расширение</value></data>
+  <data name="NoSuchFormats" xml:space="preserve"><value>Такого формата нет</value></data>
+  <data name="ColumnNumber" xml:space="preserve"><value>№</value></data>
+  <data name="ColumnStart" xml:space="preserve"><value>Начало</value></data>
+  <data name="ColumnEnd" xml:space="preserve"><value>Конец</value></data>
+  <data name="ColumnDuration" xml:space="preserve"><value>Дл-сть</value></data>
+  <data name="ColumnText" xml:space="preserve"><value>Текст</value></data>
+  <data name="SubEmpty" xml:space="preserve"><value>В файле пока нет строк.</value></data>
+  <data name="SubDrop" xml:space="preserve"><value>Откройте субтитры или видео, либо перетащите их сюда. Чтобы начать с нуля, поставьте видео на нужное место и добавьте строку.</value></data>
+  <data name="Untitled" xml:space="preserve"><value>Без имени</value></data>
+  <data name="TooShort" xml:space="preserve"><value>Показывается {0} с, нужно хотя бы {1} с</value></data>
+  <data name="TooFast" xml:space="preserve"><value>Символов в секунду: {0}, зритель не успеет прочитать</value></data>
+  <data name="SubStatus" xml:space="preserve"><value>{0}, исходная кодировка {1}, сохранится в {2}</value></data>
+  <data name="SubStatusNew" xml:space="preserve"><value>{0}, сохранится в {1}</value></data>
+  <data name="FormatChanged" xml:space="preserve"><value>Формат: {0}. При сохранении получится {1}</value></data>
+  <data name="SubCreated" xml:space="preserve"><value>Создан пустой файл. Отменить можно через Ctrl+Z</value></data>
+  <data name="SubSaved" xml:space="preserve"><value>Сохранено: {0}</value></data>
+  <data name="SubOnlyRead" xml:space="preserve"><value>{0} программа умеет только читать. Субтитры сохранятся в SubRip.</value></data>
+  <data name="SubUnread" xml:space="preserve"><value>Не удалось разобрать строк файла: {0}</value></data>
+  <data name="SubUndone" xml:space="preserve"><value>Действие отменено</value></data>
+  <data name="SubRedone" xml:space="preserve"><value>Действие повторено</value></data>
+  <data name="SubNothingUndo" xml:space="preserve"><value>Больше нечего отменять</value></data>
+  <data name="SubNothingRedo" xml:space="preserve"><value>Больше нечего повторять</value></data>
+  <data name="SubAsText" xml:space="preserve"><value>Файл показан как текст</value></data>
+  <data name="SubAsTable" xml:space="preserve"><value>Показана таблица</value></data>
+  <data name="FilterSubtitles" xml:space="preserve"><value>Субтитры</value></data>
+  <data name="SubOpenError" xml:space="preserve"><value>Не удалось открыть {0}</value></data>
+  <data name="SubErrorUnknown" xml:space="preserve"><value>Это не субтитры, или файл повреждён.</value></data>
+  <data name="SubErrorPictures" xml:space="preserve"><value>В этом файле субтитры хранятся картинками. Чтобы получить текст, их нужно распознавать, а этого программа пока не умеет.</value></data>
+  <data name="SubErrorTooLarge" xml:space="preserve"><value>Файл слишком большой для субтитров.</value></data>
+  <data name="SubSaveError" xml:space="preserve"><value>Не удалось сохранить {0}</value></data>
+  <data name="UnsavedTitle" xml:space="preserve"><value>Сохранить изменения?</value></data>
+  <data name="UnsavedText" xml:space="preserve"><value>Изменения в файле {0} ещё не сохранены.</value></data>
+  <data name="DoNotSave" xml:space="preserve"><value>Не сохранять</value></data>
+  <data name="ReplaceTitle" xml:space="preserve"><value>Заменить файл?</value></data>
+  <data name="ReplaceText" xml:space="preserve"><value>{0} уже есть в этой папке.</value></data>
+  <data name="LostTitle" xml:space="preserve"><value>Не все знаки сохранятся</value></data>
+  <data name="LostText" xml:space="preserve"><value>В кодировке {0} нет таких знаков: {1}. Вместо них появятся вопросительные знаки.</value></data>
+  <data name="SaveUtf8" xml:space="preserve"><value>Сохранить в UTF-8</value></data>
+  <data name="LossyTitle" xml:space="preserve"><value>Часть текста пропадёт</value></data>
+  <data name="LossyText" xml:space="preserve"><value>Формат {0} не умеет хранить такой текст.</value></data>
+  <data name="SaveAnyway" xml:space="preserve"><value>Всё равно сохранить</value></data>
+  <data name="RateTitle" xml:space="preserve"><value>Частота кадров видео</value></data>
+  <data name="RateText" xml:space="preserve"><value>В формате {0} время записано номерами кадров. Выберите частоту кадров видео, иначе субтитры разойдутся со звуком.</value></data>
+  <data name="ReopenTitle" xml:space="preserve"><value>В какой кодировке открыть</value></data>
+  <data name="BatchTitle" xml:space="preserve"><value>Конвертировать субтитры</value></data>
+  <data name="BatchFormat" xml:space="preserve"><value>В какой формат</value></data>
+  <data name="BatchFolder" xml:space="preserve"><value>Куда сохранить</value></data>
+  <data name="BatchRate" xml:space="preserve"><value>Частота кадров видео</value></data>
+  <data name="BatchStart" xml:space="preserve"><value>Конвертировать</value></data>
+  <data name="BatchNone" xml:space="preserve"><value>Добавьте хотя бы один файл субтитров.</value></data>
+  <data name="BatchReading" xml:space="preserve"><value>читаю…</value></data>
+  <data name="BatchDone" xml:space="preserve"><value>Готово файлов: {0} из {1}</value></data>
+  <data name="BatchErrors" xml:space="preserve"><value>Сохранились не все файлы</value></data>
+  <data name="BatchUtf8" xml:space="preserve"><value>В файлах есть знаки, которых нет в {0}. Сохранены в UTF-8: {1}</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Открыть папку</value></data>
+  <data name="LangCyrillic" xml:space="preserve"><value>кириллица</value></data>
+  <data name="LangWestern" xml:space="preserve"><value>западная Европа</value></data>
+  <data name="LangCentral" xml:space="preserve"><value>центральная Европа</value></data>
+  <data name="LangGreek" xml:space="preserve"><value>греческий</value></data>
+  <data name="LangTurkish" xml:space="preserve"><value>турецкий</value></data>
+  <data name="LangHebrew" xml:space="preserve"><value>иврит</value></data>
+  <data name="LangArabic" xml:space="preserve"><value>арабский</value></data>
+  <data name="LangBaltic" xml:space="preserve"><value>балтийские языки</value></data>
+  <data name="LangVietnamese" xml:space="preserve"><value>вьетнамский</value></data>
+  <data name="LangThai" xml:space="preserve"><value>тайский</value></data>
+  <data name="LangChinese" xml:space="preserve"><value>китайский</value></data>
+  <data name="LangTaiwan" xml:space="preserve"><value>китайский, традиционный</value></data>
+  <data name="LangJapanese" xml:space="preserve"><value>японский</value></data>
+  <data name="LangKorean" xml:space="preserve"><value>корейский</value></data>
+  <data name="LangAny" xml:space="preserve"><value>любые языки</value></data>
+  <data name="ReopenLose" xml:space="preserve"><value>Файл {0} откроется заново. Несохранённые изменения пропадут.</value></data>
+  <data name="Continue" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="ExtractTitle" xml:space="preserve"><value>Извлечь субтитры из видео</value></data>
+  <data name="ExtractOk" xml:space="preserve"><value>Извлечь</value></data>
+  <data name="ExtractNone" xml:space="preserve"><value>В этом видео нет дорожек субтитров.</value></data>
+  <data name="ExtractPictures" xml:space="preserve"><value>{0}, картинки: текст из них не извлечь</value></data>
+  <data name="Extracting" xml:space="preserve"><value>Извлекаю субтитры</value></data>
+  <data name="ExtractProgress" xml:space="preserve"><value>{0}: прочитано {1}</value></data>
+  <data name="ExtractError" xml:space="preserve"><value>Не удалось извлечь субтитры из {0}</value></data>
+  <data name="Extracted" xml:space="preserve"><value>Открыта дорожка «{0}» из {1}</value></data>
+  <data name="OtherVideo" xml:space="preserve"><value>Другое видео…</value></data>
+  <data name="ChooseVideo" xml:space="preserve"><value>Выберите видео</value></data>
+  <data name="NoVideoIn" xml:space="preserve"><value>В файле {0} нет видео.</value></data>
+  <data name="TrackNumber" xml:space="preserve"><value>Дорожка {0}</value></data>
+  <data name="TrackDefault" xml:space="preserve"><value>дорожка по умолчанию</value></data>
+  <data name="TrackForced" xml:space="preserve"><value>форсированные</value></data>
+  <data name="LinesForms" xml:space="preserve"><value>строка|строки|строк</value></data>
+  <data name="EmbedTitle" xml:space="preserve"><value>Добавить субтитры в видео</value></data>
+  <data name="EmbedOk" xml:space="preserve"><value>Добавить в очередь</value></data>
+  <data name="EmbedTrack" xml:space="preserve"><value>Отдельной дорожкой</value></data>
+  <data name="EmbedTrackHint" xml:space="preserve"><value>Видео не перекодируется, субтитры можно выключить. Получится {0}, займёт около {1}.</value></data>
+  <data name="EmbedBurn" xml:space="preserve"><value>Вшить в картинку</value></data>
+  <data name="EmbedBurnHint" xml:space="preserve"><value>Видны на любом устройстве, выключить нельзя. Видео перекодируется в {0}, займёт около {1}.</value></data>
+  <data name="EmbedLanguage" xml:space="preserve"><value>Язык дорожки</value></data>
+  <data name="EmbedDefault" xml:space="preserve"><value>Включать эту дорожку по умолчанию</value></data>
+  <data name="EmbedDevice" xml:space="preserve"><value>Кодирует</value></data>
+  <data name="EmbedSize" xml:space="preserve"><value>Размер текста</value></data>
+  <data name="EmbedSizeMedium" xml:space="preserve"><value>Средний</value></data>
+  <data name="EmbedSizeLarge" xml:space="preserve"><value>Крупный</value></data>
+  <data name="EmbedSizeSmall" xml:space="preserve"><value>Мелкий</value></data>
+  <data name="EmbedStyles" xml:space="preserve"><value>Шрифт и размер возьмутся из стилей в самих субтитрах.</value></data>
+  <data name="EmbedQueued" xml:space="preserve"><value>Задача добавлена в очередь</value></data>
+  <data name="LanguageNone" xml:space="preserve"><value>Не указан</value></data>
+  <data name="TracksNew" xml:space="preserve"><value>новая дорожка</value></data>
+  <data name="SubOpenVideo" xml:space="preserve"><value>Открыть видео…</value></data>
+  <data name="SubVideoNone" xml:space="preserve"><value>Видео не открыто</value></data>
+  <data name="SubVideoOpened" xml:space="preserve"><value>Открыто видео {0}</value></data>
+  <data name="SubVideoFailed" xml:space="preserve"><value>Рядом лежит видео {0}, но открыть его не удалось</value></data>
+  <data name="SubDuration" xml:space="preserve"><value>Длительность</value></data>
+  <data name="SubStartMore" xml:space="preserve"><value>Позже на 0,1 с</value></data>
+  <data name="SubStartLess" xml:space="preserve"><value>Раньше на 0,1 с</value></data>
+  <data name="SubLonger" xml:space="preserve"><value>Длиннее на 0,1 с</value></data>
+  <data name="SubShorter" xml:space="preserve"><value>Короче на 0,1 с</value></data>
+  <data name="SubCharsPerSecond" xml:space="preserve"><value>Символов/сек: {0}</value></data>
+  <data name="SubLineLength" xml:space="preserve"><value>Длина строки: {0}</value></data>
+  <data name="SubTotalChars" xml:space="preserve"><value>Всего символов: {0}</value></data>
+  <data name="SubItalic" xml:space="preserve"><value>Курсив</value></data>
+  <data name="SubItalicTip" xml:space="preserve"><value>Курсив (Ctrl+I)</value></data>
+  <data name="SubPlayTip" xml:space="preserve"><value>Воспроизвести или пауза (Пробел)</value></data>
+  <data name="SubStop" xml:space="preserve"><value>Стоп</value></data>
+  <data name="SubFullTip" xml:space="preserve"><value>На весь экран (Alt+Enter)</value></data>
+  <data name="SubFullLeave" xml:space="preserve"><value>Esc вернёт к редактору</value></data>
+  <data name="SubPosition" xml:space="preserve"><value>Место в видео</value></data>
+  <data name="SubVolume" xml:space="preserve"><value>Громкость</value></data>
+  <data name="SubLoop" xml:space="preserve"><value>Повторять выбранную строку</value></data>
+  <data name="SubAddTip" xml:space="preserve"><value>Вставить новую строку на это место (Ins)</value></data>
+  <data name="SubSetAllTip" xml:space="preserve"><value>Поставить начало строки сюда и сдвинуть остальные (F8)</value></data>
+  <data name="SubSetStart" xml:space="preserve"><value>Начало строки здесь</value></data>
+  <data name="SubSetStartTip" xml:space="preserve"><value>Поставить начало строки сюда (F9)</value></data>
+  <data name="SubSetEnd" xml:space="preserve"><value>Конец строки здесь</value></data>
+  <data name="SubSetEndTip" xml:space="preserve"><value>Поставить конец строки сюда (F10)</value></data>
+  <data name="SubZoomX" xml:space="preserve"><value>Горизонтальный масштаб</value></data>
+  <data name="SubZoomY" xml:space="preserve"><value>Вертикальный масштаб</value></data>
+  <data name="SubSpeed" xml:space="preserve"><value>Скорость</value></data>
+  <data name="SubFollow" xml:space="preserve"><value>Выбирать текущую строку во время воспроизведения</value></data>
+  <data name="SubCenter" xml:space="preserve"><value>Держать позицию по центру волны</value></data>
+  <data name="SubMore" xml:space="preserve"><value>Ещё</value></data>
+  <data name="SubResetZoom" xml:space="preserve"><value>Сбросить масштаб</value></data>
+  <data name="SubNoRoom" xml:space="preserve"><value>Здесь нет места: рядом уже есть строка</value></data>
+  <data name="SubAdded" xml:space="preserve"><value>Строка добавлена, введите текст</value></data>
+  <data name="SubDeleted" xml:space="preserve"><value>Строка удалена. Вернуть её можно через Ctrl+Z</value></data>
+  <data name="SubNoSplit" xml:space="preserve"><value>Эту строку не разделить: текст или время слишком короткие</value></data>
+  <data name="SubTimeChanged" xml:space="preserve"><value>Время строки изменено</value></data>
+  <data name="SubRangeSet" xml:space="preserve"><value>Место выделено. Нажмите «+», чтобы добавить сюда строку</value></data>
+  <data name="FindWith" xml:space="preserve"><value>Заменить на</value></data>
+  <data name="FindCount" xml:space="preserve"><value>строк: {0}</value></data>
+  <data name="FindNext" xml:space="preserve"><value>Далее</value></data>
+  <data name="FindAll" xml:space="preserve"><value>Все</value></data>
+  <data name="FindClose" xml:space="preserve"><value>Закрыть поиск (Esc)</value></data>
+  <data name="FindNone" xml:space="preserve"><value>Ничего не найдено</value></data>
+  <data name="FindReplaced" xml:space="preserve"><value>Заменено в строках: {0}</value></data>
+  <data name="WaveNoVideo" xml:space="preserve"><value>Откройте видео, и здесь появится его звук</value></data>
+  <data name="WaveSilent" xml:space="preserve"><value>В этом видео нет звука</value></data>
+  <data name="WaveEmpty" xml:space="preserve"><value>Выделите мышью место для первой строки</value></data>
+  <data name="WaveReading" xml:space="preserve"><value>Читаю звук: {0}</value></data>
+  <data name="LayoutRight" xml:space="preserve"><value>Видео справа</value></data>
+  <data name="LayoutLeft" xml:space="preserve"><value>Видео слева</value></data>
+  <data name="LayoutNoWave" xml:space="preserve"><value>Без волны</value></data>
+  <data name="LayoutNoVideo" xml:space="preserve"><value>Без видео</value></data>
+  <data name="KeySpace" xml:space="preserve"><value>Пробел</value></data>
+  <data name="KeyWheel" xml:space="preserve"><value>Ctrl + колесо</value></data>
+  <data name="KeyWheelText" xml:space="preserve"><value>Масштаб волны</value></data>
+  <data name="KeyArrows" xml:space="preserve"><value>← →</value></data>
+  <data name="KeyArrowsText" xml:space="preserve"><value>На волне: на 0,1 с, с Shift на 1 с</value></data>
+  <data name="FixTitle" xml:space="preserve"><value>Исправить типичные ошибки</value></data>
+  <data name="FixNoneTitle" xml:space="preserve"><value>Типичные ошибки</value></data>
+  <data name="FixNone" xml:space="preserve"><value>Ошибок не найдено. Проверены длительность, скорость чтения, наложения, порядок строк, пробелы и длина строк.</value></data>
+  <data name="FixRun" xml:space="preserve"><value>Исправить</value></data>
+  <data name="FixAll" xml:space="preserve"><value>Выбрать все</value></data>
+  <data name="FixFound" xml:space="preserve"><value>Найдено: {0}, можно исправить: {1}</value></data>
+  <data name="FixDone" xml:space="preserve"><value>Исправлено: {0}</value></data>
+  <data name="FixNothing" xml:space="preserve"><value>Отметьте хотя бы одну ошибку</value></data>
+  <data name="FixLine" xml:space="preserve"><value>Строка {0}</value></data>
+  <data name="FixEmpty" xml:space="preserve"><value>Нет текста, удалить строку</value></data>
+  <data name="FixSpaces" xml:space="preserve"><value>Лишние пробелы или пустые строки</value></data>
+  <data name="FixSign" xml:space="preserve"><value>Лишний пробел перед знаком препинания</value></data>
+  <data name="FixLong" xml:space="preserve"><value>Слишком длинная строка, перенести</value></data>
+  <data name="FixLongHand" xml:space="preserve"><value>Слишком длинная строка: сократите текст или разделите на две</value></data>
+  <data name="FixOverlap" xml:space="preserve"><value>Накладывается на следующую строку, закончить раньше</value></data>
+  <data name="FixOverlapHand" xml:space="preserve"><value>Начинается почти вместе со следующей: объедините их</value></data>
+  <data name="FixShort" xml:space="preserve"><value>Показывается {0} с, продлить до {1} с</value></data>
+  <data name="FixShortHand" xml:space="preserve"><value>Показывается {0} с, но рядом нет места</value></data>
+  <data name="FixFast" xml:space="preserve"><value>{0} символа в секунду, показать дольше</value></data>
+  <data name="FixFastHand" xml:space="preserve"><value>{0} символа в секунду, но рядом нет места: сократите текст</value></data>
+  <data name="FixOrder" xml:space="preserve"><value>Стоит не по времени, переставить</value></data>
+  <data name="ShiftAmount" xml:space="preserve"><value>Сдвиг, секунд</value></data>
+  <data name="ShiftBad" xml:space="preserve"><value>Введите время больше нуля, например 0,5 или 1:20</value></data>
+  <data name="ShiftWay" xml:space="preserve"><value>Направление</value></data>
+  <data name="ShiftLater" xml:space="preserve"><value>Позже</value></data>
+  <data name="ShiftEarlier" xml:space="preserve"><value>Раньше</value></data>
+  <data name="ShiftLines" xml:space="preserve"><value>Какие строки</value></data>
+  <data name="ShiftAll" xml:space="preserve"><value>Все</value></data>
+  <data name="ShiftNext" xml:space="preserve"><value>Выбранную и следующие</value></data>
+  <data name="ShiftOne" xml:space="preserve"><value>Только выбранную</value></data>
+  <data name="ShiftRun" xml:space="preserve"><value>Сдвинуть</value></data>
+  <data name="ShiftDone" xml:space="preserve"><value>Сдвинуто на {0} с</value></data>
+  <data name="ShiftZero" xml:space="preserve"><value>Сдвинуто на {0} с. Раньше начала видео быть нельзя, поэтому строк, поставленных на ноль: {1}</value></data>
+  <data name="RateHint" xml:space="preserve"><value>Нужно, когда субтитры постепенно отстают или убегают от звука.</value></data>
+  <data name="RateFrom" xml:space="preserve"><value>Субтитры сделаны для</value></data>
+  <data name="RateTo" xml:space="preserve"><value>Видео идёт с</value></data>
+  <data name="RateSame" xml:space="preserve"><value>Частоты одинаковые, менять нечего</value></data>
+  <data name="RateRun" xml:space="preserve"><value>Изменить</value></data>
+  <data name="TimeFactor" xml:space="preserve"><value>Время всех строк умножится на {0}</value></data>
+  <data name="TimeScaled" xml:space="preserve"><value>Время всех строк умножено на {0}</value></data>
+  <data name="SubStretch" xml:space="preserve"><value>Растянуть или сжать…</value></data>
+  <data name="StretchHint" xml:space="preserve"><value>Укажите, когда на самом деле звучат первая и последняя реплики. Остальные встанут между ними.</value></data>
+  <data name="StretchFirst" xml:space="preserve"><value>Первая строка</value></data>
+  <data name="StretchLast" xml:space="preserve"><value>Последняя строка</value></data>
+  <data name="StretchBad" xml:space="preserve"><value>Введите время, например 1:20,5. Последняя строка должна быть позже первой.</value></data>
+  <data name="StretchNone" xml:space="preserve"><value>Для растяжения нужны хотя бы две строки в разное время</value></data>
+  <data name="StretchRun" xml:space="preserve"><value>Растянуть</value></data>
+  <data name="FromPlayer" xml:space="preserve"><value>Место видео</value></data>
+  <data name="FromPlayerTip" xml:space="preserve"><value>Взять место, на котором стоит видео</value></data>
+  <data name="FromLength" xml:space="preserve"><value>Длина видео</value></data>
+  <data name="FromLengthTip" xml:space="preserve"><value>Взять длину открытого видео: подходит, если это первая часть</value></data>
+  <data name="SubSplitFile" xml:space="preserve"><value>Разделить файл на два…</value></data>
+  <data name="SplitHint" xml:space="preserve"><value>Нужно, если видео разрезано на две части. Открытый файл не изменится.</value></data>
+  <data name="SplitPlace" xml:space="preserve"><value>Место разреза</value></data>
+  <data name="SplitZero" xml:space="preserve"><value>Время второй части начать с нуля</value></data>
+  <data name="SplitCounts" xml:space="preserve"><value>Строк в первой части: {0}, во второй: {1}</value></data>
+  <data name="SplitFiles" xml:space="preserve"><value>Получатся {0} и {1}</value></data>
+  <data name="SplitBad" xml:space="preserve"><value>Введите место между первой и последней строкой, например 45:10</value></data>
+  <data name="SplitRun" xml:space="preserve"><value>Разделить</value></data>
+  <data name="SplitDone" xml:space="preserve"><value>Сохранено: {0} и {1}</value></data>
+  <data name="SubJoinFile" xml:space="preserve"><value>Присоединить файл…</value></data>
+  <data name="JoinHint" xml:space="preserve"><value>К открытому файлу добавится строк: {0}. Их возьмём из {1}, а время отсчитаем от указанного места.</value></data>
+  <data name="JoinPlace" xml:space="preserve"><value>Начало второй части</value></data>
+  <data name="JoinBad" xml:space="preserve"><value>Введите время, например 45:10</value></data>
+  <data name="JoinRun" xml:space="preserve"><value>Присоединить</value></data>
+  <data name="JoinDone" xml:space="preserve"><value>Добавлено строк: {0}</value></data>
+  <data name="JoinEmpty" xml:space="preserve"><value>В {0} нет строк</value></data>
+  <data name="Unexpected" xml:space="preserve"><value>Произошла непредвиденная ошибка. Программа продолжает работать</value></data>
+  <data name="ShowDetails" xml:space="preserve"><value>Подробности</value></data>
+  <data name="ErrorFileBusy" xml:space="preserve"><value>Файл занят другой программой</value></data>
+  <data name="DoneDamaged" xml:space="preserve"><value>Готово, но в исходнике есть повреждённые места</value></data>
+  <data name="DoneRenamed" xml:space="preserve"><value>Готово, но прежний файл занят. Сохранено как {0}</value></data>
+  <data name="SpaceTitle" xml:space="preserve"><value>Может не хватить места</value></data>
+  <data name="SpaceShort" xml:space="preserve"><value>На диске {0} свободно {1}, а готовые файлы займут примерно {2}.</value></data>
+  <data name="SpaceFat32" xml:space="preserve"><value>Диск {0} не принимает файлы больше 4 ГБ: он отформатирован в FAT32. Файл {1} займёт примерно {2}. Выберите другую папку.</value></data>
+  <data name="SpaceAnyway" xml:space="preserve"><value>Всё равно продолжить</value></data>
+  <data name="WaveWhole" xml:space="preserve"><value>Весь</value></data>
+  <data name="SubWholeWave" xml:space="preserve"><value>Показать весь звук</value></data>
+</root>

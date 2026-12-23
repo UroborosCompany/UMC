@@ -1,0 +1,52 @@
+name: Release
+
+# Выпуск новой версии: описание в docs/RELEASE-NOTES.md, затем git tag v0.1.0 и git push origin v0.1.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Описание подходит к версии
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          if (-not (Select-String -Path docs/RELEASE-NOTES.md -SimpleMatch "UrosMovieCore-$version-setup.exe" -Quiet)) {
+              throw "docs/RELEASE-NOTES.md написан не для версии $version"
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - name: FFmpeg
+        run: ./scripts/Get-FFmpeg.ps1
+      - name: Тесты
+        run: dotnet test UMC.slnx -c Release
+      - name: Сборка
+        run: ./scripts/Build-Release.ps1 -Version $env:VERSION
+      - name: Проверка
+        run: ./scripts/Test-Release.ps1
+      - name: Исходный код FFmpeg
+        run: |
+          $links = Get-Content tools/ffmpeg/SOURCE.txt | Where-Object { $_ -like 'https://*.tar.gz' }
+          if ($links.Count -ne 2) { throw "Ожидались две ссылки в SOURCE.txt, а их $($links.Count)" }
+          Invoke-WebRequest $links[0] -OutFile artifacts/release/ffmpeg-source.tar.gz
+          Invoke-WebRequest $links[1] -OutFile artifacts/release/ffmpeg-build-scripts.tar.gz
+      - name: Публикация
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # До версии 1.0 все выпуски предварительные.
+          $kind = $env:VERSION -match '^0\.|-' ? @('--prerelease') : @()
+          gh release create $env:GITHUB_REF_NAME (Get-ChildItem artifacts/release -File).FullName `
+              --verify-tag @kind --title "UrosMovieCore $env:VERSION" --notes-file docs/RELEASE-NOTES.md
+          if ($LASTEXITCODE -ne 0) { throw 'Выпуск не опубликован' }

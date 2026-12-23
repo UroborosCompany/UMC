@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:UMC.App.Resources"
+             xmlns:s="using:UMC.Core.Subtitles"
+             xmlns:vm="using:UMC.App.ViewModels"
+             x:Class="UMC.App.Views.FormatListView"
+             x:DataType="vm:FormatListViewModel">
+  <StackPanel Spacing="10">
+    <TextBox x:Name="Search" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.FindFormat}" />
+    <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="4" ClipToBounds="True">
+      <ListBox x:Name="Kinds" Height="330" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Selected}">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="11,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+          </Style>
+          <Style Selector="ListBoxItem:pointerover"><Setter Property="Background" Value="{DynamicResource Ctl}" /></Style>
+          <Style Selector="ListBoxItem:selected"><Setter Property="Background" Value="{DynamicResource Sel}" /></Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="s:SubtitleKind">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Classes="dim" Text="{Binding Extension}" LineHeight="NaN" Margin="12,0,0,0" />
+              <TextBlock Classes="cut" Text="{Binding Name}" LineHeight="NaN" />
+            </DockPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </StackPanel>
+</UserControl>

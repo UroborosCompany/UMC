@@ -1,0 +1,244 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 UroborosCompany
+
+using System.Globalization;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using UMC.App.Resources;
+using UMC.App.Services;
+using UMC.Core.Media;
+using UMC.Core.Playback;
+
+namespace UMC.App.ViewModels;
+
+/// <summary>Плеер редактора субтитров. Без видео остаётся просто местом на шкале времени.</summary>
+public sealed partial class PlayerViewModel : ObservableObject, IDisposable
+{
+    private readonly AppServices _app;
+    private readonly MediaPlayer _player;
+    private readonly DispatcherTimer _timer;
+    private double _position;
+    private double _emptyLength = 60;
+    private Action? _hideHint;
+
+    public PlayerViewModel(AppServices app)
+    {
+        _app = app;
+        _player = new MediaPlayer(app.Tools) { Volume = app.Settings.PlayerVolume / 100.0 };
+        _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(15), DispatcherPriority.Render, (_, _) => Tick());
+        _timer.Stop();
+        Speed = new Picker(
+            new[] { 0.5, 0.75, 1, 1.25, 1.5, 2 }.Select(v => new Choice(v, v.ToString("0.0#", CultureInfo.CurrentCulture) + "x")),
+            1.0,
+            v =>
+            {
+                _player.Speed = (double)v!;
+                Watch();
+            });
+    }
+
+    public MediaInfo? Media => _player.Media;
+    public MediaTrack? Audio => _player.Audio;
+    public bool HasMedia => Media is not null;
+    public string FileName => Media is { } media ? Path.GetFileName(media.Path) : "";
+    public VideoFrame? Frame => _player.Frame;
+    public Picker Speed { get; }
+
+    /// <summary>Длина в секундах.</summary>
+    public double Length => HasMedia ? _player.Duration.TotalSeconds : _emptyLength;
+
+    /// <summary>Место в видео в секундах. Изменить — значит перемотать.</summary>
+    public double Position
+    {
+        get => _position;
+        set => Seek(value);
+    }
+
+    public TimeSpan Time => TimeSpan.FromSeconds(_position);
+    public string PositionText => HasMedia ? $"{Texts.Position(Time)} / {Texts.Position(_player.Duration)}" : Texts.Position(Time);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PlayIcon))]
+    public partial bool IsPlaying { get; private set; }
+
+    public Controls.IconKind PlayIcon => IsPlaying ? Controls.IconKind.Pause : Controls.IconKind.Play;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInWindow))]
+    public partial bool IsFullScreen { get; private set; }
+
+    public bool IsInWindow => !IsFullScreen;
+
+    /// <summary>Громкость в процентах.</summary>
+    public double Volume
+    {
+        get => _app.Settings.PlayerVolume;
+        set
+        {
+            var volume = (int)Math.Round(value);
+            if (volume != _app.Settings.PlayerVolume)
+            {
+                _app.Settings.PlayerVolume = volume;
+                _player.Volume = volume / 100.0;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>Появился новый кадр, или видео закрыли.</summary>
+    public event Action? FrameChanged;
+
+    /// <summary>Изменилось место в видео.</summary>
+    public event Action? Moved;
+
+    /// <param name="media">null — закрыть видео.</param>
+    public void Open(MediaInfo? media)
+    {
+        if (media is null)
+        {
+            _player.Close();
+        }
+        else
+        {
+            _player.Open(media);
+        }
+
+        // Сначала место, потом длина: иначе ползунок сам отмотал бы видео.
+        SetPosition(0);
+        RefreshMedia();
+        FrameChanged?.Invoke();
+        Watch();
+    }
+
+    /// <summary>Длина шкалы, пока видео не открыто.</summary>
+    public void SetEmptyLength(double seconds)
+    {
+        if (Math.Abs(_emptyLength - seconds) > 0.0005)
+        {
+            _emptyLength = seconds;
+            if (!HasMedia)
+            {
+                OnPropertyChanged(nameof(Length));
+            }
+        }
+    }
+
+    public void Seek(double seconds)
+    {
+        seconds = double.IsFinite(seconds) ? Math.Clamp(seconds, 0, Length) : 0;
+        if (Math.Abs(seconds - _position) < 0.0005)
+        {
+            return;
+        }
+
+        _player.Seek(TimeSpan.FromSeconds(seconds));
+        SetPosition(seconds);
+        Watch();
+    }
+
+    public void SetViewSize(int width, int height)
+    {
+        _player.SetViewSize(width, height);
+        Watch();
+    }
+
+    public void Pause()
+    {
+        _player.Pause();
+        Watch();
+    }
+
+    /// <summary>Останавливает видео и отпускает файл.</summary>
+    public void Release()
+    {
+        IsFullScreen = false;
+        _player.Release();
+        Watch();
+    }
+
+    public void Dispose()
+    {
+        _timer.Stop();
+        _player.Dispose();
+    }
+
+    [RelayCommand(CanExecute = nameof(HasMedia))]
+    private void Play()
+    {
+        if (_player.IsPlaying)
+        {
+            _player.Pause();
+        }
+        else
+        {
+            _player.Play();
+        }
+
+        Watch();
+    }
+
+    [RelayCommand(CanExecute = nameof(HasMedia))]
+    private void Stop()
+    {
+        _player.Pause();
+        Seek(0);
+        Watch();
+    }
+
+    [RelayCommand(CanExecute = nameof(HasMedia))]
+    private void ToggleFullScreen()
+    {
+        IsFullScreen = !IsFullScreen;
+    }
+
+    partial void OnIsFullScreenChanged(bool value)
+    {
+        _hideHint?.Invoke();
+        _hideHint = value ? _app.Show(Strings.SubFullLeave) : null;
+    }
+
+    private void Tick()
+    {
+        if (_player.Tick())
+        {
+            FrameChanged?.Invoke();
+        }
+
+        if (_player.IsPlaying || IsPlaying)
+        {
+            SetPosition(_player.Position.TotalSeconds);
+        }
+
+        Watch();
+    }
+
+    /// <summary>Таймер работает, только пока есть чего ждать.</summary>
+    private void Watch()
+    {
+        IsPlaying = _player.IsPlaying;
+        if (_player.IsBusy != _timer.IsEnabled)
+        {
+            _timer.IsEnabled = _player.IsBusy;
+        }
+    }
+
+    private void SetPosition(double seconds)
+    {
+        _position = seconds;
+        OnPropertyChanged(nameof(Position));
+        OnPropertyChanged(nameof(PositionText));
+        Moved?.Invoke();
+    }
+
+    private void RefreshMedia()
+    {
+        OnPropertyChanged(nameof(HasMedia));
+        OnPropertyChanged(nameof(Length));
+        OnPropertyChanged(nameof(FileName));
+        OnPropertyChanged(nameof(PositionText));
+        PlayCommand.NotifyCanExecuteChanged();
+        StopCommand.NotifyCanExecuteChanged();
+        ToggleFullScreenCommand.NotifyCanExecuteChanged();
+    }
+}

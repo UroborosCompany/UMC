@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 UroborosCompany
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using UMC.App.Resources;
+using UMC.App.Services;
+using UMC.Core;
+using UMC.Core.Conversion;
+using UMC.Core.Subtitles;
+
+namespace UMC.App.ViewModels;
+
+/// <summary>Главное окно: разделы, сообщения, диалоги, выход.</summary>
+public sealed partial class MainViewModel : ObservableObject, IDisposable
+{
+    public MainViewModel(AppServices app, Action<AppTheme> applyTheme)
+    {
+        App = app;
+        Queue = new QueueViewModel(app);
+        Converter = new ConverterViewModel(app, Queue);
+        Settings = new SettingsViewModel(app, Converter, applyTheme);
+        Subtitles = new SubtitlesViewModel(app, Queue);
+        Converter.TrackOpened += (media, track) =>
+        {
+            Section = Section.Subtitles;
+            _ = Subtitles.OpenTrackAsync(media, track);
+        };
+        Subtitles.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SubtitlesViewModel.Title))
+            {
+                OnPropertyChanged(nameof(Title));
+            }
+        };
+        app.Navigated += (section, tab) =>
+        {
+            Section = section;
+            if (tab is { } wanted)
+            {
+                Settings.Open(wanted);
+            }
+        };
+        Queue.Ended += job =>
+        {
+            // На экране очереди результат видно и так.
+            if (Section != Section.Queue)
+            {
+                app.Show(
+                    Texts.Fill(job.IsFailed ? Strings.FailedToast : Strings.DoneToast, job.Name),
+                    Strings.OpenQueue,
+                    () => app.GoTo(Section.Queue));
+            }
+        };
+    }
+
+    public AppServices App { get; }
+    public ConverterViewModel Converter { get; }
+    public QueueViewModel Queue { get; }
+    public SettingsViewModel Settings { get; }
+    public SubtitlesViewModel Subtitles { get; }
+    public string Title => IsSubtitles ? $"{Subtitles.Title} – {AppInfo.Name}" : AppInfo.Name;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConverter), nameof(IsQueue), nameof(IsSubtitles), nameof(IsSettings), nameof(Title))]
+    public partial Section Section { get; set; }
+
+    public bool IsConverter => Section == Section.Converter;
+    public bool IsQueue => Section == Section.Queue;
+    public bool IsSubtitles => Section == Section.Subtitles;
+    public bool IsSettings => Section == Section.Settings;
+
+    partial void OnSectionChanged(Section value)
+    {
+        if (value == Section.Subtitles)
+        {
+            Subtitles.RefreshRules();
+        }
+        else
+        {
+            // Видео не должно играть за экраном и держать файл.
+            Subtitles.Player.Release();
+        }
+    }
+
+    /// <summary>
+    /// Раскладывает брошенные в окно файлы: субтитры — в редактор, остальное — в конвертер.
+    /// Одно видео, брошенное на редактор, откроется в его плеере.
+    /// </summary>
+    public async Task DropAsync(IReadOnlyList<string> paths)
+    {
+        if (IsSubtitles && paths.Count == 1 && ConverterViewModel.MediaExtensions.Contains(Path.GetExtension(paths[0])))
+        {
+            await Subtitles.OpenVideoAsync(paths[0]);
+            return;
+        }
+
+        var subtitles = paths.All(p => File.Exists(p) && IsSubtitleFile(p));
+        Section = subtitles ? Section.Subtitles : Section.Converter;
+        await (subtitles switch
+        {
+            false => Converter.AddAsync(paths),
+            true when paths.Count == 1 => Subtitles.OpenAsync(paths[0]),
+            true => Subtitles.ConvertAsync(paths),
+        });
+
+        // У видео DV то же расширение, что и у редких субтитров.
+        static bool IsSubtitleFile(string path) =>
+            Path.GetExtension(path) is var extension && SubtitleKind.Extensions.Contains(extension) &&
+            !ConverterViewModel.MediaExtensions.Contains(extension);
+    }
+
+    [RelayCommand]
+    private void Go(Section section) => Section = section;
+
+    /// <summary>Проверяет видеокарты и предупреждает, если FFmpeg потерялся.</summary>
+    public async Task StartAsync()
+    {
+        var checking = App.CheckCardsAsync();
+        if (!App.HasFfmpeg)
+        {
+            await App.AskAsync(new DialogViewModel(Strings.FfmpegMissingTitle) { Message = Strings.FfmpegMissing }
+                .With("ok", Strings.Close, isPrimary: true));
+        }
+
+        await checking;
+    }
+
+    /// <summary>Спрашивает о несохранённых субтитрах и о работающей очереди, затем останавливает её.</summary>
+    /// <returns>false, если пользователь передумал закрывать программу.</returns>
+    public async Task<bool> LeaveAsync()
+    {
+        if (Subtitles.IsChanged)
+        {
+            Section = Section.Subtitles;
+            if (!await Subtitles.KeepChangesAsync())
+            {
+                return false;
+            }
+        }
+
+        if (App.Queue.Items.Any(i => i.State == QueueItemState.Running))
+        {
+            var answer = await App.AskAsync(new DialogViewModel(Strings.ExitTitle) { Message = Strings.ExitText }
+                .With("cancel", Strings.Cancel).With("ok", Strings.ExitOk, isPrimary: true));
+            if (answer != "ok")
+            {
+                return false;
+            }
+        }
+
+        await App.Queue.ShutDownAsync();
+        return true;
+    }
+
+    public void Dispose()
+    {
+        // Громкость и размеры панелей меняются часто, поэтому записываются один раз.
+        App.SaveSettings();
+        Subtitles.Dispose();
+        Queue.Dispose();
+    }
+}

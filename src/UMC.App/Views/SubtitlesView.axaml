@@ -1,0 +1,464 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:UMC.App.Controls"
+             xmlns:res="using:UMC.App.Resources"
+             xmlns:v="using:UMC.App.Views"
+             xmlns:vm="using:UMC.App.ViewModels"
+             x:Class="UMC.App.Views.SubtitlesView"
+             x:DataType="vm:SubtitlesViewModel">
+  <UserControl.Styles>
+    <!-- Меню -->
+    <Style Selector="Menu#Bar > MenuItem">
+      <Setter Property="Padding" Value="11,5" />
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="Menu#Bar MenuItem MenuItem TextBlock.later">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Margin" Value="28,0,0,0" />
+    </Style>
+
+    <Style Selector="Menu#Bar > MenuItem:pointerover /template/ Border#PART_LayoutRoot, Menu#Bar > MenuItem:selected /template/ Border#PART_LayoutRoot, Menu#Bar > MenuItem:open /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource Ctl}" />
+    </Style>
+    <Style Selector="Menu#Bar Separator">
+      <Setter Property="Background" Value="{DynamicResource Line}" />
+    </Style>
+
+    <!-- Панель с крупными значками -->
+    <Style Selector="Button.big">
+      <Setter Property="Width" Value="46" />
+      <Setter Property="Height" Value="42" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Button.big c|Icon">
+      <Setter Property="Width" Value="27" />
+      <Setter Property="Height" Value="27" />
+      <Setter Property="StrokeWidth" Value="1.05" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="ComboBox#FormatBox">
+      <Setter Property="Width" Value="200" />
+    </Style>
+    <Style Selector="v|SubtitlesView.compact ComboBox#FormatBox">
+      <Setter Property="Width" Value="160" />
+    </Style>
+    <Style Selector="v|SubtitlesView.compact TextBlock#FormatLabel">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|SubtitlesView.compact Button.big">
+      <Setter Property="Width" Value="40" />
+    </Style>
+    <Style Selector="Border.sep.big">
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Margin" Value="7,0" />
+      <Setter Property="Background" Value="{DynamicResource Rail}" />
+    </Style>
+
+    <!-- Таблица. Ширины колонок общие для шапки и строк. -->
+    <Style Selector="Border.cell">
+      <Setter Property="Padding" Value="10,0" />
+    </Style>
+    <Style Selector="Border.number"><Setter Property="Width" Value="48" /><Setter Property="Padding" Value="4,0" /></Style>
+    <Style Selector="Border.start, Border.end"><Setter Property="Width" Value="112" /></Style>
+    <Style Selector="Border.duration"><Setter Property="Width" Value="92" /></Style>
+    <Style Selector="DockPanel.narrow Border.end"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="DockPanel.tight Border.duration"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="DockPanel.narrow TextBlock.wide"><Setter Property="IsVisible" Value="False" /></Style>
+    <!-- В низком окне под таблицей остаются только сами поля, иначе не видно строк. -->
+    <Style Selector="TextBlock.short"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="DockPanel.short TextBlock.short"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="DockPanel.short TextBlock.tall, DockPanel.short DockPanel.tall"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Border#TextFrame"><Setter Property="Height" Value="89" /></Style>
+    <Style Selector="DockPanel.short Border#TextFrame"><Setter Property="Height" Value="69" /></Style>
+    <Style Selector="StackPanel#TextTools"><Setter Property="Margin" Value="0,24,0,0" /><Setter Property="Spacing" Value="5" /></Style>
+    <Style Selector="DockPanel.short StackPanel#TextTools"><Setter Property="Margin" Value="0" /><Setter Property="Spacing" Value="3" /></Style>
+    <Style Selector="Slider#WavePosition"><Setter Property="Width" Value="170" /></Style>
+    <Style Selector="v|SubtitlesView.compact Slider#WavePosition"><Setter Property="Width" Value="100" /></Style>
+    <Style Selector="v|SubtitlesView.compact TextBlock#SpeedLabel"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="DockPanel.head > Border.cell">
+      <Setter Property="Height" Value="31" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="0,0,1,0" />
+    </Style>
+    <Style Selector="Border.cell > TextBlock">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="LineHeight" Value="NaN" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="Border.number > TextBlock"><Setter Property="HorizontalAlignment" Value="Center" /></Style>
+    <Style Selector="Border.duration.wrong"><Setter Property="Background" Value="{DynamicResource ErrBg}" /></Style>
+    <Style Selector="ListBox#Lines > ListBoxItem">
+      <Setter Property="Height" Value="24.5" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ListBox#Lines > ListBoxItem:pointerover"><Setter Property="Background" Value="{DynamicResource Panel}" /></Style>
+    <Style Selector="ListBox#Lines > ListBoxItem:selected"><Setter Property="Background" Value="{DynamicResource Sel}" /></Style>
+
+    <!-- Поля строки -->
+    <Style Selector="TextBox.bare">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="TextBox.bare:focus /template/ Border#PART_BorderElement, TextBox.bare:pointerover /template/ Border#PART_BorderElement, TextBox.bare:disabled /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.field">
+      <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.field:focus-within">
+      <Setter Property="BorderBrush" Value="{DynamicResource Acc}" />
+    </Style>
+    <Style Selector="Border.field RepeatButton">
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Width" Value="27" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+      <Setter Property="BorderThickness" Value="1,0,0,0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Interval" Value="90" />
+      <Setter Property="Delay" Value="350" />
+    </Style>
+    <Style Selector="Border.field RepeatButton:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Ctl}" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="13.5" />
+    </Style>
+    <Style Selector="TextBlock.count">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="LineHeight" Value="17.5" />
+    </Style>
+
+    <!-- Плеер и волна -->
+    <Style Selector="Button.ib.on, Button.ib.on:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Sel}" />
+    </Style>
+    <Style Selector="WrapPanel > Button.ib">
+      <Setter Property="Margin" Value="2" />
+    </Style>
+    <Style Selector="ComboBox.quiet">
+      <Setter Property="Width" Value="82" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Padding" Value="8,0,0,0" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="GridSplitter">
+      <Setter Property="Background" Value="{DynamicResource Win}" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="GridSplitter:pointerover, GridSplitter:focus">
+      <Setter Property="Background" Value="{DynamicResource Fill}" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <Menu x:Name="Bar" DockPanel.Dock="Top" Margin="6,3,6,0">
+      <MenuItem Header="{x:Static res:Strings.MenuFile}">
+        <MenuItem Header="{x:Static res:Strings.SubNew}" InputGesture="Ctrl+N" Command="{Binding NewCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubOpen}" InputGesture="Ctrl+O" Command="{Binding OpenCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubReopen}" Command="{Binding ReopenCommand}" />
+        <MenuItem Header="{x:Static res:Strings.Save}" InputGesture="Ctrl+S" Command="{Binding SaveCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubSaveAs}" InputGesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.SubBatch}" Command="{Binding BatchCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubExtract}" Command="{Binding ExtractCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubSource}" InputGesture="F2" Command="{Binding ToggleTextCommand}" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuEdit}">
+        <MenuItem Header="{x:Static res:Strings.SubUndo}" InputGesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubRedo}" InputGesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.SubFind}" InputGesture="Ctrl+F" Command="{Binding FindCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubReplace}" InputGesture="Ctrl+H" Command="{Binding ReplaceCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.SubAddLine}" InputGesture="Insert" Command="{Binding AddLineCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubDeleteLine}" InputGesture="Delete" Command="{Binding DeleteLineCommand}" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuTools}">
+        <MenuItem Header="{x:Static res:Strings.SubFix}" InputGesture="Ctrl+Shift+F" Command="{Binding FixCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.SubSplit}" Command="{Binding SplitLineCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubMerge}" Command="{Binding MergeLineCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.SubSplitFile}" Command="{Binding SplitFileCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubJoinFile}" Command="{Binding JoinFileCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.SubWrap}" Command="{Binding WrapCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubUnwrap}" Command="{Binding UnwrapCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubItalic}" InputGesture="Ctrl+I" Command="{Binding ItalicCommand}" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuSpelling}">
+        <!-- TODO (после первой версии): проверка орфографии. -->
+        <MenuItem IsEnabled="False">
+          <MenuItem.Header>
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Classes="later" Text="{x:Static res:Strings.Later}" />
+              <TextBlock Text="{x:Static res:Strings.SubSpelling}" />
+            </DockPanel>
+          </MenuItem.Header>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuVideo}">
+        <MenuItem Header="{x:Static res:Strings.SubOpenVideo}" Command="{Binding OpenVideoCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubExtractVideo}" Command="{Binding ExtractCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubEmbed}" Command="{Binding EmbedCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.SubPlay}" InputGesture="Space" Command="{Binding Player.PlayCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubFullScreen}" InputGesture="Alt+Enter" Command="{Binding Player.ToggleFullScreenCommand}" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuTiming}">
+        <MenuItem Header="{x:Static res:Strings.SubShift}" Command="{Binding ShiftCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubStretch}" Command="{Binding StretchCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubRate}" Command="{Binding ChangeRateCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.SubSetAll}" InputGesture="F8" Command="{Binding SetStartAndShiftCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubSetStart}" InputGesture="F9" Command="{Binding SetStartCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubSetEnd}" InputGesture="F10" Command="{Binding SetEndCommand}" />
+        <Separator />
+        <!-- TODO (после первой версии): синхронизация по двум точкам. -->
+        <MenuItem IsEnabled="False">
+          <MenuItem.Header>
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Classes="later" Text="{x:Static res:Strings.Later}" />
+              <TextBlock Text="{x:Static res:Strings.SubTwoPoints}" />
+            </DockPanel>
+          </MenuItem.Header>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuTranslate}">
+        <!-- TODO (после первой версии): автоперевод. -->
+        <MenuItem IsEnabled="False">
+          <MenuItem.Header>
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Classes="later" Text="{x:Static res:Strings.Later}" />
+              <TextBlock Text="{x:Static res:Strings.SubTranslate}" />
+            </DockPanel>
+          </MenuItem.Header>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuOptions}">
+        <MenuItem Header="{x:Static res:Strings.SubOptions}" Command="{Binding OpenOptionsCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubLayout}" Command="{Binding ChooseLayoutCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubKeys}" InputGesture="F1" Command="{Binding ShowKeysCommand}" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuHelp}">
+        <MenuItem Header="{x:Static res:Strings.SubKeys}" InputGesture="F1" Command="{Binding ShowKeysCommand}" />
+        <MenuItem Header="{x:Static res:Strings.TabAbout}" Command="{Binding OpenAboutCommand}" />
+      </MenuItem>
+    </Menu>
+
+    <DockPanel DockPanel.Dock="Top" Margin="10,3,10,7">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <TextBlock x:Name="FormatLabel" Text="{x:Static res:Strings.Format}" VerticalAlignment="Center" Margin="0,0,9,0" />
+        <ComboBox x:Name="FormatBox" Height="34" ItemsSource="{Binding Format.Choices}" SelectedItem="{Binding Format.Selected}"
+                  ToolTip.Tip="{Binding Format.Selected.Text}" />
+        <Button Classes="btn pri" Height="34" Margin="10,0,0,0" Command="{Binding EmbedCommand}" Content="{x:Static res:Strings.SubEmbedButton}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="1">
+        <Button Classes="tb big" Command="{Binding NewCommand}" ToolTip.Tip="{x:Static res:Strings.SubNewTip}"><c:Icon Kind="New" /></Button>
+        <Button Classes="tb big" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static res:Strings.SubOpenTip}"><c:Icon Kind="Open" /></Button>
+        <Button Classes="tb big" Command="{Binding SaveCommand}" ToolTip.Tip="{x:Static res:Strings.SubSaveTip}"><c:Icon Kind="Save" /></Button>
+        <Button Classes="tb big" Command="{Binding ExtractCommand}" ToolTip.Tip="{x:Static res:Strings.SubExtractTip}"><c:Icon Kind="Extract" /></Button>
+        <Border Classes="sep big" />
+        <Button Classes="tb big" Command="{Binding FindCommand}" ToolTip.Tip="{x:Static res:Strings.SubFindTip}"><c:Icon Kind="Find" /></Button>
+        <Button Classes="tb big" Command="{Binding ReplaceCommand}" ToolTip.Tip="{x:Static res:Strings.SubReplaceTip}"><c:Icon Kind="Replace" /></Button>
+        <Border Classes="sep big" />
+        <Button Classes="tb big" Command="{Binding FixCommand}" ToolTip.Tip="{x:Static res:Strings.SubFixTip}"><c:Icon Kind="Fix" /></Button>
+        <Button Classes="tb big" Command="{Binding OpenOptionsCommand}" ToolTip.Tip="{x:Static res:Strings.SubOptions}"><c:Icon Kind="Gear" /></Button>
+        <Button Classes="tb big" Command="{Binding ChooseLayoutCommand}" ToolTip.Tip="{x:Static res:Strings.SubLayoutTip}"><c:Icon Kind="Layout" /></Button>
+        <Border Classes="sep big" />
+        <Button Classes="tb big" Command="{Binding ShowKeysCommand}" ToolTip.Tip="{x:Static res:Strings.SubKeysTip}"><c:Icon Kind="Help" /></Button>
+      </StackPanel>
+    </DockPanel>
+
+    <DockPanel DockPanel.Dock="Bottom" Margin="14,2,14,5">
+      <TextBlock DockPanel.Dock="Right" Text="{Binding Counter}" FontSize="12.5" LineHeight="17.5" Margin="16,0,0,0" />
+      <TextBlock Classes="dim cut" Text="{Binding Status}" FontSize="12.5" LineHeight="17.5" ToolTip.Tip="{Binding Status}" />
+    </DockPanel>
+
+    <Grid x:Name="Body" ColumnDefinitions="*,7,*" RowDefinitions="*,7,150,Auto">
+      <!-- Таблица и поля строки -->
+      <DockPanel x:Name="TablePane" LastChildFill="True">
+        <!-- Поиск и замена -->
+        <Border x:Name="FindBar" DockPanel.Dock="Top" Background="{DynamicResource Panel}" Padding="8,7" IsVisible="{Binding IsFindOpen}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="ib flat" Command="{Binding CloseFindCommand}" ToolTip.Tip="{x:Static res:Strings.FindClose}" VerticalAlignment="Top" Margin="6,2,0,0"><c:Icon Classes="s" Kind="Close" /></Button>
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+              <TextBox x:Name="FindBox" Width="150" PlaceholderText="{x:Static res:Strings.SubFind}" Text="{Binding FindText}" />
+              <TextBox x:Name="ReplaceBox" Width="150" PlaceholderText="{x:Static res:Strings.FindWith}" Text="{Binding ReplaceText}" IsVisible="{Binding HasReplace}" />
+              <Button Classes="btn" Command="{Binding FindNextCommand}" Content="{x:Static res:Strings.FindNext}" />
+              <Button Classes="btn" Command="{Binding ReplaceOneCommand}" Content="{x:Static res:Strings.SubReplace}" IsVisible="{Binding HasReplace}" />
+              <Button Classes="btn" Command="{Binding ReplaceAllCommand}" Content="{x:Static res:Strings.FindAll}" IsVisible="{Binding HasReplace}" />
+              <TextBlock Classes="dim count" Text="{Binding FoundText}" VerticalAlignment="Center" />
+            </WrapPanel>
+          </DockPanel>
+        </Border>
+
+        <Grid x:Name="EditPane" DockPanel.Dock="Bottom" ColumnDefinitions="164,*,32" ColumnSpacing="10" Margin="11,8,8,7" IsEnabled="{Binding HasLine}">
+          <StackPanel Spacing="3">
+            <TextBlock Classes="label tall" Text="{x:Static res:Strings.ColumnStart}" />
+            <Border Classes="field" Height="33">
+              <DockPanel>
+                <RepeatButton DockPanel.Dock="Right" Theme="{StaticResource {x:Type Button}}" Command="{Binding NudgeCommand}" CommandParameter="start-" ToolTip.Tip="{x:Static res:Strings.SubStartLess}"><c:Icon Classes="s" Kind="Down" /></RepeatButton>
+                <RepeatButton DockPanel.Dock="Right" Theme="{StaticResource {x:Type Button}}" Command="{Binding NudgeCommand}" CommandParameter="start+" ToolTip.Tip="{x:Static res:Strings.SubStartMore}"><c:Icon Classes="s" Kind="Up" /></RepeatButton>
+                <TextBox x:Name="StartBox" Classes="bare" Padding="9,0,2,0" VerticalContentAlignment="Center" Tag="start"
+                         Text="{Binding StartText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{x:Static res:Strings.ColumnStart}" />
+              </DockPanel>
+            </Border>
+            <TextBlock Classes="label tall" Text="{x:Static res:Strings.SubDuration}" Margin="0,5,0,0" />
+            <Border Classes="field" Height="33">
+              <DockPanel>
+                <RepeatButton DockPanel.Dock="Right" Theme="{StaticResource {x:Type Button}}" Command="{Binding NudgeCommand}" CommandParameter="duration-" ToolTip.Tip="{x:Static res:Strings.SubShorter}"><c:Icon Classes="s" Kind="Down" /></RepeatButton>
+                <RepeatButton DockPanel.Dock="Right" Theme="{StaticResource {x:Type Button}}" Command="{Binding NudgeCommand}" CommandParameter="duration+" ToolTip.Tip="{x:Static res:Strings.SubLonger}"><c:Icon Classes="s" Kind="Up" /></RepeatButton>
+                <TextBox x:Name="DurationBox" Classes="bare" Padding="9,0,2,0" VerticalContentAlignment="Center" Tag="duration"
+                         Text="{Binding DurationText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{x:Static res:Strings.SubDuration}" />
+              </DockPanel>
+            </Border>
+          </StackPanel>
+          <DockPanel Grid.Column="1">
+            <DockPanel DockPanel.Dock="Top" Classes="tall" Margin="0,0,0,3">
+              <TextBlock DockPanel.Dock="Right" Classes="count" Classes.bad="{Binding IsTooFast}" Text="{Binding SpeedText}" VerticalAlignment="Center" />
+              <TextBlock Classes="label" Text="{x:Static res:Strings.ColumnText}" />
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,5,0,0">
+              <TextBlock DockPanel.Dock="Right" Classes="count tall wide" Text="{Binding TotalText}" />
+              <TextBlock DockPanel.Dock="Right" Classes="count short" Classes.bad="{Binding IsTooFast}" Text="{Binding SpeedText}" Margin="8,0,0,0" />
+              <TextBlock Classes="count cut tall" Classes.bad="{Binding IsTooLong}" Text="{Binding LengthText}" />
+              <TextBlock Classes="count short" Classes.bad="{Binding IsTooLong}" Text="{Binding LengthNumbers}" ToolTip.Tip="{Binding LengthText}" />
+            </DockPanel>
+            <Border x:Name="TextFrame" Classes="field">
+              <!-- Отмена общая для всей программы, поэтому своя у поля выключена. -->
+              <TextBox x:Name="TextField" Classes="bare" AcceptsReturn="True" NewLine="&#10;" IsUndoEnabled="False" TextWrapping="Wrap"
+                       Padding="8,6" FontSize="15" LineHeight="21" FontWeight="SemiBold" VerticalContentAlignment="Top"
+                       Text="{Binding LineText}" AutomationProperties.Name="{x:Static res:Strings.ColumnText}" />
+            </Border>
+          </DockPanel>
+          <StackPanel x:Name="TextTools" Grid.Column="2">
+            <Button Classes="ib" Command="{Binding WrapCommand}" ToolTip.Tip="{x:Static res:Strings.SubWrap}" AutomationProperties.Name="{x:Static res:Strings.SubWrap}"><c:Icon Classes="s" Kind="Balance" /></Button>
+            <Button Classes="ib" Command="{Binding UnwrapCommand}" ToolTip.Tip="{x:Static res:Strings.SubUnwrap}" AutomationProperties.Name="{x:Static res:Strings.SubUnwrap}"><c:Icon Classes="s" Kind="Unbreak" /></Button>
+            <Button Classes="ib" Command="{Binding ItalicCommand}" ToolTip.Tip="{x:Static res:Strings.SubItalicTip}" AutomationProperties.Name="{x:Static res:Strings.SubItalicTip}"><c:Icon Classes="s" Kind="Italic" /></Button>
+          </StackPanel>
+        </Grid>
+
+        <Panel>
+          <DockPanel IsVisible="{Binding !ShowsText}">
+            <Border DockPanel.Dock="Top" Background="{DynamicResource Head}">
+              <DockPanel Classes="head">
+                <Border Classes="cell number"><TextBlock Text="{x:Static res:Strings.ColumnNumber}" /></Border>
+                <Border Classes="cell start"><TextBlock Text="{x:Static res:Strings.ColumnStart}" /></Border>
+                <Border Classes="cell end"><TextBlock Text="{x:Static res:Strings.ColumnEnd}" /></Border>
+                <Border Classes="cell duration"><TextBlock Text="{x:Static res:Strings.ColumnDuration}" /></Border>
+                <Border Classes="cell" BorderThickness="0"><TextBlock Text="{x:Static res:Strings.ColumnText}" /></Border>
+              </DockPanel>
+            </Border>
+            <Panel>
+              <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" Margin="20,28" Spacing="8" MaxWidth="430">
+                <TextBlock Classes="dim" Text="{x:Static res:Strings.SubEmpty}" HorizontalAlignment="Center" />
+                <TextBlock Classes="dim" Text="{x:Static res:Strings.SubDrop}" TextWrapping="Wrap" TextAlignment="Center" />
+                <Button Classes="btn" Command="{Binding AddLineCommand}" Content="{x:Static res:Strings.SubAddLine}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+              </StackPanel>
+              <ListBox x:Name="Lines" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" IsVisible="{Binding HasRows}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SubtitleRow">
+                    <DockPanel>
+                      <Border Classes="cell number"><TextBlock Text="{Binding Number}" /></Border>
+                      <Border Classes="cell start"><TextBlock Text="{Binding Start}" /></Border>
+                      <Border Classes="cell end"><TextBlock Text="{Binding End}" /></Border>
+                      <Border Classes="cell duration" Classes.wrong="{Binding HasProblem}" ToolTip.Tip="{Binding Problem}"><TextBlock Text="{Binding Duration}" /></Border>
+                      <Border Classes="cell"><TextBlock c:Rich.Subtitle="{Binding Line.Text}"
+                                                               c:Rich.Query="{Binding $parent[ListBox].((vm:SubtitlesViewModel)DataContext).Query}" /></Border>
+                    </DockPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Panel>
+          </DockPanel>
+          <TextBox x:Name="Source" IsVisible="{Binding ShowsText}" Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True"
+                   FontFamily="{StaticResource MonoFont}" FontSize="13" LineHeight="19.5" Padding="12,10" BorderThickness="0" CornerRadius="0"
+                   VerticalContentAlignment="Top" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+        </Panel>
+      </DockPanel>
+
+      <GridSplitter x:Name="TableSplitter" Grid.Column="1" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" />
+
+      <!-- Плеер -->
+      <DockPanel x:Name="VideoPane" Grid.Column="2">
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,Auto,Auto,*,Auto,84" ColumnSpacing="6" RowDefinitions="Auto,Auto" Margin="10,7,10,5">
+          <Button Classes="ib" Command="{Binding Player.PlayCommand}" ToolTip.Tip="{x:Static res:Strings.SubPlayTip}" AutomationProperties.Name="{x:Static res:Strings.SubPlayTip}"><c:Icon Classes="s" Kind="{Binding Player.PlayIcon}" /></Button>
+          <Button Classes="ib" Grid.Column="1" Command="{Binding Player.StopCommand}" ToolTip.Tip="{x:Static res:Strings.SubStop}" AutomationProperties.Name="{x:Static res:Strings.SubStop}"><c:Icon Classes="s" Kind="Stop" /></Button>
+          <Button Classes="ib" Grid.Column="2" Command="{Binding Player.ToggleFullScreenCommand}" ToolTip.Tip="{x:Static res:Strings.SubFullTip}" AutomationProperties.Name="{x:Static res:Strings.SubFullTip}"><c:Icon Classes="s" Kind="FullScreen" /></Button>
+          <Slider Grid.Column="3" Maximum="{Binding Player.Length}" Value="{Binding Player.Position}" SmallChange="0.1" LargeChange="5" IsEnabled="{Binding Player.HasMedia}"
+                  ToolTip.Tip="{x:Static res:Strings.SubPosition}" AutomationProperties.Name="{x:Static res:Strings.SubPosition}" />
+          <c:Icon Grid.Column="4" Classes="s" Kind="Volume" />
+          <Slider Grid.Column="5" Maximum="100" Value="{Binding Player.Volume}" SmallChange="5" LargeChange="10"
+                  ToolTip.Tip="{x:Static res:Strings.SubVolume}" AutomationProperties.Name="{x:Static res:Strings.SubVolume}" />
+          <TextBlock Grid.Row="1" Grid.ColumnSpan="4" Classes="count b" Text="{Binding Player.PositionText}" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="3" Classes="dim cut" FontSize="11" Text="{Binding Player.FileName}" ToolTip.Tip="{Binding Player.FileName}"
+                     HorizontalAlignment="Right" MaxWidth="150" />
+        </Grid>
+        <Panel Background="Black">
+          <c:VideoScreen Player="{Binding Player}" Caption="{Binding Caption}" IsActive="{Binding Player.IsInWindow}"
+                         PointerPressed="OnVideoPressed" />
+          <StackPanel IsVisible="{Binding !Player.HasMedia}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+            <TextBlock Text="{x:Static res:Strings.SubVideoNone}" Foreground="#a8b3ad" HorizontalAlignment="Center" />
+            <Button Classes="btn" Command="{Binding OpenVideoCommand}" Content="{x:Static res:Strings.SubOpenVideo}" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Panel>
+      </DockPanel>
+
+      <GridSplitter x:Name="WaveSplitter" Grid.Row="1" Grid.ColumnSpan="3" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" />
+
+      <!-- Звуковая волна -->
+      <v:WaveView x:Name="Wave" Grid.Row="2" Grid.ColumnSpan="3" Margin="10,0" />
+      <WrapPanel x:Name="WaveBar" Grid.Row="3" Grid.ColumnSpan="3" ItemsAlignment="Center" Margin="10,5,10,2">
+        <Button Classes="ib" Command="{Binding Player.PlayCommand}" ToolTip.Tip="{x:Static res:Strings.SubPlayTip}" AutomationProperties.Name="{x:Static res:Strings.SubPlayTip}"><c:Icon Classes="s" Kind="{Binding Player.PlayIcon}" /></Button>
+        <Button Classes="ib" Classes.on="{Binding IsLooping}" Command="{Binding ToggleLoopCommand}" ToolTip.Tip="{x:Static res:Strings.SubLoop}" AutomationProperties.Name="{x:Static res:Strings.SubLoop}"><c:Icon Classes="s" Kind="Loop" /></Button>
+        <Button Classes="ib" Command="{Binding AddLineCommand}" ToolTip.Tip="{x:Static res:Strings.SubAddTip}" AutomationProperties.Name="{x:Static res:Strings.SubAddTip}"><c:Icon Classes="s" Kind="Plus" /></Button>
+        <Button Classes="ib" Command="{Binding SetStartAndShiftCommand}" ToolTip.Tip="{x:Static res:Strings.SubSetAllTip}" AutomationProperties.Name="{x:Static res:Strings.SubSetAllTip}"><c:Icon Classes="s" Kind="SetStartAndShift" /></Button>
+        <Button Classes="ib" Command="{Binding SetStartCommand}" ToolTip.Tip="{x:Static res:Strings.SubSetStartTip}" AutomationProperties.Name="{x:Static res:Strings.SubSetStartTip}"><c:Icon Classes="s" Kind="SetStart" /></Button>
+        <Button Classes="ib" Command="{Binding SetEndCommand}" ToolTip.Tip="{x:Static res:Strings.SubSetEndTip}" AutomationProperties.Name="{x:Static res:Strings.SubSetEndTip}"><c:Icon Classes="s" Kind="SetEnd" /></Button>
+        <Grid ColumnDefinitions="Auto,76" RowDefinitions="Auto,Auto" ColumnSpacing="6" Margin="10,0,0,0" ToolTip.Tip="{x:Static res:Strings.SubZoomX}">
+          <c:Icon Kind="Horizontal" Width="15" Height="15" StrokeWidth="2" />
+          <Slider Grid.Column="1" Maximum="100" Value="{Binding Wave.ZoomX}" AutomationProperties.Name="{x:Static res:Strings.SubZoomX}" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Wave.ZoomXText}" FontSize="10.5" LineHeight="12" HorizontalAlignment="Center" />
+        </Grid>
+        <Grid ColumnDefinitions="Auto,76" RowDefinitions="Auto,Auto" ColumnSpacing="6" Margin="10,0,0,0" ToolTip.Tip="{x:Static res:Strings.SubZoomY}">
+          <c:Icon Kind="Vertical" Width="15" Height="15" StrokeWidth="2" />
+          <Slider Grid.Column="1" Maximum="100" Value="{Binding Wave.ZoomY}" AutomationProperties.Name="{x:Static res:Strings.SubZoomY}" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Wave.ZoomYText}" FontSize="10.5" LineHeight="12" HorizontalAlignment="Center" />
+        </Grid>
+        <Slider x:Name="WavePosition" Margin="14,0" VerticalAlignment="Center" Maximum="{Binding Player.Length}" Value="{Binding Player.Position}" SmallChange="0.1" LargeChange="5"
+                ToolTip.Tip="{x:Static res:Strings.SubPosition}" AutomationProperties.Name="{x:Static res:Strings.SubPosition}" />
+        <TextBlock x:Name="SpeedLabel" Text="{x:Static res:Strings.SubSpeed}" VerticalAlignment="Center" Margin="0,0,4,0" />
+        <ComboBox Classes="quiet" ItemsSource="{Binding Player.Speed.Choices}" SelectedItem="{Binding Player.Speed.Selected}" AutomationProperties.Name="{x:Static res:Strings.SubSpeed}" Margin="0,0,8,0" />
+        <Button Classes="ib" Classes.on="{Binding IsFollowing}" Command="{Binding ToggleFollowCommand}" ToolTip.Tip="{x:Static res:Strings.SubFollow}" AutomationProperties.Name="{x:Static res:Strings.SubFollow}"><c:Icon Classes="s" Kind="Follow" /></Button>
+        <Button Classes="ib" Classes.on="{Binding Wave.IsCentered}" Command="{Binding ToggleCenterCommand}" ToolTip.Tip="{x:Static res:Strings.SubCenter}" AutomationProperties.Name="{x:Static res:Strings.SubCenter}"><c:Icon Classes="s" Kind="Center" /></Button>
+        <Button Classes="ib" ToolTip.Tip="{x:Static res:Strings.SubMore}" AutomationProperties.Name="{x:Static res:Strings.SubMore}">
+          <Button.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Header="{x:Static res:Strings.SubDeleteLine}" InputGesture="Delete" Command="{Binding DeleteLineCommand}" />
+              <MenuItem Header="{x:Static res:Strings.SubSplit}" Command="{Binding SplitLineCommand}" />
+              <MenuItem Header="{x:Static res:Strings.SubMerge}" Command="{Binding MergeLineCommand}" />
+              <Separator />
+              <MenuItem Header="{x:Static res:Strings.SubWholeWave}" Command="{Binding ShowWholeWaveCommand}" />
+              <MenuItem Header="{x:Static res:Strings.SubResetZoom}" Command="{Binding ResetZoomCommand}" />
+              <MenuItem Header="{x:Static res:Strings.SubLayout}" Command="{Binding ChooseLayoutCommand}" />
+            </MenuFlyout>
+          </Button.Flyout>
+          <c:Icon Classes="s" Kind="More" />
+        </Button>
+      </WrapPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

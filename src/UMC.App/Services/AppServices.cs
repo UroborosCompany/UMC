@@ -1,0 +1,253 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 UroborosCompany
+
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using UMC.App.Resources;
+using UMC.App.ViewModels;
+using UMC.Core;
+using UMC.Core.Conversion;
+using UMC.Core.FFmpeg;
+using UMC.Core.Hardware;
+using UMC.Core.Media;
+
+namespace UMC.App.Services;
+
+public enum Section
+{
+    Converter,
+    Queue,
+    Subtitles,
+    Settings,
+}
+
+/// <summary>Короткое сообщение внизу окна, иногда с действием: «Вернуть».</summary>
+public sealed record Toast(string Text, string? Action, IRelayCommand Run);
+
+/// <summary>Общее для всех экранов: настройки, движок, видеокарты, сообщения и диалоги.</summary>
+public sealed partial class AppServices : ObservableObject
+{
+    private readonly JsonFile<AppSettings> _settingsFile;
+    private readonly Func<Task<(EncoderSupport, HardwareInfo)>> _findCards;
+    private EncoderSupport _found = EncoderSupport.CpuOnly;
+    private Task _check = Task.CompletedTask;
+
+    /// <param name="folder">Папка с настройками и пресетами.</param>
+    /// <param name="tools">null, если FFmpeg не найден.</param>
+    /// <param name="findCards">Ищет видеокарты вместо обычной проверки: так тесты задают свои.</param>
+    public AppServices(string folder, FfmpegTools? tools, Func<Task<(EncoderSupport, HardwareInfo)>>? findCards = null)
+    {
+        _findCards = findCards ?? FindCards;
+        Errors = new ErrorLog(folder);
+        _settingsFile = new JsonFile<AppSettings>(Path.Combine(folder, "settings.json"));
+        Settings = _settingsFile.Load();
+        Presets = new PresetStore(Path.Combine(folder, "presets.json"));
+        HasFfmpeg = tools is not null;
+        tools ??= new FfmpegTools("ffmpeg", "ffprobe");
+        Tools = tools;
+        Reader = new MediaReader(tools);
+        Frames = new FrameGrabber(tools);
+        Estimator = new ConversionEstimator(Settings.MeasuredSpeeds);
+        Queue = new ConversionQueue(new MediaConverter(tools))
+        {
+            LimitFor = device => Settings.For(device) is { } s && (device == VideoDevice.Cpu || s.IsOn) ? s.Jobs : 0,
+            FallBackToCpu = Settings.FallBackToCpu,
+        };
+    }
+
+    /// <summary>Этот файл есть только в портативной версии: с ним настройки лежат рядом с программой.</summary>
+    public const string PortableMark = "portable.txt";
+
+    /// <summary>Папка с настройками, пресетами и журналом ошибок.</summary>
+    /// <param name="programFolder">Папка, в которой лежит UMC.exe.</param>
+    public static string FolderFor(string programFolder)
+    {
+        if (File.Exists(Path.Combine(programFolder, PortableMark)))
+        {
+            var folder = Path.Combine(programFolder, "data");
+            try
+            {
+                Directory.CreateDirectory(folder);
+                // Папка могла найтись, а записать в неё нельзя: например, флешка защищена от записи.
+                using (File.Create(Path.Combine(folder, Path.GetRandomFileName()), 1, FileOptions.DeleteOnClose))
+                {
+                    return folder;
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // Настройки сохранятся в обычном месте.
+            }
+        }
+
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppInfo.Name);
+    }
+
+    public AppSettings Settings { get; }
+    public ErrorLog Errors { get; }
+    public PresetStore Presets { get; }
+    public FfmpegTools Tools { get; }
+    public bool HasFfmpeg { get; }
+    public MediaReader Reader { get; }
+    public FrameGrabber Frames { get; }
+    public ConversionEstimator Estimator { get; }
+    public ConversionQueue Queue { get; }
+
+    /// <summary>Видеокарты, которые прошли проверку, вместе с выключенными.</summary>
+    public EncoderSupport Found => _found;
+
+    /// <summary>Видеокарты, которыми можно пользоваться.</summary>
+    public EncoderSupport Encoders => _found.Only(device => Settings.For(device).IsOn);
+
+    public HardwareInfo Hardware { get; private set; } = new(null, new Dictionary<VideoDevice, string>());
+
+    [ObservableProperty]
+    public partial bool IsChecking { get; private set; }
+
+    /// <summary>Идущая или последняя проверка видеокарт.</summary>
+    public Task Checked => _check;
+
+    public ObservableCollection<Toast> Toasts { get; } = [];
+
+    [ObservableProperty]
+    public partial DialogViewModel? Dialog { get; private set; }
+
+    /// <summary>Сколько места на диске, где лежит путь. Тесты подставляют свой ответ.</summary>
+    public Func<string, DriveSpace?> FindSpace { get; set; } = DriveSpace.Of;
+
+    /// <summary>Окно выбора файлов. Даёт главное окно.</summary>
+    public IStorageProvider? Storage { get; set; }
+
+    /// <summary>Изменились видеокарты, их пределы или предпочтение.</summary>
+    public event Action? DevicesChanged;
+
+    public event Action<Section, SettingsTab?>? Navigated;
+
+    public void GoTo(Section section, SettingsTab? tab = null) => Navigated?.Invoke(section, tab);
+
+    public Task CheckCardsAsync() => IsChecking ? _check : _check = Check();
+
+    public void OnDevicesChanged()
+    {
+        Queue.FallBackToCpu = Settings.FallBackToCpu;
+        SaveSettings();
+        DevicesChanged?.Invoke();
+        Queue.StartWaiting();
+    }
+
+    public void SaveSettings()
+    {
+        try
+        {
+            _settingsFile.Save(Settings);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Show(Texts.Fill(Strings.CannotSave, e.Message));
+        }
+    }
+
+    /// <summary>Непредвиденная ошибка: записывает её и предлагает посмотреть. Программа продолжает работать.</summary>
+    public void Report(Exception error)
+    {
+        Errors.Write(error);
+        if (!Toasts.Any(t => t.Text == Strings.Unexpected))
+        {
+            Show(Strings.Unexpected, Strings.ShowDetails, () => SystemActions.ShowInFolder(Errors.FilePath));
+        }
+    }
+
+    /// <returns>Убирает сообщение раньше времени.</returns>
+    public Action Show(string text, string? action = null, Action? run = null)
+    {
+        Toast? toast = null;
+        toast = new Toast(text, action, new RelayCommand(() =>
+        {
+            Toasts.Remove(toast!);
+            run?.Invoke();
+        }));
+        while (Toasts.Count > 2)
+        {
+            Toasts.RemoveAt(0);
+        }
+
+        Toasts.Add(toast);
+        DispatcherTimer.RunOnce(() => Toasts.Remove(toast), TimeSpan.FromSeconds(action is null ? 4 : 7));
+        return () => Toasts.Remove(toast);
+    }
+
+    /// <summary>Показывает диалог и ждёт ответа. Второй диалог подождёт первого.</summary>
+    /// <returns>Ключ нажатой кнопки; null, если диалог закрыли.</returns>
+    public async Task<string?> AskAsync(DialogViewModel dialog)
+    {
+        while (Dialog is { } open)
+        {
+            await open.Answer;
+        }
+
+        Dialog = dialog;
+        var answer = await dialog.Answer;
+        Dialog = null;
+        return answer;
+    }
+
+    /// <summary>Спрашивает, что делать с файлами, которые уже есть.</summary>
+    /// <returns>«skip», «replace», «number» или null, если пользователь передумал.</returns>
+    public Task<string?> AskAboutExistingAsync(string name, int count) => AskAsync(new DialogViewModel(Strings.ExistsTitle)
+    {
+        Message = Texts.Fill(Strings.ExistsText, count == 1 ? name : Texts.Fill(Strings.ExistsMore, name, count - 1)),
+    }.With("skip", Strings.ExistsSkip).With("replace", Strings.ExistsReplace).With("number", Strings.ExistsNumber, isPrimary: true));
+
+    /// <summary>Имена для новых задач: не совпадут ни с исходниками, ни с результатами тех, что уже в очереди.</summary>
+    /// <param name="sources">Другие файлы, которые нельзя заменять.</param>
+    public OutputNames NamesForQueue(IEnumerable<string> sources)
+    {
+        var others = Queue.Items.Where(i => i.State is QueueItemState.Waiting or QueueItemState.Running).ToList();
+        return new OutputNames(
+        [
+            .. sources, .. others.Select(i => i.Plan.Source.Path), .. others.Select(i => i.OutputPath),
+            .. others.SelectMany(i => i.Plan.SubtitleFilesFor(i.OutputPath)).Select(s => s.Path),
+        ]);
+    }
+
+    /// <summary>Кадр из видео или null, если достать его не удалось.</summary>
+    public async Task<Bitmap?> FrameAsync(MediaInfo media, TimeSpan position, int width, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var picture = await Frames.GrabAsync(media, position, width, cancellationToken);
+            return picture is null ? null : new Bitmap(new MemoryStream(picture));
+        }
+        catch (Exception e) when (e is Win32Exception or IOException or ArgumentException or OperationCanceledException)
+        {
+            return null;
+        }
+    }
+
+    private async Task Check()
+    {
+        IsChecking = true;
+        try
+        {
+            (_found, Hardware) = await _findCards();
+        }
+        finally
+        {
+            IsChecking = false;
+        }
+
+        DevicesChanged?.Invoke();
+        Queue.StartWaiting();
+    }
+
+    private async Task<(EncoderSupport, HardwareInfo)> FindCards()
+    {
+        var hardware = await Task.Run(HardwareInfo.Read);
+        return (HasFfmpeg ? await EncoderProbe.RunAsync(Tools) : EncoderSupport.CpuOnly, hardware);
+    }
+}

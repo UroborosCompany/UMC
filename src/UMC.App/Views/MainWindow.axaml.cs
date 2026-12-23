@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 UroborosCompany
+
+using System.Windows.Input;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using UMC.App.Services;
+using UMC.App.ViewModels;
+
+namespace UMC.App.Views;
+
+public partial class MainWindow : Window
+{
+    private bool _isLeaving;
+    private bool _canClose;
+    private WindowState _stateBefore;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        MinimizeButton.Click += (_, _) => WindowState = WindowState.Minimized;
+        MaximizeButton.Click += (_, _) =>
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        CloseButton.Click += (_, _) => Close();
+
+        DragDrop.AddDragOverHandler(this, OnDragOver);
+        DragDrop.AddDragLeaveHandler(this, (_, _) => MarkDrop(false));
+        DragDrop.AddDropHandler(this, OnDrop);
+        AddHandler(KeyDownEvent, OnPlayerKey, RoutingStrategies.Tunnel);
+        FullScreen.PointerPressed += (_, e) =>
+        {
+            if (Model is { Subtitles.Player: var player })
+            {
+                (e.ClickCount == 2 ? player.ToggleFullScreenCommand : player.PlayCommand).Execute(null);
+            }
+        };
+    }
+
+    private MainViewModel? Model => DataContext as MainViewModel;
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (Model is not { } model)
+        {
+            return;
+        }
+
+        model.App.Storage = StorageProvider;
+        model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.Section) && model.IsSubtitles)
+            {
+                Editor.FocusLines();
+            }
+        };
+        model.Subtitles.Player.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PlayerViewModel.IsFullScreen))
+            {
+                ShowFullScreen(model.Subtitles.Player.IsFullScreen);
+            }
+        };
+        model.Queue.AllEnded += () =>
+        {
+            if (!IsActive && TryGetPlatformHandle() is { } window)
+            {
+                SystemActions.Flash(window.Handle);
+            }
+        };
+    }
+
+    /// <summary>Сначала останавливаем очередь: иначе остались бы ffmpeg и недописанные файлы.</summary>
+    protected override async void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+        if (_canClose || Model is not { } model)
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        if (_isLeaving)
+        {
+            return;
+        }
+
+        _isLeaving = true;
+        _canClose = await model.LeaveAsync();
+        _isLeaving = false;
+        if (_canClose)
+        {
+            model.Dispose();
+            Close();
+        }
+    }
+
+    /// <summary>Сочетания клавиш редактора субтитров работают, где бы ни был фокус.</summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || Model is not { IsSubtitles: true, App.Dialog: null, Subtitles: var subtitles })
+        {
+            return;
+        }
+
+        ICommand? command = (e.KeyModifiers, e.Key) switch
+        {
+            (KeyModifiers.Control, Key.N) => subtitles.NewCommand,
+            (KeyModifiers.Control, Key.O) => subtitles.OpenCommand,
+            (KeyModifiers.Control, Key.S) => subtitles.SaveCommand,
+            (KeyModifiers.Control | KeyModifiers.Shift, Key.S) => subtitles.SaveAsCommand,
+            (KeyModifiers.Control, Key.Z) => subtitles.UndoCommand,
+            (KeyModifiers.Control, Key.Y) or (KeyModifiers.Control | KeyModifiers.Shift, Key.Z) => subtitles.RedoCommand,
+            (KeyModifiers.Control, Key.F) => subtitles.FindCommand,
+            (KeyModifiers.Control | KeyModifiers.Shift, Key.F) => subtitles.FixCommand,
+            (KeyModifiers.Control, Key.H) => subtitles.ReplaceCommand,
+            (KeyModifiers.Control, Key.I) => subtitles.ItalicCommand,
+            (KeyModifiers.None, Key.Insert) when e.Source is not TextBox => subtitles.AddLineCommand,
+            (KeyModifiers.None, Key.Delete) when e.Source is not TextBox => subtitles.DeleteLineCommand,
+            (KeyModifiers.None, Key.Escape) when subtitles.Wave.Range is not null => subtitles.ClearRangeCommand,
+            (KeyModifiers.None, Key.F1) => subtitles.ShowKeysCommand,
+            (KeyModifiers.None, Key.F2) => subtitles.ToggleTextCommand,
+            _ => null,
+        };
+        if (command?.CanExecute(null) == true)
+        {
+            command.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// Клавиши плеера важнее того, что под фокусом: пробел не должен снова нажимать кнопку, а F10 — открывать меню.
+    /// </summary>
+    private void OnPlayerKey(object? sender, KeyEventArgs e)
+    {
+        if (Model is not { IsSubtitles: true, App.Dialog: null, Subtitles: var subtitles })
+        {
+            return;
+        }
+
+        var player = subtitles.Player;
+        ICommand? command = (e.KeyModifiers, e.Key) switch
+        {
+            (KeyModifiers.None, Key.Escape) when player.IsFullScreen => player.ToggleFullScreenCommand,
+            (KeyModifiers.Alt, Key.Enter) => player.ToggleFullScreenCommand,
+            (KeyModifiers.None, Key.Space) when player.IsFullScreen || e.Source is not (TextBox or ComboBox or ComboBoxItem or MenuItem) =>
+                player.PlayCommand,
+            (KeyModifiers.None, Key.F8) => subtitles.SetStartAndShiftCommand,
+            (KeyModifiers.None, Key.F9) => subtitles.SetStartCommand,
+            (KeyModifiers.None, Key.F10) => subtitles.SetEndCommand,
+            _ => null,
+        };
+        if (command is not null)
+        {
+            if (command.CanExecute(null))
+            {
+                command.Execute(null);
+            }
+
+            e.Handled = true;
+        }
+        else if (player.IsFullScreen)
+        {
+            // Редактора не видно, поэтому и менять в нём ничего нельзя.
+            if (e.Key is Key.Left or Key.Right)
+            {
+                player.Seek(player.Position + (e.Key == Key.Left ? -5 : 5));
+            }
+
+            e.Handled = true;
+        }
+    }
+
+    private void ShowFullScreen(bool isOn)
+    {
+        if (isOn)
+        {
+            _stateBefore = WindowState;
+            WindowState = WindowState.FullScreen;
+        }
+        else if (WindowState == WindowState.FullScreen)
+        {
+            WindowState = _stateBefore;
+        }
+    }
+
+    private void OnDragOver(object? sender, DragEventArgs e)
+    {
+        var hasFiles = e.DataTransfer.Contains(DataFormat.File) && Model?.App.Dialog is null;
+        e.DragEffects = hasFiles ? DragDropEffects.Copy : DragDropEffects.None;
+        MarkDrop(hasFiles);
+    }
+
+    private async void OnDrop(object? sender, DragEventArgs e)
+    {
+        MarkDrop(false);
+        var paths = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
+        if (paths is { Count: > 0 } && Model is { App.Dialog: null } model)
+        {
+            await model.DropAsync(paths);
+        }
+    }
+
+    private void MarkDrop(bool isOver) => Classes.Set("drag", isOver);
+}

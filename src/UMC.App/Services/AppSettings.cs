@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 UroborosCompany
+
+using System.Globalization;
+using UMC.Core.Conversion;
+
+namespace UMC.App.Services;
+
+public enum AppTheme
+{
+    Dark,
+    Light,
+
+    /// <summary>Как в Windows.</summary>
+    Auto,
+}
+
+public enum ExistingFile
+{
+    /// <summary>Добавить номер к имени.</summary>
+    Number,
+    Ask,
+    Replace,
+}
+
+public enum AfterQueue
+{
+    Nothing,
+    OpenFolder,
+    Sleep,
+    Shutdown,
+}
+
+/// <summary>Расположение панелей редактора субтитров.</summary>
+public enum EditorLayout
+{
+    VideoRight,
+    VideoLeft,
+    NoWave,
+    NoVideo,
+}
+
+public sealed class DeviceSettings
+{
+    public bool IsOn { get; set; } = true;
+
+    /// <summary>Сколько задач дать устройству одновременно.</summary>
+    public int Jobs { get; set; } = 1;
+}
+
+/// <summary>Настройки программы. Хранятся в settings.json.</summary>
+public sealed class AppSettings
+{
+    /// <summary>«ru» или «en»; null — по языку Windows: русский для русской, иначе английский.</summary>
+    public string? Language { get; set; }
+
+    public AppTheme Theme { get; set; }
+
+    /// <summary>Папка для готовых файлов; null — рядом с исходным.</summary>
+    public string? OutputFolder { get; set; }
+
+    public ExistingFile IfExists { get; set; }
+    public bool NotifyWhenFinished { get; set; } = true;
+
+    public Dictionary<VideoDevice, DeviceSettings> Devices { get; set; } = [];
+
+    /// <summary>Какую видеокарту брать первой; null — ту, что свободна.</summary>
+    public VideoDevice? PreferredCard { get; set; }
+
+    public bool FallBackToCpu { get; set; } = true;
+
+    /// <summary>Скорости, измеренные на этом компьютере. По ним считается время.</summary>
+    public Dictionary<string, double> MeasuredSpeeds { get; set; } = [];
+
+    // Правила для редактора субтитров.
+    public double ShortestLineSeconds { get; set; } = 1;
+    public int CharsPerSecond { get; set; } = 20;
+    public int CharsPerLine { get; set; } = 42;
+
+    /// <summary>Имя кодировки; null — как в исходном файле.</summary>
+    public string? SubtitleEncoding { get; set; } = "UTF-8";
+
+    public EditorLayout EditorLayout { get; set; }
+
+    /// <summary>Доля ширины у таблицы, в процентах.</summary>
+    public double EditorTableWidth { get; set; } = 50;
+
+    /// <summary>Высота звуковой волны; null — по высоте окна.</summary>
+    public double? EditorWaveHeight { get; set; }
+
+    public int PlayerVolume { get; set; } = 70;
+
+    public DeviceSettings For(VideoDevice device)
+    {
+        if (!Devices.TryGetValue(device, out var found))
+        {
+            Devices[device] = found = new DeviceSettings();
+        }
+
+        return found;
+    }
+
+    public CultureInfo Culture() => new(
+        (Language ?? CultureInfo.InstalledUICulture.TwoLetterISOLanguageName) == "ru"
+            ? "ru-RU"
+            : "en-US");
+}

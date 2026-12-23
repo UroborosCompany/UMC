@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UMC.App/UMC.App.csproj" />
+    <Project Path="src/UMC.Core/UMC.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UMC.Tests/UMC.Tests.csproj" />
+  </Folder>
+</Solution>

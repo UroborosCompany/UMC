@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:UMC.App.Resources"
+             xmlns:vm="using:UMC.App.ViewModels"
+             x:Class="UMC.App.Views.EmbedView"
+             x:DataType="vm:EmbedViewModel">
+  <Panel>
+    <StackPanel Spacing="13" IsVisible="{Binding !IsBurned}">
+      <Grid ColumnDefinitions="136,*" ColumnSpacing="10">
+        <TextBlock Text="{x:Static res:Strings.EmbedLanguage}" VerticalAlignment="Center" />
+        <ComboBox x:Name="LanguageBox" Grid.Column="1" ItemsSource="{Binding Language.Choices}" SelectedItem="{Binding Language.Selected}" MaxDropDownHeight="300" />
+      </Grid>
+      <CheckBox IsChecked="{Binding IsDefault}" Content="{x:Static res:Strings.EmbedDefault}" />
+    </StackPanel>
+    <Grid ColumnDefinitions="136,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="13" IsVisible="{Binding IsBurned}">
+      <TextBlock Text="{x:Static res:Strings.EmbedDevice}" VerticalAlignment="Center" />
+      <ComboBox Grid.Column="1" ItemsSource="{Binding Device.Choices}" SelectedItem="{Binding Device.Selected}" />
+      <TextBlock Grid.Row="1" Text="{x:Static res:Strings.EmbedSize}" VerticalAlignment="Center" IsVisible="{Binding CanSetSize}" />
+      <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Size.Choices}" SelectedItem="{Binding Size.Selected}" IsVisible="{Binding CanSetSize}" />
+      <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="hint" Text="{x:Static res:Strings.EmbedStyles}" IsVisible="{Binding UsesStyles}" />
+    </Grid>
+  </Panel>
+</UserControl>

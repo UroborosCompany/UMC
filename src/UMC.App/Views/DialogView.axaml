@@ -1,0 +1,236 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:UMC.App.Controls"
+             xmlns:res="using:UMC.App.Resources"
+             xmlns:v="using:UMC.App.Views"
+             xmlns:vm="using:UMC.App.ViewModels"
+             x:Class="UMC.App.Views.DialogView"
+             x:DataType="vm:DialogViewModel"
+             Classes.wide="{Binding IsWide}"
+             KeyboardNavigation.TabNavigation="Cycle">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
+    <KeyBinding Gesture="Enter" Command="{Binding ConfirmCommand}" />
+  </UserControl.KeyBindings>
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="vm:FormatListViewModel">
+      <v:FormatListView />
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:BatchViewModel">
+      <v:BatchView />
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:EmbedViewModel">
+      <v:EmbedView />
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:LayoutList">
+      <ItemsControl ItemsSource="{Binding Choices}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="4" ColumnSpacing="10" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:LayoutChoice">
+            <Button Classes="btn layout" Classes.on="{Binding IsCurrent}" Command="{Binding Choose}">
+              <StackPanel Orientation="Vertical" Spacing="9">
+                <c:LayoutPicture Layout="{Binding Layout}" Width="114" Height="69" PanelBrush="{DynamicResource Rail}" VideoBrush="{DynamicResource Acc}" />
+                <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:TimeField">
+      <DockPanel HorizontalSpacing="8">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasMedia}">
+          <Button Classes="btn" Command="{Binding UsePositionCommand}" Content="{x:Static res:Strings.FromPlayer}" ToolTip.Tip="{x:Static res:Strings.FromPlayerTip}" />
+          <Button x:Name="Length" Classes="btn" Command="{Binding UseLengthCommand}" Content="{x:Static res:Strings.FromLength}" ToolTip.Tip="{x:Static res:Strings.FromLengthTip}" />
+        </StackPanel>
+        <TextBox Text="{Binding Text}" />
+      </DockPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:ShiftViewModel">
+      <Grid ColumnDefinitions="136,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="13">
+        <TextBlock Text="{x:Static res:Strings.ShiftAmount}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Text="{Binding Amount}" />
+        <TextBlock Grid.Row="1" Text="{x:Static res:Strings.ShiftWay}" VerticalAlignment="Center" />
+        <ListBox Grid.Row="1" Grid.Column="1" Classes="seg" HorizontalAlignment="Left" ItemsSource="{Binding Way.Choices}" SelectedItem="{Binding Way.Selected}">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" Margin="10,0" /></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Grid.Row="2" Text="{x:Static res:Strings.ShiftLines}" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Scope.Choices}" SelectedItem="{Binding Scope.Selected}" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:FrameRateViewModel">
+      <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="13">
+        <TextBlock Text="{x:Static res:Strings.RateFrom}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="1" ItemsSource="{Binding From.Choices}" SelectedItem="{Binding From.Selected}" />
+        <TextBlock Grid.Row="1" Text="{x:Static res:Strings.RateTo}" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding To.Choices}" SelectedItem="{Binding To.Selected}" />
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="dim" Text="{Binding FactorText}" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:StretchViewModel">
+      <Grid ColumnDefinitions="136,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="5">
+        <TextBlock Text="{x:Static res:Strings.StretchFirst}" VerticalAlignment="Center" />
+        <ContentControl Grid.Column="1" Classes="place" Content="{Binding First}" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Classes="small dim cut" Text="{Binding FirstText}" Margin="0,0,0,8" />
+        <TextBlock Grid.Row="2" Text="{x:Static res:Strings.StretchLast}" VerticalAlignment="Center" />
+        <ContentControl Grid.Row="2" Grid.Column="1" Classes="place" Content="{Binding Last}" />
+        <TextBlock Grid.Row="3" Grid.Column="1" Classes="small dim cut" Text="{Binding LastText}" Margin="0,0,0,8" />
+        <TextBlock Grid.Row="4" Grid.ColumnSpan="2" Classes="dim" Text="{Binding FactorText}" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:SplitFileViewModel">
+      <StackPanel Spacing="13">
+        <Grid ColumnDefinitions="136,*" ColumnSpacing="10">
+          <TextBlock Text="{x:Static res:Strings.SplitPlace}" VerticalAlignment="Center" />
+          <ContentControl Grid.Column="1" Classes="place" Content="{Binding Place}" />
+        </Grid>
+        <CheckBox IsChecked="{Binding StartsFromZero}" Content="{x:Static res:Strings.SplitZero}" />
+        <StackPanel Spacing="3">
+          <TextBlock Classes="dim" Text="{Binding CountsText}" />
+          <TextBlock Classes="dim" Text="{Binding FilesText}" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:JoinFileViewModel">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+        <TextBlock Text="{x:Static res:Strings.JoinPlace}" VerticalAlignment="Center" />
+        <ContentControl Grid.Column="1" Content="{Binding Place}" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:FixViewModel">
+      <StackPanel Spacing="10">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Classes="dim" Text="{Binding Summary}" VerticalAlignment="Center" />
+          <CheckBox IsChecked="{Binding IsAll}" IsEnabled="{Binding CanFix}" Content="{x:Static res:Strings.FixAll}" Margin="10,0,0,0" />
+        </DockPanel>
+        <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="4">
+          <ListBox x:Name="Flaws" ItemsSource="{Binding Rows}" MaxHeight="320">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Padding" Value="9,6" />
+                <Setter Property="Focusable" Value="False" />
+              </Style>
+              <Style Selector="ListBoxItem:selected">
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FlawRow">
+                <CheckBox IsChecked="{Binding IsChosen}" IsEnabled="{Binding CanFix}">
+                  <Grid ColumnDefinitions="100,530">
+                    <TextBlock Classes="dim" Text="{Binding Line}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                  </Grid>
+                </CheckBox>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:KeyList">
+      <ItemsControl ItemsSource="{Binding Keys}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:KeyHelp">
+            <Grid ColumnDefinitions="130,*" Margin="0,0,0,7">
+              <TextBlock Classes="b" Text="{Binding Keys}" />
+              <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <UserControl.Styles>
+    <Style Selector="v|DialogView">
+      <Setter Property="Width" Value="500" />
+    </Style>
+    <Style Selector="v|DialogView.wide">
+      <Setter Property="Width" Value="720" />
+    </Style>
+    <!-- Длина видео нужна, только когда присоединяют вторую часть. -->
+    <Style Selector="ContentControl.place Button#Length">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Button.layout">
+      <Setter Property="Height" Value="122" />
+      <Setter Property="Padding" Value="8" />
+    </Style>
+    <Style Selector="Button.layout.on">
+      <Setter Property="BorderBrush" Value="{DynamicResource Acc}" />
+      <Setter Property="Background" Value="{DynamicResource Soft}" />
+    </Style>
+    <Style Selector="ListBox.pick > ListBoxItem" x:DataType="vm:Choice">
+      <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="Margin" Value="0,0,0,7" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    </Style>
+    <Style Selector="ListBox.pick > ListBoxItem:disabled">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <Style Selector="ListBox.pick > ListBoxItem:selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource Acc}" />
+      <Setter Property="Background" Value="{DynamicResource Soft}" />
+    </Style>
+  </UserControl.Styles>
+  <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="7"
+          BoxShadow="{DynamicResource PopupShadow}">
+    <StackPanel>
+      <DockPanel Margin="18,12,10,4">
+        <Button DockPanel.Dock="Right" Classes="ib flat" Command="{Binding CloseCommand}" ToolTip.Tip="{x:Static res:Strings.Close}">
+          <c:Icon Classes="s" Kind="Close" />
+        </Button>
+        <TextBlock Classes="h2" Text="{Binding Title}" FontSize="16" LineHeight="NaN" VerticalAlignment="Center" />
+      </DockPanel>
+      <StackPanel Margin="18,8,18,16" Spacing="13">
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap"
+                   IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Grid ColumnDefinitions="136,*" ColumnSpacing="10" IsVisible="{Binding InputLabel, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Text="{Binding InputLabel}" VerticalAlignment="Center" />
+          <TextBox x:Name="Field" Grid.Column="1" Text="{Binding Input}" />
+        </Grid>
+        <TextBlock Classes="hint" Text="{Binding Hint}" IsVisible="{Binding Hint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="bad" Text="{Binding Error}" TextWrapping="Wrap"
+                   IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <ListBox Classes="pick" ItemsSource="{Binding Options.Choices}" SelectedItem="{Binding Options.Selected}" MaxHeight="300"
+                 IsVisible="{Binding Options, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:Choice">
+              <StackPanel>
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                <TextBlock Classes="small dim" Text="{Binding Note}" TextWrapping="Wrap"
+                           IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <ContentControl x:Name="Body" Content="{Binding Body}" IsVisible="{Binding Body, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <ScrollViewer MaxHeight="440" IsVisible="{Binding Document, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <SelectableTextBlock Text="{Binding Document}" FontFamily="{StaticResource MonoFont}" FontSize="12" LineHeight="18" TextWrapping="Wrap" />
+        </ScrollViewer>
+      </StackPanel>
+      <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="18,12">
+        <ItemsControl ItemsSource="{Binding Buttons}" HorizontalAlignment="Right">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="8" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DialogButton">
+              <Button Classes="btn" Classes.pri="{Binding IsPrimary}" Content="{Binding Text}" Command="{Binding Press}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </StackPanel>
+  </Border>
+</UserControl>

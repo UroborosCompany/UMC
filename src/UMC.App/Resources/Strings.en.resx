@@ -1,0 +1,661 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ConverterTitle" xml:space="preserve"><value>Converter</value></data>
+  <data name="QueueTitle" xml:space="preserve"><value>Queue</value></data>
+  <data name="SubtitlesTitle" xml:space="preserve"><value>Subtitles</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>Add files</value></data>
+  <data name="AddFolder" xml:space="preserve"><value>Add folder</value></data>
+  <data name="AddFolderTip" xml:space="preserve"><value>Add every video from a folder</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="RemoveFileTip" xml:space="preserve"><value>Remove the selected file from the list (Del)</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="ClearTip" xml:space="preserve"><value>Clear the list</value></data>
+  <data name="Preset" xml:space="preserve"><value>Preset</value></data>
+  <data name="PresetSaveTip" xml:space="preserve"><value>Save settings as a preset</value></data>
+  <data name="PresetOwn" xml:space="preserve"><value>Custom settings</value></data>
+  <data name="PresetTv" xml:space="preserve"><value>TV: MP4, 4K</value></data>
+  <data name="PresetPhone" xml:space="preserve"><value>Phone: MP4, 1080p</value></data>
+  <data name="PresetArchive" xml:space="preserve"><value>Archive: lossless MKV</value></data>
+  <data name="PresetWeb" xml:space="preserve"><value>Website: WebM, 1080p</value></data>
+  <data name="PresetMp3" xml:space="preserve"><value>Audio only: MP3</value></data>
+  <data name="PresetSaveTitle" xml:space="preserve"><value>Save preset</value></data>
+  <data name="PresetName" xml:space="preserve"><value>Name</value></data>
+  <data name="PresetDefaultName" xml:space="preserve"><value>My preset</value></data>
+  <data name="PresetSaved" xml:space="preserve"><value>Preset “{0}” saved</value></data>
+  <data name="DropHere" xml:space="preserve"><value>Drop video, audio or a folder here</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Drop a video here</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>MP4, MKV, MOV, AVI, WMV, WebM, TS and other formats will do.</value></data>
+  <data name="Change" xml:space="preserve"><value>Change</value></data>
+  <data name="AddToQueue" xml:space="preserve"><value>Add to queue</value></data>
+  <data name="StartNow" xml:space="preserve"><value>Start</value></data>
+  <data name="ScopeAll" xml:space="preserve"><value>For all files</value></data>
+  <data name="ScopeOne" xml:space="preserve"><value>Only for this one</value></data>
+  <data name="Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="FormatMp4Hint" xml:space="preserve"><value>Opens almost everywhere</value></data>
+  <data name="FormatMkvHint" xml:space="preserve"><value>Holds any tracks and subtitle styles</value></data>
+  <data name="FormatMovHint" xml:space="preserve"><value>For editing and Apple devices</value></data>
+  <data name="FormatWebMHint" xml:space="preserve"><value>For websites and browsers</value></data>
+  <data name="FormatAviHint" xml:space="preserve"><value>For old players</value></data>
+  <data name="FormatTsHint" xml:space="preserve"><value>For set-top boxes</value></data>
+  <data name="FormatMp3Hint" xml:space="preserve"><value>Audio only, opens everywhere</value></data>
+  <data name="FormatFlacHint" xml:space="preserve"><value>Audio only, lossless</value></data>
+  <data name="ModeLossless" xml:space="preserve"><value>Lossless</value></data>
+  <data name="ModeFast" xml:space="preserve"><value>Fast</value></data>
+  <data name="ModeBalanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="ModeBest" xml:space="preserve"><value>Quality</value></data>
+  <data name="ModeLosslessHint" xml:space="preserve"><value>Tracks are only copied. The fastest way, quality stays the same.</value></data>
+  <data name="ModeFastHint" xml:space="preserve"><value>The graphics card encodes at top speed.</value></data>
+  <data name="ModeBalancedHint" xml:space="preserve"><value>Copies what it can. The graphics card encodes the rest.</value></data>
+  <data name="ModeBestHint" xml:space="preserve"><value>The processor encodes: slower, but the file is smaller and cleaner.</value></data>
+  <data name="KindVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="KindAudio" xml:space="preserve"><value>Audio</value></data>
+  <data name="KindSubtitles" xml:space="preserve"><value>Subtitles</value></data>
+  <data name="Codec" xml:space="preserve"><value>Codec</value></data>
+  <data name="CopyIfPossible" xml:space="preserve"><value>Copy if possible</value></data>
+  <data name="EncodesWith" xml:space="preserve"><value>Encoded by</value></data>
+  <data name="Auto" xml:space="preserve"><value>Auto</value></data>
+  <data name="Processor" xml:space="preserve"><value>Processor</value></data>
+  <data name="Quality" xml:space="preserve"><value>Quality</value></data>
+  <data name="QualityByBitrate" xml:space="preserve"><value>set by the bitrate</value></data>
+  <data name="QualityHigh" xml:space="preserve"><value>close to the source</value></data>
+  <data name="QualityGood" xml:space="preserve"><value>good</value></data>
+  <data name="QualityEconomy" xml:space="preserve"><value>economical</value></data>
+  <data name="QualitySmall" xml:space="preserve"><value>small file</value></data>
+  <data name="Bitrate" xml:space="preserve"><value>Bitrate</value></data>
+  <data name="BitrateByQuality" xml:space="preserve"><value>By quality</value></data>
+  <data name="BitrateOwn" xml:space="preserve"><value>Custom…</value></data>
+  <data name="BitrateTitle" xml:space="preserve"><value>Custom video bitrate</value></data>
+  <data name="BitrateLabel" xml:space="preserve"><value>Bitrate, kbit/s</value></data>
+  <data name="BitrateHint" xml:space="preserve"><value>1000 kbit/s = 1 Mbit/s. A higher value means a better picture and a larger file.</value></data>
+  <data name="BitrateRange" xml:space="preserve"><value>Enter a number from 100 to 200,000.</value></data>
+  <data name="FrameSize" xml:space="preserve"><value>Frame size</value></data>
+  <data name="AsSource" xml:space="preserve"><value>Same as source</value></data>
+  <data name="FrameRate" xml:space="preserve"><value>Frames per second</value></data>
+  <data name="Channels" xml:space="preserve"><value>Channels</value></data>
+  <data name="Stereo" xml:space="preserve"><value>Stereo</value></data>
+  <data name="WhatToDo" xml:space="preserve"><value>Action</value></data>
+  <data name="SubtitlesKeep" xml:space="preserve"><value>Keep as tracks</value></data>
+  <data name="SubtitlesBurn" xml:space="preserve"><value>Burn into the picture</value></data>
+  <data name="SubtitlesSide" xml:space="preserve"><value>Save alongside, .srt</value></data>
+  <data name="SubtitlesRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="SubtitlesBurnHint" xml:space="preserve"><value>Burned-in subtitles show everywhere, but the video has to be re-encoded.</value></data>
+  <data name="SubtitlesHint" xml:space="preserve"><value>Text and timing can be edited on the Subtitles tab.</value></data>
+  <data name="NoVideoHint" xml:space="preserve"><value>This format holds no video.</value></data>
+  <data name="CopiedByBitrateHint" xml:space="preserve"><value>The source bitrate is not above the chosen one, so the video is copied.</value></data>
+  <data name="CopiedHint" xml:space="preserve"><value>The video is copied, so there is no quality to set.</value></data>
+  <data name="InSource" xml:space="preserve"><value>In the source file</value></data>
+  <data name="InResult" xml:space="preserve"><value>In the resulting {0}</value></data>
+  <data name="CopyTrack" xml:space="preserve"><value>Copy</value></data>
+  <data name="EncodeTrack" xml:space="preserve"><value>Re-encode</value></data>
+  <data name="SideFile" xml:space="preserve"><value>Separate file</value></data>
+  <data name="AutoCopy" xml:space="preserve"><value>Auto: copy</value></data>
+  <data name="AutoEncode" xml:space="preserve"><value>Auto: to {0}</value></data>
+  <data name="AutoText" xml:space="preserve"><value>Auto: to text</value></data>
+  <data name="AutoBurn" xml:space="preserve"><value>Auto: burn in</value></data>
+  <data name="AutoSide" xml:space="preserve"><value>Auto: to a file</value></data>
+  <data name="AutoRemove" xml:space="preserve"><value>Auto: remove</value></data>
+  <data name="LockedCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="LockedText" xml:space="preserve"><value>To text</value></data>
+  <data name="LockedSide" xml:space="preserve"><value>To a file</value></data>
+  <data name="LockedEncode" xml:space="preserve"><value>To {0}</value></data>
+  <data name="DoNotTake" xml:space="preserve"><value>Skip</value></data>
+  <data name="WillNotEnter" xml:space="preserve"><value>Left out</value></data>
+  <data name="DoesNotFit" xml:space="preserve"><value>Does not fit</value></data>
+  <data name="CodecNotIn" xml:space="preserve"><value>{0} cannot go into {1}</value></data>
+  <data name="Unchanged" xml:space="preserve"><value>unchanged</value></data>
+  <data name="FewPlayers" xml:space="preserve"><value>not every player opens it</value></data>
+  <data name="Lossless" xml:space="preserve"><value>lossless</value></data>
+  <data name="InPicture" xml:space="preserve"><value>In the picture</value></data>
+  <data name="AlwaysVisible" xml:space="preserve"><value>always visible</value></data>
+  <data name="OnlyOneBurned" xml:space="preserve"><value>only one track can be burned in</value></data>
+  <data name="ImageSubtitles" xml:space="preserve"><value>only MKV holds image subtitles</value></data>
+  <data name="OnlyOneAudio" xml:space="preserve"><value>an audio file holds one track</value></data>
+  <data name="HdrToSdr" xml:space="preserve"><value>HDR becomes standard video</value></data>
+  <data name="TextFormat" xml:space="preserve"><value>Text</value></data>
+  <data name="TextKept" xml:space="preserve"><value>all text is kept</value></data>
+  <data name="StylesLost" xml:space="preserve"><value>ASS styles are lost</value></data>
+  <data name="StylesSimplified" xml:space="preserve"><value>ASS styles are simplified</value></data>
+  <data name="DefaultTrackTip" xml:space="preserve"><value>Default track</value></data>
+  <data name="OpenEditorTip" xml:space="preserve"><value>Open in the subtitle editor</value></data>
+  <data name="TakeTrack" xml:space="preserve"><value>{0}: include in the result</value></data>
+  <data name="OwnSettings" xml:space="preserve"><value>own settings</value></data>
+  <data name="InQueue" xml:space="preserve"><value>in the queue</value></data>
+  <data name="NotFor" xml:space="preserve"><value>does not fit {0}</value></data>
+  <data name="OnlyAudioIn" xml:space="preserve"><value>audio only, {0}</value></data>
+  <data name="NoEncodingIn" xml:space="preserve"><value>no re-encoding, {0}</value></data>
+  <data name="SayNeedsEncoding" xml:space="preserve"><value>**{0} cannot go into {1} without re-encoding.**</value></data>
+  <data name="SayCodecNotAllowed" xml:space="preserve"><value>**{1} cannot hold {0}.** Choose another codec or format.</value></data>
+  <data name="SayNothing" xml:space="preserve"><value>**Nothing goes into the file.** Tick at least one track or choose another format.</value></data>
+  <data name="SayCopied" xml:space="preserve"><value>**The video is copied as is.** Quality stays the same, ready in about {0}.</value></data>
+  <data name="SayAudioOnly" xml:space="preserve"><value>**Only audio remains.** Ready in about {0}.</value></data>
+  <data name="SayNoVideo" xml:space="preserve"><value>**The video is left out.** Ready in about {0}.</value></data>
+  <data name="SayEncoded" xml:space="preserve"><value>**The video is re-encoded: {0}.** Done by {1}, about {2}.</value></data>
+  <data name="ProcessorWorks" xml:space="preserve"><value>the processor</value></data>
+  <data name="UseMkv" xml:space="preserve"><value>Use MKV</value></data>
+  <data name="CodecAuto" xml:space="preserve"><value>Codec “Auto”</value></data>
+  <data name="FilesForms" xml:space="preserve"><value>file|files</value></data>
+  <data name="FilesTotal" xml:space="preserve"><value>{0} {1}, about {2}</value></data>
+  <data name="AllQueued" xml:space="preserve"><value>All files are already in the queue</value></data>
+  <data name="FileRemoved" xml:space="preserve"><value>{0} removed from the list</value></data>
+  <data name="ListCleared" xml:space="preserve"><value>List cleared</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="FolderAdded" xml:space="preserve"><value>Added from the folder: {0}</value></data>
+  <data name="FolderEmpty" xml:space="preserve"><value>There is no video or audio in the folder</value></data>
+  <data name="CannotRead" xml:space="preserve"><value>Could not open {0}: it is not video or audio, or it is damaged</value></data>
+  <data name="Reading" xml:space="preserve"><value>Reading files…</value></data>
+  <data name="QueuedCount" xml:space="preserve"><value>Added to the queue: {0} {1}</value></data>
+  <data name="OpenQueue" xml:space="preserve"><value>Open queue</value></data>
+  <data name="FilterVideo" xml:space="preserve"><value>Video and audio</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All files</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="StopTip" xml:space="preserve"><value>Stop everything and put tasks back in line</value></data>
+  <data name="RetryErrors" xml:space="preserve"><value>Retry failed</value></data>
+  <data name="RetryErrorsTip" xml:space="preserve"><value>Retry the tasks that failed</value></data>
+  <data name="RemoveDone" xml:space="preserve"><value>Remove finished</value></data>
+  <data name="RemoveDoneTip" xml:space="preserve"><value>Remove finished tasks</value></data>
+  <data name="FilterAllTasks" xml:space="preserve"><value>All</value></data>
+  <data name="FilterRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="FilterWaiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="FilterDone" xml:space="preserve"><value>Done</value></data>
+  <data name="FilterFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="ColumnFrame" xml:space="preserve"><value>Frame</value></data>
+  <data name="ColumnFile" xml:space="preserve"><value>File</value></data>
+  <data name="ColumnTask" xml:space="preserve"><value>Task</value></data>
+  <data name="ColumnProgress" xml:space="preserve"><value>Progress</value></data>
+  <data name="ColumnSpeed" xml:space="preserve"><value>Speed</value></data>
+  <data name="ColumnLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="ColumnSize" xml:space="preserve"><value>Size</value></data>
+  <data name="QueueEmpty" xml:space="preserve"><value>The queue is empty</value></data>
+  <data name="QueueEmptyText" xml:space="preserve"><value>Add files on the Converter tab.</value></data>
+  <data name="OpenConverter" xml:space="preserve"><value>Open the converter</value></data>
+  <data name="NoSuchTasks" xml:space="preserve"><value>No such tasks right now</value></data>
+  <data name="NoTasks" xml:space="preserve"><value>No tasks</value></data>
+  <data name="AllFinished" xml:space="preserve"><value>All tasks are finished</value></data>
+  <data name="PausedLeft" xml:space="preserve"><value>Paused. About {0} left</value></data>
+  <data name="LeftUntil" xml:space="preserve"><value>About {0} left, ends at {1}</value></data>
+  <data name="NotStarted" xml:space="preserve"><value>The queue is not started. It will take about {0}</value></data>
+  <data name="StartQueue" xml:space="preserve"><value>Start</value></data>
+  <data name="Limits" xml:space="preserve"><value>At once: {0}</value></data>
+  <data name="LimitProcessor" xml:space="preserve"><value>processor {0}</value></data>
+  <data name="LimitOff" xml:space="preserve"><value>off</value></data>
+  <data name="FreeSpace" xml:space="preserve"><value>Free on {0} {1}</value></data>
+  <data name="AfterQueue" xml:space="preserve"><value>After the queue</value></data>
+  <data name="AfterNothing" xml:space="preserve"><value>Do nothing</value></data>
+  <data name="AfterFolder" xml:space="preserve"><value>Open the folder</value></data>
+  <data name="AfterSleep" xml:space="preserve"><value>Sleep</value></data>
+  <data name="AfterShutdown" xml:space="preserve"><value>Shut down</value></data>
+  <data name="SleepSoon" xml:space="preserve"><value>The computer sleeps in {0} s</value></data>
+  <data name="ShutdownSoon" xml:space="preserve"><value>The computer shuts down in {0} s</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="DoneIn" xml:space="preserve"><value>Done in {0}</value></data>
+  <data name="DoneTruncated" xml:space="preserve"><value>Done, but the source breaks off at {0}</value></data>
+  <data name="WaitTurn" xml:space="preserve"><value>Waiting its turn</value></data>
+  <data name="WaitProcessor" xml:space="preserve"><value>Waiting for the processor</value></data>
+  <data name="WaitCard" xml:space="preserve"><value>Waiting for {0} to be free</value></data>
+  <data name="QueuePaused" xml:space="preserve"><value>The queue is paused</value></data>
+  <data name="QueuePausedShort" xml:space="preserve"><value>queue paused</value></data>
+  <data name="Held" xml:space="preserve"><value>paused</value></data>
+  <data name="FrameOf" xml:space="preserve"><value>frame {0} of {1}</value></data>
+  <data name="NoEncoding" xml:space="preserve"><value>No re-encoding</value></data>
+  <data name="AudioOnlyTask" xml:space="preserve"><value>Audio only</value></data>
+  <data name="DiskOnly" xml:space="preserve"><value>disk only</value></data>
+  <data name="BurnSuffix" xml:space="preserve"><value>, burn subtitles</value></data>
+  <data name="Fps" xml:space="preserve"><value>{0} fps</value></data>
+  <data name="MbPerSecond" xml:space="preserve"><value>{0} MB/s</value></data>
+  <data name="Became" xml:space="preserve"><value>now {0}</value></data>
+  <data name="WillBe" xml:space="preserve"><value>will be ≈ {0}</value></data>
+  <data name="NotWritten" xml:space="preserve"><value>not written</value></data>
+  <data name="HoldTip" xml:space="preserve"><value>Pause</value></data>
+  <data name="ResumeTip" xml:space="preserve"><value>Resume</value></data>
+  <data name="CancelTip" xml:space="preserve"><value>Cancel</value></data>
+  <data name="OpenFolderTip" xml:space="preserve"><value>Open folder</value></data>
+  <data name="RemoveFromListTip" xml:space="preserve"><value>Remove from the list</value></data>
+  <data name="RetryTip" xml:space="preserve"><value>Retry</value></data>
+  <data name="UpTip" xml:space="preserve"><value>Move up</value></data>
+  <data name="DownTip" xml:space="preserve"><value>Move down</value></data>
+  <data name="RemoveFromQueueTip" xml:space="preserve"><value>Remove from the queue</value></data>
+  <data name="TabSpeed" xml:space="preserve"><value>Speed</value></data>
+  <data name="TabTracks" xml:space="preserve"><value>Tracks</value></data>
+  <data name="TabLog" xml:space="preserve"><value>Log</value></data>
+  <data name="Encoder" xml:space="preserve"><value>Encoder</value></data>
+  <data name="EncoderCopy" xml:space="preserve"><value>copying</value></data>
+  <data name="WillTake" xml:space="preserve"><value>Will take</value></data>
+  <data name="SourceFile" xml:space="preserve"><value>Source file</value></data>
+  <data name="ResultFile" xml:space="preserve"><value>Resulting file</value></data>
+  <data name="SavedTo" xml:space="preserve"><value>Will be saved to</value></data>
+  <data name="SavedIn" xml:space="preserve"><value>Saved to</value></data>
+  <data name="Took" xml:space="preserve"><value>Took</value></data>
+  <data name="AverageSpeed" xml:space="preserve"><value>Average speed</value></data>
+  <data name="Elapsed" xml:space="preserve"><value>Elapsed</value></data>
+  <data name="StoppedAt" xml:space="preserve"><value>Stopped at</value></data>
+  <data name="Written" xml:space="preserve"><value>Written</value></data>
+  <data name="Nothing" xml:space="preserve"><value>nothing</value></data>
+  <data name="WrittenOf" xml:space="preserve"><value>{0} of ≈ {1}</value></data>
+  <data name="NoGraph" xml:space="preserve"><value>The graph appears when the task starts.</value></data>
+  <data name="NoLog" xml:space="preserve"><value>Entries appear when the task starts.</value></data>
+  <data name="AverageFps" xml:space="preserve"><value>{0} fps on average, {1}× playback speed</value></data>
+  <data name="CopySpeed" xml:space="preserve"><value>Copying speed</value></data>
+  <data name="TimeOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="LogSource" xml:space="preserve"><value>Source: {0}</value></data>
+  <data name="LogPlan" xml:space="preserve"><value>Plan: {0}</value></data>
+  <data name="LogPlanCopy" xml:space="preserve"><value>copied</value></data>
+  <data name="LogPlanEncode" xml:space="preserve"><value>to {0}</value></data>
+  <data name="LogEncoder" xml:space="preserve"><value>Encoder {0}, {1}</value></data>
+  <data name="LogFallback" xml:space="preserve"><value>The graphics card failed, the processor takes over</value></data>
+  <data name="LogDone" xml:space="preserve"><value>Done in {0}. {1}</value></data>
+  <data name="LogStopped" xml:space="preserve"><value>The task was stopped and waits to be started</value></data>
+  <data name="LogCleaned" xml:space="preserve"><value>The unfinished file was deleted, other tasks go on</value></data>
+  <data name="TracksCopy" xml:space="preserve"><value>copy</value></data>
+  <data name="TracksText" xml:space="preserve"><value>text</value></data>
+  <data name="TracksInPicture" xml:space="preserve"><value>in the picture</value></data>
+  <data name="TracksSideFile" xml:space="preserve"><value>.srt file</value></data>
+  <data name="StoppedToast" xml:space="preserve"><value>Tasks are stopped and wait to be started</value></data>
+  <data name="RemovedDone" xml:space="preserve"><value>Finished tasks removed: {0}</value></data>
+  <data name="DoneToast" xml:space="preserve"><value>Done: {0}</value></data>
+  <data name="FailedToast" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="QueueFinished" xml:space="preserve"><value>The queue is finished</value></data>
+  <data name="QueueFinishedErrors" xml:space="preserve"><value>The queue is finished. Tasks with errors: {0}</value></data>
+  <data name="ErrorUnknown" xml:space="preserve"><value>It failed, see the log for details</value></data>
+  <data name="ErrorInputNotFound" xml:space="preserve"><value>The source file is missing</value></data>
+  <data name="ErrorInputDamaged" xml:space="preserve"><value>The file is damaged or incomplete</value></data>
+  <data name="ErrorOutputIsInput" xml:space="preserve"><value>The result would replace the source</value></data>
+  <data name="ErrorOutputExists" xml:space="preserve"><value>A file with this name already exists</value></data>
+  <data name="ErrorAccessDenied" xml:space="preserve"><value>No access to the output folder</value></data>
+  <data name="ErrorDiskFull" xml:space="preserve"><value>The disk is full</value></data>
+  <data name="ErrorEncoderFailed" xml:space="preserve"><value>The encoder did not start</value></data>
+  <data name="ErrorTrackNotSupported" xml:space="preserve"><value>The format rejects one of the tracks</value></data>
+  <data name="TabGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="TabCards" xml:space="preserve"><value>Graphics cards</value></data>
+  <data name="TabAbout" xml:space="preserve"><value>About</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="LanguageRestart" xml:space="preserve"><value>The language changes on the next start</value></data>
+  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeAuto" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="OutputFolder" xml:space="preserve"><value>Folder for results</value></data>
+  <data name="Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="NextToSource" xml:space="preserve"><value>Next to the source file</value></data>
+  <data name="OtherFolder" xml:space="preserve"><value>Another folder…</value></data>
+  <data name="IfExists" xml:space="preserve"><value>If the file already exists</value></data>
+  <data name="ExistsNumber" xml:space="preserve"><value>Add a number to the name</value></data>
+  <data name="ExistsAsk" xml:space="preserve"><value>Ask</value></data>
+  <data name="ExistsReplace" xml:space="preserve"><value>Replace</value></data>
+  <data name="ExistsSkip" xml:space="preserve"><value>Skip</value></data>
+  <data name="ExistsTitle" xml:space="preserve"><value>The file already exists</value></data>
+  <data name="ExistsText" xml:space="preserve"><value>Already in the folder: {0}</value></data>
+  <data name="ExistsMore" xml:space="preserve"><value>{0} and {1} more</value></data>
+  <data name="WhenFinished" xml:space="preserve"><value>When the queue finishes</value></data>
+  <data name="NotifyShow" xml:space="preserve"><value>Show a notification</value></data>
+  <data name="NotifyHide" xml:space="preserve"><value>Show nothing</value></data>
+  <data name="CardsTitle" xml:space="preserve"><value>What encodes the video</value></data>
+  <data name="CardsText" xml:space="preserve"><value>Each graphics card is checked with a test frame. If it fails, the processor finishes the task.</value></data>
+  <data name="CheckAgain" xml:space="preserve"><value>Check again</value></data>
+  <data name="HardwareEncoding" xml:space="preserve"><value>{0} hardware encoding</value></data>
+  <data name="ProcessorNote" xml:space="preserve"><value>Needed for VP9 and the Quality mode</value></data>
+  <data name="CardChecking" xml:space="preserve"><value>Checking with a test frame</value></data>
+  <data name="CardWorks" xml:space="preserve"><value>Works</value></data>
+  <data name="CardOff" xml:space="preserve"><value>Off</value></data>
+  <data name="CardMissing" xml:space="preserve"><value>Not found in this computer</value></data>
+  <data name="CardFailed" xml:space="preserve"><value>Present but does not encode: update the driver</value></data>
+  <data name="ProcessorReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="JobsAtOnce" xml:space="preserve"><value>Tasks at once</value></data>
+  <data name="Less" xml:space="preserve"><value>Less</value></data>
+  <data name="More" xml:space="preserve"><value>More</value></data>
+  <data name="CardsWork" xml:space="preserve"><value>Check finished. Working: {0}</value></data>
+  <data name="CardsNone" xml:space="preserve"><value>No graphics card can encode: the processor will do the work</value></data>
+  <data name="AllCardsOff" xml:space="preserve"><value>All graphics cards are off: the processor will encode</value></data>
+  <data name="PreferredCard" xml:space="preserve"><value>Which graphics card goes first</value></data>
+  <data name="PreferredFree" xml:space="preserve"><value>The free one</value></data>
+  <data name="IfCardFails" xml:space="preserve"><value>If the graphics card fails</value></data>
+  <data name="FallbackCpu" xml:space="preserve"><value>Retry on the processor</value></data>
+  <data name="FallbackStop" xml:space="preserve"><value>Stop the task</value></data>
+  <data name="FfmpegBuiltIn" xml:space="preserve"><value>Built in, no separate installation needed</value></data>
+  <data name="ShortestLine" xml:space="preserve"><value>Shortest line</value></data>
+  <data name="ShortestLineHint" xml:space="preserve"><value>Shorter ones are marked red</value></data>
+  <data name="CharsPerSecond" xml:space="preserve"><value>Characters per second, at most</value></data>
+  <data name="CharsPerSecondHint" xml:space="preserve"><value>Faster text cannot be read in time</value></data>
+  <data name="CharsPerLine" xml:space="preserve"><value>Characters per line, at most</value></data>
+  <data name="SaveEncoding" xml:space="preserve"><value>Encoding when saving</value></data>
+  <data name="EncodingSource" xml:space="preserve"><value>Same as the source file</value></data>
+  <data name="OpenEncoding" xml:space="preserve"><value>Encoding when opening</value></data>
+  <data name="EncodingAuto" xml:space="preserve"><value>Detected automatically</value></data>
+  <data name="Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="AboutText" xml:space="preserve"><value>A video converter and subtitle editor in one program. It changes formats without needless re-encoding, encodes on the processor and graphics cards, and opens and saves more than 200 subtitle formats.</value></data>
+  <data name="Repository" xml:space="preserve"><value>Repository</value></data>
+  <data name="License" xml:space="preserve"><value>License</value></data>
+  <data name="LicenseName" xml:space="preserve"><value>GNU GPL version 2</value></data>
+  <data name="Team" xml:space="preserve"><value>Team</value></data>
+  <data name="ThirdParty" xml:space="preserve"><value>Third-party authors</value></data>
+  <data name="LicenseText" xml:space="preserve"><value>License text</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Maximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="Seconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="MinutesSeconds" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="SizeKb" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="SizeMb" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="SizeGb" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="RateMbit" xml:space="preserve"><value>{0} Mbit/s</value></data>
+  <data name="RateKbit" xml:space="preserve"><value>{0} kbit/s</value></data>
+  <data name="FfmpegMissingTitle" xml:space="preserve"><value>FFmpeg not found</value></data>
+  <data name="FfmpegMissing" xml:space="preserve"><value>There must be an ffmpeg folder next to the program. Reinstall UrosMovieCore or unpack the whole archive.</value></data>
+  <data name="ExitTitle" xml:space="preserve"><value>Close the program?</value></data>
+  <data name="ExitText" xml:space="preserve"><value>The queue is still running. Unfinished files will be deleted, the sources stay.</value></data>
+  <data name="ExitOk" xml:space="preserve"><value>Stop and close</value></data>
+  <data name="CannotSave" xml:space="preserve"><value>Could not save the settings: {0}</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Order" xml:space="preserve"><value>Order</value></data>
+  <data name="DeviceOff" xml:space="preserve"><value>off</value></data>
+  <data name="UseCard" xml:space="preserve"><value>Use {0}</value></data>
+  <data name="MenuFile" xml:space="preserve"><value>_File</value></data>
+  <data name="MenuEdit" xml:space="preserve"><value>_Edit</value></data>
+  <data name="MenuTools" xml:space="preserve"><value>_Tools</value></data>
+  <data name="MenuSpelling" xml:space="preserve"><value>_Spelling</value></data>
+  <data name="MenuVideo" xml:space="preserve"><value>_Video</value></data>
+  <data name="MenuTiming" xml:space="preserve"><value>S_ynchronization</value></data>
+  <data name="MenuTranslate" xml:space="preserve"><value>T_ranslate</value></data>
+  <data name="MenuOptions" xml:space="preserve"><value>_Options</value></data>
+  <data name="MenuHelp" xml:space="preserve"><value>_Help</value></data>
+  <data name="SubNew" xml:space="preserve"><value>New</value></data>
+  <data name="SubNewTip" xml:space="preserve"><value>Create a new subtitle file (Ctrl+N)</value></data>
+  <data name="SubOpen" xml:space="preserve"><value>Open…</value></data>
+  <data name="SubOpenTip" xml:space="preserve"><value>Open a subtitle file (Ctrl+O)</value></data>
+  <data name="SubReopen" xml:space="preserve"><value>Reopen with another encoding…</value></data>
+  <data name="SubSaveTip" xml:space="preserve"><value>Save the subtitles (Ctrl+S)</value></data>
+  <data name="SubSaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="SubBatch" xml:space="preserve"><value>Convert several files…</value></data>
+  <data name="SubExtract" xml:space="preserve"><value>Extract from video…</value></data>
+  <data name="SubExtractTip" xml:space="preserve"><value>Extract subtitles from a video</value></data>
+  <data name="SubSource" xml:space="preserve"><value>Show as text</value></data>
+  <data name="SubUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="SubRedo" xml:space="preserve"><value>Redo</value></data>
+  <data name="SubFind" xml:space="preserve"><value>Find</value></data>
+  <data name="SubFindTip" xml:space="preserve"><value>Find text (Ctrl+F)</value></data>
+  <data name="SubReplace" xml:space="preserve"><value>Replace</value></data>
+  <data name="SubReplaceTip" xml:space="preserve"><value>Find and replace (Ctrl+H)</value></data>
+  <data name="SubAddLine" xml:space="preserve"><value>Insert line</value></data>
+  <data name="SubDeleteLine" xml:space="preserve"><value>Delete line</value></data>
+  <data name="SubFix" xml:space="preserve"><value>Fix common errors…</value></data>
+  <data name="SubFixTip" xml:space="preserve"><value>Fix common errors (Ctrl+Shift+F)</value></data>
+  <data name="SubSplit" xml:space="preserve"><value>Split line</value></data>
+  <data name="SubMerge" xml:space="preserve"><value>Merge with the next line</value></data>
+  <data name="SubWrap" xml:space="preserve"><value>Balance line breaks</value></data>
+  <data name="SubUnwrap" xml:space="preserve"><value>Remove line breaks</value></data>
+  <data name="SubSpelling" xml:space="preserve"><value>Spell check</value></data>
+  <data name="SubExtractVideo" xml:space="preserve"><value>Extract subtitles from video…</value></data>
+  <data name="SubEmbed" xml:space="preserve"><value>Add to video…</value></data>
+  <data name="SubEmbedButton" xml:space="preserve"><value>Add to video</value></data>
+  <data name="SubPlay" xml:space="preserve"><value>Play or pause</value></data>
+  <data name="SubFullScreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="SubShift" xml:space="preserve"><value>Shift all times…</value></data>
+  <data name="SubRate" xml:space="preserve"><value>Change frame rate…</value></data>
+  <data name="SubSetAll" xml:space="preserve"><value>Start here, shift the rest</value></data>
+  <data name="SubTwoPoints" xml:space="preserve"><value>Two-point synchronization</value></data>
+  <data name="SubTranslate" xml:space="preserve"><value>Machine translation</value></data>
+  <data name="SubOptions" xml:space="preserve"><value>Subtitle settings</value></data>
+  <data name="SubLayout" xml:space="preserve"><value>Panel layout…</value></data>
+  <data name="SubLayoutTip" xml:space="preserve"><value>Panel layout</value></data>
+  <data name="SubKeys" xml:space="preserve"><value>Keyboard shortcuts…</value></data>
+  <data name="SubKeysTitle" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="SubKeysTip" xml:space="preserve"><value>Keyboard shortcuts (F1)</value></data>
+  <data name="SubKeysLines" xml:space="preserve"><value>↑ ↓</value></data>
+  <data name="SubKeysLinesText" xml:space="preserve"><value>Previous and next line</value></data>
+  <data name="Later" xml:space="preserve"><value>later</value></data>
+  <data name="AllFormats" xml:space="preserve"><value>All formats…</value></data>
+  <data name="AllFormatsTitle" xml:space="preserve"><value>All formats</value></data>
+  <data name="FindFormat" xml:space="preserve"><value>Name or extension</value></data>
+  <data name="NoSuchFormats" xml:space="preserve"><value>No such format</value></data>
+  <data name="ColumnNumber" xml:space="preserve"><value>#</value></data>
+  <data name="ColumnStart" xml:space="preserve"><value>Show</value></data>
+  <data name="ColumnEnd" xml:space="preserve"><value>Hide</value></data>
+  <data name="ColumnDuration" xml:space="preserve"><value>Duration</value></data>
+  <data name="ColumnText" xml:space="preserve"><value>Text</value></data>
+  <data name="SubEmpty" xml:space="preserve"><value>The file has no lines yet.</value></data>
+  <data name="SubDrop" xml:space="preserve"><value>Open subtitles or a video, or drop them here. To start from scratch, move the video to the right place and add a line.</value></data>
+  <data name="Untitled" xml:space="preserve"><value>Untitled</value></data>
+  <data name="TooShort" xml:space="preserve"><value>Shown for {0} s, at least {1} s needed</value></data>
+  <data name="TooFast" xml:space="preserve"><value>{0} characters per second, too fast to read</value></data>
+  <data name="SubStatus" xml:space="preserve"><value>{0}, source encoding {1}, will be saved in {2}</value></data>
+  <data name="SubStatusNew" xml:space="preserve"><value>{0}, will be saved in {1}</value></data>
+  <data name="FormatChanged" xml:space="preserve"><value>Format: {0}. Saving will create {1}</value></data>
+  <data name="SubCreated" xml:space="preserve"><value>An empty file is created. Ctrl+Z brings the previous one back</value></data>
+  <data name="SubSaved" xml:space="preserve"><value>Saved: {0}</value></data>
+  <data name="SubOnlyRead" xml:space="preserve"><value>The program can only read {0}. The subtitles will be saved as SubRip.</value></data>
+  <data name="SubUnread" xml:space="preserve"><value>Lines of the file that could not be read: {0}</value></data>
+  <data name="SubUndone" xml:space="preserve"><value>Undone</value></data>
+  <data name="SubRedone" xml:space="preserve"><value>Redone</value></data>
+  <data name="SubNothingUndo" xml:space="preserve"><value>Nothing to undo</value></data>
+  <data name="SubNothingRedo" xml:space="preserve"><value>Nothing to redo</value></data>
+  <data name="SubAsText" xml:space="preserve"><value>The file is shown as text</value></data>
+  <data name="SubAsTable" xml:space="preserve"><value>The table is shown</value></data>
+  <data name="FilterSubtitles" xml:space="preserve"><value>Subtitles</value></data>
+  <data name="SubOpenError" xml:space="preserve"><value>Could not open {0}</value></data>
+  <data name="SubErrorUnknown" xml:space="preserve"><value>These are not subtitles, or the file is damaged.</value></data>
+  <data name="SubErrorPictures" xml:space="preserve"><value>This file holds subtitles as images. Turning them into text needs recognition, which the program cannot do yet.</value></data>
+  <data name="SubErrorTooLarge" xml:space="preserve"><value>The file is too large for subtitles.</value></data>
+  <data name="SubSaveError" xml:space="preserve"><value>Could not save {0}</value></data>
+  <data name="UnsavedTitle" xml:space="preserve"><value>Save the changes?</value></data>
+  <data name="UnsavedText" xml:space="preserve"><value>The changes in {0} are not saved yet.</value></data>
+  <data name="DoNotSave" xml:space="preserve"><value>Don’t save</value></data>
+  <data name="ReplaceTitle" xml:space="preserve"><value>Replace the file?</value></data>
+  <data name="ReplaceText" xml:space="preserve"><value>{0} already exists in this folder.</value></data>
+  <data name="LostTitle" xml:space="preserve"><value>Some characters will be lost</value></data>
+  <data name="LostText" xml:space="preserve"><value>{0} has no such characters: {1}. Question marks would replace them.</value></data>
+  <data name="SaveUtf8" xml:space="preserve"><value>Save in UTF-8</value></data>
+  <data name="LossyTitle" xml:space="preserve"><value>Part of the text will be lost</value></data>
+  <data name="LossyText" xml:space="preserve"><value>{0} cannot hold this text.</value></data>
+  <data name="SaveAnyway" xml:space="preserve"><value>Save anyway</value></data>
+  <data name="RateTitle" xml:space="preserve"><value>Video frame rate</value></data>
+  <data name="RateText" xml:space="preserve"><value>{0} stores time as frame numbers. Choose the frame rate of the video, or the subtitles will drift.</value></data>
+  <data name="ReopenTitle" xml:space="preserve"><value>Which encoding to use</value></data>
+  <data name="BatchTitle" xml:space="preserve"><value>Convert subtitles</value></data>
+  <data name="BatchFormat" xml:space="preserve"><value>Convert to</value></data>
+  <data name="BatchFolder" xml:space="preserve"><value>Save to</value></data>
+  <data name="BatchRate" xml:space="preserve"><value>Video frame rate</value></data>
+  <data name="BatchStart" xml:space="preserve"><value>Convert</value></data>
+  <data name="BatchNone" xml:space="preserve"><value>Add at least one subtitle file.</value></data>
+  <data name="BatchReading" xml:space="preserve"><value>reading…</value></data>
+  <data name="BatchDone" xml:space="preserve"><value>Files converted: {0} of {1}</value></data>
+  <data name="BatchErrors" xml:space="preserve"><value>Some files were not saved</value></data>
+  <data name="BatchUtf8" xml:space="preserve"><value>Some files have characters missing from {0}. Saved in UTF-8: {1}</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="LangCyrillic" xml:space="preserve"><value>Cyrillic</value></data>
+  <data name="LangWestern" xml:space="preserve"><value>Western Europe</value></data>
+  <data name="LangCentral" xml:space="preserve"><value>Central Europe</value></data>
+  <data name="LangGreek" xml:space="preserve"><value>Greek</value></data>
+  <data name="LangTurkish" xml:space="preserve"><value>Turkish</value></data>
+  <data name="LangHebrew" xml:space="preserve"><value>Hebrew</value></data>
+  <data name="LangArabic" xml:space="preserve"><value>Arabic</value></data>
+  <data name="LangBaltic" xml:space="preserve"><value>Baltic</value></data>
+  <data name="LangVietnamese" xml:space="preserve"><value>Vietnamese</value></data>
+  <data name="LangThai" xml:space="preserve"><value>Thai</value></data>
+  <data name="LangChinese" xml:space="preserve"><value>Chinese</value></data>
+  <data name="LangTaiwan" xml:space="preserve"><value>Traditional Chinese</value></data>
+  <data name="LangJapanese" xml:space="preserve"><value>Japanese</value></data>
+  <data name="LangKorean" xml:space="preserve"><value>Korean</value></data>
+  <data name="LangAny" xml:space="preserve"><value>any language</value></data>
+  <data name="ReopenLose" xml:space="preserve"><value>{0} will be opened again. Unsaved changes will be lost.</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="ExtractTitle" xml:space="preserve"><value>Extract subtitles from a video</value></data>
+  <data name="ExtractOk" xml:space="preserve"><value>Extract</value></data>
+  <data name="ExtractNone" xml:space="preserve"><value>This video has no subtitle tracks.</value></data>
+  <data name="ExtractPictures" xml:space="preserve"><value>{0}, pictures: no text to extract</value></data>
+  <data name="Extracting" xml:space="preserve"><value>Extracting subtitles</value></data>
+  <data name="ExtractProgress" xml:space="preserve"><value>{0}: {1} read</value></data>
+  <data name="ExtractError" xml:space="preserve"><value>Could not extract subtitles from {0}</value></data>
+  <data name="Extracted" xml:space="preserve"><value>Opened the track “{0}” from {1}</value></data>
+  <data name="OtherVideo" xml:space="preserve"><value>Another video…</value></data>
+  <data name="ChooseVideo" xml:space="preserve"><value>Choose a video</value></data>
+  <data name="NoVideoIn" xml:space="preserve"><value>There is no video in {0}.</value></data>
+  <data name="TrackNumber" xml:space="preserve"><value>Track {0}</value></data>
+  <data name="TrackDefault" xml:space="preserve"><value>default track</value></data>
+  <data name="TrackForced" xml:space="preserve"><value>forced</value></data>
+  <data name="LinesForms" xml:space="preserve"><value>line|lines</value></data>
+  <data name="EmbedTitle" xml:space="preserve"><value>Add subtitles to a video</value></data>
+  <data name="EmbedOk" xml:space="preserve"><value>Add to the queue</value></data>
+  <data name="EmbedTrack" xml:space="preserve"><value>As a separate track</value></data>
+  <data name="EmbedTrackHint" xml:space="preserve"><value>The video is not re-encoded, subtitles can be turned off. The result is {0}, takes about {1}.</value></data>
+  <data name="EmbedBurn" xml:space="preserve"><value>Burn into the picture</value></data>
+  <data name="EmbedBurnHint" xml:space="preserve"><value>Visible on any device, cannot be turned off. The video is re-encoded to {0}, takes about {1}.</value></data>
+  <data name="EmbedLanguage" xml:space="preserve"><value>Track language</value></data>
+  <data name="EmbedDefault" xml:space="preserve"><value>Turn this track on by default</value></data>
+  <data name="EmbedDevice" xml:space="preserve"><value>Encoded by</value></data>
+  <data name="EmbedSize" xml:space="preserve"><value>Text size</value></data>
+  <data name="EmbedSizeMedium" xml:space="preserve"><value>Medium</value></data>
+  <data name="EmbedSizeLarge" xml:space="preserve"><value>Large</value></data>
+  <data name="EmbedSizeSmall" xml:space="preserve"><value>Small</value></data>
+  <data name="EmbedStyles" xml:space="preserve"><value>The font and size come from the styles in the subtitles.</value></data>
+  <data name="EmbedQueued" xml:space="preserve"><value>The task is added to the queue</value></data>
+  <data name="LanguageNone" xml:space="preserve"><value>Not specified</value></data>
+  <data name="TracksNew" xml:space="preserve"><value>new track</value></data>
+  <data name="SubOpenVideo" xml:space="preserve"><value>Open video…</value></data>
+  <data name="SubVideoNone" xml:space="preserve"><value>No video is open</value></data>
+  <data name="SubVideoOpened" xml:space="preserve"><value>Video opened: {0}</value></data>
+  <data name="SubVideoFailed" xml:space="preserve"><value>The video next to the file, {0}, could not be opened</value></data>
+  <data name="SubDuration" xml:space="preserve"><value>Duration</value></data>
+  <data name="SubStartMore" xml:space="preserve"><value>0.1 s later</value></data>
+  <data name="SubStartLess" xml:space="preserve"><value>0.1 s earlier</value></data>
+  <data name="SubLonger" xml:space="preserve"><value>0.1 s longer</value></data>
+  <data name="SubShorter" xml:space="preserve"><value>0.1 s shorter</value></data>
+  <data name="SubCharsPerSecond" xml:space="preserve"><value>Chars/sec: {0}</value></data>
+  <data name="SubLineLength" xml:space="preserve"><value>Line length: {0}</value></data>
+  <data name="SubTotalChars" xml:space="preserve"><value>Total characters: {0}</value></data>
+  <data name="SubItalic" xml:space="preserve"><value>Italic</value></data>
+  <data name="SubItalicTip" xml:space="preserve"><value>Italic (Ctrl+I)</value></data>
+  <data name="SubPlayTip" xml:space="preserve"><value>Play or pause (Space)</value></data>
+  <data name="SubStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="SubFullTip" xml:space="preserve"><value>Full screen (Alt+Enter)</value></data>
+  <data name="SubFullLeave" xml:space="preserve"><value>Esc returns to the editor</value></data>
+  <data name="SubPosition" xml:space="preserve"><value>Position in the video</value></data>
+  <data name="SubVolume" xml:space="preserve"><value>Volume</value></data>
+  <data name="SubLoop" xml:space="preserve"><value>Repeat the selected line</value></data>
+  <data name="SubAddTip" xml:space="preserve"><value>Insert a new line here (Ins)</value></data>
+  <data name="SubSetAllTip" xml:space="preserve"><value>Start the line here and shift the rest (F8)</value></data>
+  <data name="SubSetStart" xml:space="preserve"><value>Start the line here</value></data>
+  <data name="SubSetStartTip" xml:space="preserve"><value>Start the line here (F9)</value></data>
+  <data name="SubSetEnd" xml:space="preserve"><value>End the line here</value></data>
+  <data name="SubSetEndTip" xml:space="preserve"><value>End the line here (F10)</value></data>
+  <data name="SubZoomX" xml:space="preserve"><value>Horizontal zoom</value></data>
+  <data name="SubZoomY" xml:space="preserve"><value>Vertical zoom</value></data>
+  <data name="SubSpeed" xml:space="preserve"><value>Speed</value></data>
+  <data name="SubFollow" xml:space="preserve"><value>Select the current line during playback</value></data>
+  <data name="SubCenter" xml:space="preserve"><value>Keep the position in the middle of the waveform</value></data>
+  <data name="SubMore" xml:space="preserve"><value>More</value></data>
+  <data name="SubResetZoom" xml:space="preserve"><value>Reset zoom</value></data>
+  <data name="SubNoRoom" xml:space="preserve"><value>No room here: another line is too close</value></data>
+  <data name="SubAdded" xml:space="preserve"><value>The line is added, type its text</value></data>
+  <data name="SubDeleted" xml:space="preserve"><value>The line is deleted. Ctrl+Z brings it back</value></data>
+  <data name="SubNoSplit" xml:space="preserve"><value>This line cannot be split: its text or time is too short</value></data>
+  <data name="SubTimeChanged" xml:space="preserve"><value>The line time is changed</value></data>
+  <data name="SubRangeSet" xml:space="preserve"><value>The place is selected. Press “+” to add a line here</value></data>
+  <data name="FindWith" xml:space="preserve"><value>Replace with</value></data>
+  <data name="FindCount" xml:space="preserve"><value>lines: {0}</value></data>
+  <data name="FindNext" xml:space="preserve"><value>Next</value></data>
+  <data name="FindAll" xml:space="preserve"><value>All</value></data>
+  <data name="FindClose" xml:space="preserve"><value>Close the search (Esc)</value></data>
+  <data name="FindNone" xml:space="preserve"><value>Nothing found</value></data>
+  <data name="FindReplaced" xml:space="preserve"><value>Lines changed: {0}</value></data>
+  <data name="WaveNoVideo" xml:space="preserve"><value>Open a video to see its sound here</value></data>
+  <data name="WaveSilent" xml:space="preserve"><value>This video has no sound</value></data>
+  <data name="WaveEmpty" xml:space="preserve"><value>Select a place for the first line with the mouse</value></data>
+  <data name="WaveReading" xml:space="preserve"><value>Reading the sound: {0}</value></data>
+  <data name="LayoutRight" xml:space="preserve"><value>Video on the right</value></data>
+  <data name="LayoutLeft" xml:space="preserve"><value>Video on the left</value></data>
+  <data name="LayoutNoWave" xml:space="preserve"><value>No waveform</value></data>
+  <data name="LayoutNoVideo" xml:space="preserve"><value>No video</value></data>
+  <data name="KeySpace" xml:space="preserve"><value>Space</value></data>
+  <data name="KeyWheel" xml:space="preserve"><value>Ctrl + wheel</value></data>
+  <data name="KeyWheelText" xml:space="preserve"><value>Waveform zoom</value></data>
+  <data name="KeyArrows" xml:space="preserve"><value>← →</value></data>
+  <data name="KeyArrowsText" xml:space="preserve"><value>On the waveform: 0.1 s, with Shift 1 s</value></data>
+  <data name="FixTitle" xml:space="preserve"><value>Fix common errors</value></data>
+  <data name="FixNoneTitle" xml:space="preserve"><value>Common errors</value></data>
+  <data name="FixNone" xml:space="preserve"><value>No errors found. Checked: duration, reading speed, overlaps, line order, spaces and line length.</value></data>
+  <data name="FixRun" xml:space="preserve"><value>Fix</value></data>
+  <data name="FixAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="FixFound" xml:space="preserve"><value>Found: {0}, can be fixed: {1}</value></data>
+  <data name="FixDone" xml:space="preserve"><value>Fixed: {0}</value></data>
+  <data name="FixNothing" xml:space="preserve"><value>Select at least one error</value></data>
+  <data name="FixLine" xml:space="preserve"><value>Line {0}</value></data>
+  <data name="FixEmpty" xml:space="preserve"><value>No text, delete the line</value></data>
+  <data name="FixSpaces" xml:space="preserve"><value>Extra spaces or blank lines</value></data>
+  <data name="FixSign" xml:space="preserve"><value>Extra space before a punctuation mark</value></data>
+  <data name="FixLong" xml:space="preserve"><value>Line is too long, break it</value></data>
+  <data name="FixLongHand" xml:space="preserve"><value>Line is too long: shorten the text or split it in two</value></data>
+  <data name="FixOverlap" xml:space="preserve"><value>Overlaps the next line, end it earlier</value></data>
+  <data name="FixOverlapHand" xml:space="preserve"><value>Starts almost together with the next line: merge them</value></data>
+  <data name="FixShort" xml:space="preserve"><value>Shown for {0} s, extend to {1} s</value></data>
+  <data name="FixShortHand" xml:space="preserve"><value>Shown for {0} s, but there is no room to extend it</value></data>
+  <data name="FixFast" xml:space="preserve"><value>{0} characters per second, show it longer</value></data>
+  <data name="FixFastHand" xml:space="preserve"><value>{0} characters per second, but there is no room: shorten the text</value></data>
+  <data name="FixOrder" xml:space="preserve"><value>Out of time order, move it</value></data>
+  <data name="ShiftAmount" xml:space="preserve"><value>Shift, seconds</value></data>
+  <data name="ShiftBad" xml:space="preserve"><value>Enter a time above zero, for example 0.5 or 1:20</value></data>
+  <data name="ShiftWay" xml:space="preserve"><value>Direction</value></data>
+  <data name="ShiftLater" xml:space="preserve"><value>Later</value></data>
+  <data name="ShiftEarlier" xml:space="preserve"><value>Earlier</value></data>
+  <data name="ShiftLines" xml:space="preserve"><value>Which lines</value></data>
+  <data name="ShiftAll" xml:space="preserve"><value>All</value></data>
+  <data name="ShiftNext" xml:space="preserve"><value>Selected and following</value></data>
+  <data name="ShiftOne" xml:space="preserve"><value>Selected only</value></data>
+  <data name="ShiftRun" xml:space="preserve"><value>Shift</value></data>
+  <data name="ShiftDone" xml:space="preserve"><value>Shifted by {0} s</value></data>
+  <data name="ShiftZero" xml:space="preserve"><value>Shifted by {0} s. Lines cannot start before the video, so lines placed at zero: {1}</value></data>
+  <data name="RateHint" xml:space="preserve"><value>Use this when subtitles gradually fall behind or run ahead of the sound.</value></data>
+  <data name="RateFrom" xml:space="preserve"><value>Subtitles made for</value></data>
+  <data name="RateTo" xml:space="preserve"><value>Video plays at</value></data>
+  <data name="RateSame" xml:space="preserve"><value>The rates are the same, nothing to change</value></data>
+  <data name="RateRun" xml:space="preserve"><value>Change</value></data>
+  <data name="TimeFactor" xml:space="preserve"><value>All times will be multiplied by {0}</value></data>
+  <data name="TimeScaled" xml:space="preserve"><value>All times were multiplied by {0}</value></data>
+  <data name="SubStretch" xml:space="preserve"><value>Stretch or compress…</value></data>
+  <data name="StretchHint" xml:space="preserve"><value>Enter when the first and last lines are actually spoken. The rest will be placed between them.</value></data>
+  <data name="StretchFirst" xml:space="preserve"><value>First line</value></data>
+  <data name="StretchLast" xml:space="preserve"><value>Last line</value></data>
+  <data name="StretchBad" xml:space="preserve"><value>Enter a time, for example 1:20.5. The last line must be later than the first.</value></data>
+  <data name="StretchNone" xml:space="preserve"><value>Stretching needs at least two lines at different times</value></data>
+  <data name="StretchRun" xml:space="preserve"><value>Stretch</value></data>
+  <data name="FromPlayer" xml:space="preserve"><value>Video position</value></data>
+  <data name="FromPlayerTip" xml:space="preserve"><value>Use the current video position</value></data>
+  <data name="FromLength" xml:space="preserve"><value>Video length</value></data>
+  <data name="FromLengthTip" xml:space="preserve"><value>Use the length of the open video: right if it is the first part</value></data>
+  <data name="SubSplitFile" xml:space="preserve"><value>Split the file in two…</value></data>
+  <data name="SplitHint" xml:space="preserve"><value>Use this when the video is cut into two parts. The open file will not change.</value></data>
+  <data name="SplitPlace" xml:space="preserve"><value>Cut position</value></data>
+  <data name="SplitZero" xml:space="preserve"><value>Start the second part from zero</value></data>
+  <data name="SplitCounts" xml:space="preserve"><value>Lines in the first part: {0}, in the second: {1}</value></data>
+  <data name="SplitFiles" xml:space="preserve"><value>This makes {0} and {1}</value></data>
+  <data name="SplitBad" xml:space="preserve"><value>Enter a position between the first and last lines, for example 45:10</value></data>
+  <data name="SplitRun" xml:space="preserve"><value>Split</value></data>
+  <data name="SplitDone" xml:space="preserve"><value>Saved: {0} and {1}</value></data>
+  <data name="SubJoinFile" xml:space="preserve"><value>Append a file…</value></data>
+  <data name="JoinHint" xml:space="preserve"><value>Lines to be added to the open file: {0}. They come from {1}, and their times will count from the position below.</value></data>
+  <data name="JoinPlace" xml:space="preserve"><value>Second part starts at</value></data>
+  <data name="JoinBad" xml:space="preserve"><value>Enter a time, for example 45:10</value></data>
+  <data name="JoinRun" xml:space="preserve"><value>Append</value></data>
+  <data name="JoinDone" xml:space="preserve"><value>Lines added: {0}</value></data>
+  <data name="JoinEmpty" xml:space="preserve"><value>{0} has no lines</value></data>
+  <data name="Unexpected" xml:space="preserve"><value>An unexpected error occurred. The program keeps running</value></data>
+  <data name="ShowDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="ErrorFileBusy" xml:space="preserve"><value>The file is in use by another program</value></data>
+  <data name="DoneDamaged" xml:space="preserve"><value>Done, but parts of the source are damaged</value></data>
+  <data name="DoneRenamed" xml:space="preserve"><value>Done, but the existing file is in use. Saved as {0}</value></data>
+  <data name="SpaceTitle" xml:space="preserve"><value>There may not be enough space</value></data>
+  <data name="SpaceShort" xml:space="preserve"><value>Drive {0} has {1} free, and the finished files will take about {2}.</value></data>
+  <data name="SpaceFat32" xml:space="preserve"><value>Drive {0} is formatted as FAT32 and cannot store files over 4 GB. {1} will take about {2}. Choose another folder.</value></data>
+  <data name="SpaceAnyway" xml:space="preserve"><value>Continue anyway</value></data>
+  <data name="WaveWhole" xml:space="preserve"><value>All</value></data>
+  <data name="SubWholeWave" xml:space="preserve"><value>Show the whole waveform</value></data>
+</root>

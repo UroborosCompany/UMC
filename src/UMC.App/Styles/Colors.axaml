@@ -1,0 +1,127 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Цвета утверждённого макета. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="Win" Color="#171a19" />
+      <SolidColorBrush x:Key="Bg" Color="#1f2221" />
+      <SolidColorBrush x:Key="Panel" Color="#252928" />
+      <SolidColorBrush x:Key="Head" Color="#2b302e" />
+      <SolidColorBrush x:Key="Ctl" Color="#313735" />
+      <SolidColorBrush x:Key="CtlHover" Color="#3c4340" />
+      <SolidColorBrush x:Key="Line" Color="#343a37" />
+      <SolidColorBrush x:Key="Edge" Color="#66706b" />
+      <SolidColorBrush x:Key="Text" Color="#edf1ef" />
+      <SolidColorBrush x:Key="Dim" Color="#a8b3ad" />
+      <SolidColorBrush x:Key="Faint" Color="#7f8a84" />
+      <SolidColorBrush x:Key="Acc" Color="#45b883" />
+      <SolidColorBrush x:Key="Fill" Color="#267f54" />
+      <SolidColorBrush x:Key="FillHover" Color="#2e9363" />
+      <SolidColorBrush x:Key="Sel" Color="#1b5a3e" />
+      <SolidColorBrush x:Key="Soft" Color="#213a2f" />
+      <SolidColorBrush x:Key="Warn" Color="#e8b04a" />
+      <SolidColorBrush x:Key="WarnBg" Color="#3a2f18" />
+      <SolidColorBrush x:Key="Err" Color="#f2917f" />
+      <SolidColorBrush x:Key="ErrBg" Color="#56221b" />
+      <SolidColorBrush x:Key="Rail" Color="#59635e" />
+      <SolidColorBrush x:Key="SelGood" Color="#8fe6bb" />
+      <SolidColorBrush x:Key="SelWarn" Color="#f6cd7c" />
+      <SolidColorBrush x:Key="SelTrack" Color="#50000000" />
+      <SolidColorBrush x:Key="SelBar" Color="#7be0ad" />
+      <SolidColorBrush x:Key="TextControlBackground" Color="#1f2221" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#1f2221" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1f2221" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#66706b" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#a8b3ad" />
+      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#45b883" />
+      <SolidColorBrush x:Key="TextControlForeground" Color="#edf1ef" />
+      <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#edf1ef" />
+      <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#edf1ef" />
+      <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#267f54" />
+      <SolidColorBrush x:Key="ScrollBarPanningThumbBackground" Color="#59635e" />
+      <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver" Color="#66706b" />
+      <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#59635e" />
+      <BoxShadows x:Key="PopupShadow">0 10 30 0 #90000000</BoxShadows>
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#252928" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#66706b" />
+      <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#1b5a3e" />
+      <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed" Color="#1b5a3e" />
+      <SolidColorBrush x:Key="MenuFlyoutItemForeground" Color="#edf1ef" />
+      <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="#edf1ef" />
+      <SolidColorBrush x:Key="MenuFlyoutItemForegroundPressed" Color="#edf1ef" />
+      <SolidColorBrush x:Key="MenuFlyoutItemForegroundDisabled" Color="#7f8a84" />
+      <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" Color="#a8b3ad" />
+      <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" Color="#a8b3ad" />
+      <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPressed" Color="#a8b3ad" />
+      <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled" Color="#7f8a84" />
+      <SolidColorBrush x:Key="MenuFlyoutSeparatorBackground" Color="#343a37" />
+      <SolidColorBrush x:Key="MenuFlyoutSeparatorThemeBrush" Color="#343a37" />
+      <SolidColorBrush x:Key="SystemControlForegroundBaseMediumLowBrush" Color="#343a37" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="Win" Color="#e4e9e6" />
+      <SolidColorBrush x:Key="Bg" Color="#f6f8f7" />
+      <SolidColorBrush x:Key="Panel" Color="#ffffff" />
+      <SolidColorBrush x:Key="Head" Color="#e9eeeb" />
+      <SolidColorBrush x:Key="Ctl" Color="#edf1ef" />
+      <SolidColorBrush x:Key="CtlHover" Color="#dfe6e2" />
+      <SolidColorBrush x:Key="Line" Color="#d3dbd7" />
+      <SolidColorBrush x:Key="Edge" Color="#8b9691" />
+      <SolidColorBrush x:Key="Text" Color="#17201b" />
+      <SolidColorBrush x:Key="Dim" Color="#51605a" />
+      <SolidColorBrush x:Key="Faint" Color="#6f7c76" />
+      <SolidColorBrush x:Key="Acc" Color="#1d7a4d" />
+      <SolidColorBrush x:Key="Fill" Color="#227a4d" />
+      <SolidColorBrush x:Key="FillHover" Color="#1c6a42" />
+      <SolidColorBrush x:Key="Sel" Color="#c3e5d3" />
+      <SolidColorBrush x:Key="Soft" Color="#e2f2e9" />
+      <SolidColorBrush x:Key="Warn" Color="#8a5a00" />
+      <SolidColorBrush x:Key="WarnBg" Color="#fbf0d6" />
+      <SolidColorBrush x:Key="Err" Color="#b0311f" />
+      <SolidColorBrush x:Key="ErrBg" Color="#fbdad4" />
+      <SolidColorBrush x:Key="Rail" Color="#aab5af" />
+      <SolidColorBrush x:Key="SelGood" Color="#1d7a4d" />
+      <SolidColorBrush x:Key="SelWarn" Color="#8a5a00" />
+      <SolidColorBrush x:Key="SelTrack" Color="#20000000" />
+      <SolidColorBrush x:Key="SelBar" Color="#1d7a4d" />
+      <SolidColorBrush x:Key="TextControlBackground" Color="#f6f8f7" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#f6f8f7" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#f6f8f7" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#8b9691" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#51605a" />
+      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#1d7a4d" />
+      <SolidColorBrush x:Key="TextControlForeground" Color="#17201b" />
+      <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#17201b" />
+      <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#17201b" />
+      <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#227a4d" />
+      <SolidColorBrush x:Key="ScrollBarPanningThumbBackground" Color="#aab5af" />
+      <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver" Color="#8b9691" />
+      <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#aab5af" />
+      <BoxShadows x:Key="PopupShadow">0 10 30 0 #331b2b24</BoxShadows>
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#ffffff" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#8b9691" />
+      <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#c3e5d3" />
+      <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed" Color="#c3e5d3" />
+      <SolidColorBrush x:Key="MenuFlyoutItemForeground" Color="#17201b" />
+      <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="#17201b" />
+      <SolidColorBrush x:Key="MenuFlyoutItemForegroundPressed" Color="#17201b" />
+      <SolidColorBrush x:Key="MenuFlyoutItemForegroundDisabled" Color="#6f7c76" />
+      <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" Color="#51605a" />
+      <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" Color="#51605a" />
+      <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPressed" Color="#51605a" />
+      <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled" Color="#6f7c76" />
+      <SolidColorBrush x:Key="MenuFlyoutSeparatorBackground" Color="#d3dbd7" />
+      <SolidColorBrush x:Key="MenuFlyoutSeparatorThemeBrush" Color="#d3dbd7" />
+      <SolidColorBrush x:Key="SystemControlForegroundBaseMediumLowBrush" Color="#d3dbd7" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Фирменные цвета устройств одинаковы в обеих темах. -->
+  <SolidColorBrush x:Key="NvidiaBrush" Color="#76b900" />
+  <SolidColorBrush x:Key="AmdBrush" Color="#e8413c" />
+  <SolidColorBrush x:Key="IntelBrush" Color="#3f8fe0" />
+  <SolidColorBrush x:Key="CpuBrush" Color="#a9b5af" />
+
+  <FontFamily x:Key="AppFont">Segoe UI Variable Text, Segoe UI, DejaVu Sans, sans-serif</FontFamily>
+  <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, DejaVu Sans Mono, monospace</FontFamily>
+</ResourceDictionary>

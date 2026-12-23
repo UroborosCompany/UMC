@@ -1,0 +1,387 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:UMC.App.Controls"
+             xmlns:res="using:UMC.App.Resources"
+             xmlns:vm="using:UMC.App.ViewModels"
+             x:Class="UMC.App.Views.ConverterView"
+             x:DataType="vm:ConverterViewModel">
+  <UserControl.Styles>
+    <Style Selector="ListBox#List > ListBoxItem">
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ListBox#List > ListBoxItem:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Panel}" />
+    </Style>
+    <Style Selector="ListBox#List > ListBoxItem:selected">
+      <Setter Property="Background" Value="{DynamicResource Sel}" />
+    </Style>
+    <Style Selector="ListBox#List > ListBoxItem:selected TextBlock.small">
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+      <Setter Property="Opacity" Value="0.85" />
+    </Style>
+    <Style Selector="ListBox#List > ListBoxItem:selected StackPanel.good">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource SelGood}" />
+    </Style>
+    <Style Selector="ListBox#List > ListBoxItem:selected StackPanel.warn">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource SelWarn}" />
+    </Style>
+
+    <Style Selector="Button#Drop">
+      <Setter Property="Margin" Value="12" />
+      <Setter Property="MinHeight" Value="74" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel Background="{TemplateBinding Background}">
+            <Rectangle x:Name="Frame" RadiusX="6" RadiusY="6" StrokeThickness="1" StrokeDashArray="4,3" Stroke="{DynamicResource Edge}" />
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button#Drop:pointerover, Window.drag Button#Drop">
+      <Setter Property="Background" Value="{DynamicResource Soft}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="Button#Drop:pointerover /template/ Rectangle#Frame, Window.drag Button#Drop /template/ Rectangle#Frame">
+      <Setter Property="Stroke" Value="{DynamicResource Acc}" />
+    </Style>
+
+    <Style Selector="Border#SayBox">
+      <Setter Property="Background" Value="{DynamicResource Soft}" />
+    </Style>
+    <Style Selector="Border#SayBox.warn">
+      <Setter Property="Background" Value="{DynamicResource WarnBg}" />
+    </Style>
+    <Style Selector="Border#SayBox.bad">
+      <Setter Property="Background" Value="{DynamicResource ErrBg}" />
+    </Style>
+    <Style Selector="Border#SayBox TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+
+    <!-- Линии и список одного цвета: зелёный — копия, жёлтый — перекодирование, красный — нельзя. -->
+    <Style Selector="Border.wire">
+      <Setter Property="MinHeight" Value="47" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+    <Style Selector="Border.wire TextBlock.b">
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="LineHeight" Value="18" />
+    </Style>
+    <Style Selector="Border.wire.dropped StackPanel">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="Border.wire c|Wire.none">
+      <Setter Property="Foreground" Value="{DynamicResource Rail}" />
+    </Style>
+    <Style Selector="Border.wire ComboBox">
+      <Setter Property="Height" Value="29" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="10,0,26,0" />
+    </Style>
+    <Style Selector="Border.wire ComboBox:disabled">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Border.wire ComboBox.good">
+      <Setter Property="BorderBrush" Value="{DynamicResource Acc}" />
+      <Setter Property="Foreground" Value="{DynamicResource Acc}" />
+    </Style>
+    <Style Selector="Border.wire ComboBox.warn">
+      <Setter Property="BorderBrush" Value="{DynamicResource Warn}" />
+      <Setter Property="Foreground" Value="{DynamicResource Warn}" />
+    </Style>
+    <Style Selector="Border.wire ComboBox.bad">
+      <Setter Property="BorderBrush" Value="{DynamicResource Err}" />
+      <Setter Property="Foreground" Value="{DynamicResource Err}" />
+    </Style>
+    <Style Selector="Border.wire ComboBox.none">
+      <Setter Property="BorderBrush" Value="{DynamicResource Rail}" />
+      <Setter Property="Foreground" Value="{DynamicResource Rail}" />
+    </Style>
+    <Style Selector="Button.star">
+      <Setter Property="Foreground" Value="{DynamicResource Faint}" />
+    </Style>
+    <Style Selector="Button.star.on">
+      <Setter Property="Foreground" Value="{DynamicResource Warn}" />
+    </Style>
+
+    <Style Selector="ListBox.seg.tight > ListBoxItem">
+      <Setter Property="Padding" Value="3,0" />
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+
+    <!-- Настройки справа -->
+    <Style Selector="Grid.fld">
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="ColumnSpacing" Value="10" />
+    </Style>
+    <Style Selector="Grid.fld > TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="cmd">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <TextBlock Classes="dim" Text="{x:Static res:Strings.Preset}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <ComboBox Width="212" ItemsSource="{Binding Preset.Choices}" SelectedItem="{Binding Preset.Selected}" />
+          <Button Classes="ib flat" Margin="2,0,0,0" Command="{Binding SavePresetCommand}" ToolTip.Tip="{x:Static res:Strings.PresetSaveTip}">
+            <c:Icon Kind="Save" />
+          </Button>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button Classes="tb" Command="{Binding AddFilesCommand}">
+            <StackPanel><c:Icon Kind="AddFile" /><TextBlock Text="{x:Static res:Strings.AddFiles}" /></StackPanel>
+          </Button>
+          <Button Classes="tb" Command="{Binding AddFolderCommand}" ToolTip.Tip="{x:Static res:Strings.AddFolderTip}">
+            <StackPanel><c:Icon Kind="AddFolder" /><TextBlock Text="{x:Static res:Strings.AddFolder}" /></StackPanel>
+          </Button>
+          <Border Classes="sep" />
+          <Button Classes="tb" Command="{Binding RemoveCommand}" IsEnabled="{Binding HasFiles}" ToolTip.Tip="{x:Static res:Strings.RemoveFileTip}">
+            <StackPanel><c:Icon Kind="Remove" /><TextBlock Text="{x:Static res:Strings.Remove}" /></StackPanel>
+          </Button>
+          <Button Classes="tb" Command="{Binding ClearCommand}" IsEnabled="{Binding HasFiles}" ToolTip.Tip="{x:Static res:Strings.ClearTip}">
+            <StackPanel><c:Icon Kind="Trash" /><TextBlock Text="{x:Static res:Strings.Clear}" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Classes="foot">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="{Binding TotalText}" />
+            <TextBlock Classes="dim" c:Rich.Text="{Binding TotalSizes}" />
+          </StackPanel>
+          <Button Classes="btn" Command="{Binding AddToQueueCommand}" Content="{x:Static res:Strings.AddToQueue}" />
+          <Button Classes="btn pri" Command="{Binding StartCommand}" Content="{x:Static res:Strings.StartNow}" />
+        </StackPanel>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" HorizontalAlignment="Left" Margin="0,0,16,0">
+          <c:Icon Classes="dim" Kind="Folder" />
+          <TextBlock Grid.Column="1" Classes="cut" MaxWidth="360" Text="{Binding FolderText}" VerticalAlignment="Center" ToolTip.Tip="{Binding FolderText}" />
+          <Button Grid.Column="2" Classes="lnk" Command="{Binding ChangeFolderCommand}" Content="{x:Static res:Strings.Change}" />
+        </Grid>
+      </DockPanel>
+    </Border>
+
+    <Panel>
+      <!-- Файлов нет -->
+      <StackPanel IsVisible="{Binding !HasFiles}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+        <Image Source="/Assets/logo.png" Width="132" Height="132" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <TextBlock Classes="b" Text="{x:Static res:Strings.EmptyTitle}" FontSize="19" LineHeight="NaN" HorizontalAlignment="Center" />
+        <TextBlock Classes="dim" Text="{x:Static res:Strings.EmptyText}" HorizontalAlignment="Center" />
+        <Button Classes="btn pri" Command="{Binding AddFilesCommand}" Content="{x:Static res:Strings.AddFiles}" HorizontalAlignment="Center" />
+      </StackPanel>
+
+      <Grid x:Name="Work" IsVisible="{Binding HasFiles}" ColumnDefinitions="330,*,370" RowDefinitions="Auto,*">
+        <!-- Файлы -->
+        <Border x:Name="FilesPane" Grid.RowSpan="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+          <DockPanel x:Name="FilesDock">
+            <ListBox x:Name="List" DockPanel.Dock="Top" ItemsSource="{Binding Files}" SelectedItem="{Binding Selected}">
+              <ListBox.KeyBindings>
+                <KeyBinding Gesture="Delete" Command="{Binding RemoveCommand}" />
+              </ListBox.KeyBindings>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:FileViewModel">
+                  <Grid ColumnDefinitions="104,*" ColumnSpacing="11">
+                    <Border Width="104" Height="58.5" CornerRadius="3" ClipToBounds="True" Background="Black" VerticalAlignment="Top">
+                      <Panel>
+                        <c:Icon Kind="Audio" Width="24" Height="24" Foreground="#a8b3ad"
+                                IsVisible="{Binding Image, Converter={x:Static ObjectConverters.IsNull}}" />
+                        <Image Source="{Binding Image}" Stretch="Uniform" />
+                        <Border Classes="time"><TextBlock Text="{Binding DurationText}" /></Border>
+                      </Panel>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Classes="b" Text="{Binding Name}" FontSize="13.5" LineHeight="17.6" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="small cut" Text="{Binding Info}" Margin="0,2,0,0" />
+                      <StackPanel c:Look.Tone="{Binding OutcomeTone}" Orientation="Horizontal" Spacing="5" Margin="0,3,0,0">
+                        <c:Icon Kind="{Binding OutcomeIcon}" Width="14" Height="14" />
+                        <TextBlock Text="{Binding Outcome}" FontSize="12" LineHeight="16.8" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Button x:Name="Drop" Command="{Binding AddFilesCommand}">
+              <StackPanel Spacing="6">
+                <c:Icon x:Name="DropIcon" Kind="DropIn" Width="26" Height="26" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding DropText}" FontSize="13" TextWrapping="Wrap" TextAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </DockPanel>
+        </Border>
+
+        <!-- Просмотр и дорожки -->
+        <ScrollViewer x:Name="Middle" Grid.Column="1" Grid.RowSpan="2">
+          <StackPanel>
+            <Panel x:Name="Screen" Background="Black">
+              <c:Icon Kind="Audio" Width="72" Height="72" StrokeWidth="1" Foreground="#66706b"
+                      IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNull}}" />
+              <Image Source="{Binding Preview}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            </Panel>
+            <Border Background="{DynamicResource Panel}" Padding="14,7">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding TimeText}" FontSize="13" LineHeight="18" Margin="12,0,0,0" />
+                <Slider Minimum="0" Maximum="1000" Value="{Binding Position}" SmallChange="5" LargeChange="50" />
+              </DockPanel>
+            </Border>
+            <Border x:Name="SayBox" c:Look.Tone="{Binding SayTone}" Padding="14,10" MinHeight="48">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <c:Icon Kind="{Binding SayIcon}" />
+                <TextBlock Grid.Column="1" Margin="10,0,0,0" c:Rich.Text="{Binding Say}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Classes="btn" Margin="10,0,0,0" Command="{Binding UseMkvCommand}" IsVisible="{Binding OffersMkv}" Content="{x:Static res:Strings.UseMkv}" />
+                <Button Grid.Column="3" Classes="btn" Margin="10,0,0,0" Command="{Binding UseOfferCommand}" Content="{Binding OfferText}"
+                        IsVisible="{Binding OfferText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </Grid>
+            </Border>
+            <StackPanel Margin="14,4,14,14">
+              <Grid MinHeight="32" ColumnDefinitions="16,*,50,146,50,*,28" ColumnSpacing="8">
+                <TextBlock Grid.Column="1" Classes="small" FontSize="12.5" Text="{x:Static res:Strings.InSource}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Classes="small" FontSize="12.5" Text="{x:Static res:Strings.WhatToDo}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="5" Classes="small" FontSize="12.5" Text="{Binding ResultHeader}" VerticalAlignment="Center" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Selected.Tracks}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:TrackViewModel">
+                    <Border Classes="wire" Classes.dropped="{Binding IsDropped}">
+                      <Grid ColumnDefinitions="16,*,50,146,50,*,28" ColumnSpacing="8">
+                        <CheckBox IsChecked="{Binding IsIncluded}" AutomationProperties.Name="{Binding TakeText}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <TextBlock Classes="b cut" Text="{Binding Name}" />
+                          <TextBlock Classes="small cut" Text="{Binding Details}" ToolTip.Tip="{Binding Details}" />
+                        </StackPanel>
+                        <c:Wire Grid.Column="2" Margin="0,0,-8,0" c:Look.Tone="{Binding Tone}" Classes.none="{Binding IsDropped}" IsBroken="{Binding IsDropped}" />
+                        <ComboBox Grid.Column="3" c:Look.Tone="{Binding Tone}" Classes.none="{Binding IsDropped}"
+                                  ItemsSource="{Binding Action.Choices}" SelectedItem="{Binding Action.Selected}" IsEnabled="{Binding Action.IsEnabled}"
+                                  VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+                        <c:Wire Grid.Column="4" Margin="-8,0,-2,0" c:Look.Tone="{Binding Tone}" Classes.none="{Binding IsDropped}" IsBroken="{Binding IsDropped}" HasArrow="True" />
+                        <StackPanel Grid.Column="5" VerticalAlignment="Center">
+                          <TextBlock Classes="b cut" Text="{Binding Result}" />
+                          <TextBlock Classes="small cut" c:Look.Tone="{Binding NoteTone}" Text="{Binding Note}" ToolTip.Tip="{Binding Note}"
+                                     IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                        <Button Grid.Column="6" Classes="ib flat star" Classes.on="{Binding IsDefault}" Width="28" IsVisible="{Binding IsAudio}"
+                                ToolTip.Tip="{x:Static res:Strings.DefaultTrackTip}"
+                                Command="{Binding $parent[UserControl].((vm:ConverterViewModel)DataContext).ChooseDefaultCommand}" CommandParameter="{Binding}">
+                          <c:Icon Classes="s" Kind="Star" IsFilled="{Binding IsDefault}" />
+                        </Button>
+                        <Button Grid.Column="6" Classes="ib flat" Width="28" IsVisible="{Binding IsSubtitle}" ToolTip.Tip="{x:Static res:Strings.OpenEditorTip}"
+                                Command="{Binding $parent[UserControl].((vm:ConverterViewModel)DataContext).OpenEditorCommand}" CommandParameter="{Binding}">
+                          <c:Icon Classes="s" Kind="Pen" />
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Настройки результата -->
+        <Border x:Name="SettingsPane" Grid.Column="2" Grid.RowSpan="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+          <ScrollViewer>
+            <StackPanel Margin="14" Spacing="18">
+              <ListBox Classes="seg" ItemsSource="{Binding Scope.Choices}" SelectedItem="{Binding Scope.Selected}">
+                <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" /></DataTemplate></ListBox.ItemTemplate>
+              </ListBox>
+
+              <StackPanel>
+                <TextBlock Classes="h2" Text="{x:Static res:Strings.Format}" Margin="0,0,0,5" />
+                <ListBox Classes="fmt" Margin="-3,0" ItemsSource="{Binding Format.Choices}" SelectedItem="{Binding Format.Selected}">
+                  <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                  <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" /></DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Classes="hint" Text="{Binding FormatHint}" Margin="0,4,0,0" />
+              </StackPanel>
+
+              <StackPanel>
+                <TextBlock Classes="h2" Text="{x:Static res:Strings.Mode}" Margin="0,0,0,8" />
+                <ListBox x:Name="ModeBox" Classes="seg" ItemsSource="{Binding Mode.Choices}" SelectedItem="{Binding Mode.Selected}">
+                  <ListBox.ItemsPanel><ItemsPanelTemplate><c:Segments /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                  <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" /></DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Classes="hint" Text="{Binding ModeHint}" Margin="0,7,0,0" />
+              </StackPanel>
+
+              <StackPanel>
+                <ListBox Classes="tabs" ItemsSource="{Binding Tab.Choices}" SelectedItem="{Binding Tab.Selected}">
+                  <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" /></DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel IsVisible="{Binding IsVideoTab}" Spacing="9" Margin="0,12,0,0">
+                  <Grid Classes="fld" ColumnDefinitions="112,*">
+                    <TextBlock Text="{x:Static res:Strings.Codec}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding VideoCodec.Choices}" SelectedItem="{Binding VideoCodec.Selected}" IsEnabled="{Binding VideoCodec.IsEnabled}" />
+                  </Grid>
+                  <Grid Classes="fld" ColumnDefinitions="112,*">
+                    <TextBlock Text="{x:Static res:Strings.EncodesWith}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Device.Choices}" SelectedItem="{Binding Device.Selected}" IsEnabled="{Binding Device.IsEnabled}" />
+                  </Grid>
+                  <Grid Classes="fld" ColumnDefinitions="112,*">
+                    <TextBlock Text="{x:Static res:Strings.Quality}" />
+                    <StackPanel Grid.Column="1" Spacing="1">
+                      <Slider Minimum="0" Maximum="18" SmallChange="1" LargeChange="3" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding Quality}" IsEnabled="{Binding CanSetQuality}" />
+                      <TextBlock Classes="small" FontSize="12.5" Text="{Binding QualityText}" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid Classes="fld" ColumnDefinitions="112,*">
+                    <TextBlock Text="{x:Static res:Strings.Bitrate}" />
+                    <ComboBox x:Name="BitrateBox" Grid.Column="1" ItemsSource="{Binding Bitrate.Choices}" SelectedItem="{Binding Bitrate.Selected}" IsEnabled="{Binding Bitrate.IsEnabled}" />
+                  </Grid>
+                  <Grid Classes="fld" ColumnDefinitions="112,*">
+                    <TextBlock Text="{x:Static res:Strings.FrameSize}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding FrameSize.Choices}" SelectedItem="{Binding FrameSize.Selected}" IsEnabled="{Binding FrameSize.IsEnabled}" />
+                  </Grid>
+                  <Grid Classes="fld" ColumnDefinitions="112,*">
+                    <TextBlock Text="{x:Static res:Strings.FrameRate}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding FrameRate.Choices}" SelectedItem="{Binding FrameRate.Selected}" IsEnabled="{Binding FrameRate.IsEnabled}" />
+                  </Grid>
+                  <TextBlock Classes="hint" Text="{Binding VideoHint}" IsVisible="{Binding VideoHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding IsAudioTab}" Spacing="9" Margin="0,12,0,0">
+                  <Grid Classes="fld" ColumnDefinitions="112,*">
+                    <TextBlock Text="{x:Static res:Strings.Codec}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding AudioCodec.Choices}" SelectedItem="{Binding AudioCodec.Selected}" IsEnabled="{Binding AudioCodec.IsEnabled}" />
+                  </Grid>
+                  <Grid Classes="fld" ColumnDefinitions="112,*">
+                    <TextBlock Text="{x:Static res:Strings.Bitrate}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding AudioBitrate.Choices}" SelectedItem="{Binding AudioBitrate.Selected}" IsEnabled="{Binding AudioBitrate.IsEnabled}" />
+                  </Grid>
+                  <Grid Classes="fld" ColumnDefinitions="112,*">
+                    <TextBlock Text="{x:Static res:Strings.Channels}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Channels.Choices}" SelectedItem="{Binding Channels.Selected}" IsEnabled="{Binding Channels.IsEnabled}" />
+                  </Grid>
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding IsSubtitlesTab}" Spacing="9" Margin="0,12,0,0">
+                  <Grid Classes="fld" ColumnDefinitions="112,*">
+                    <TextBlock Text="{x:Static res:Strings.WhatToDo}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Subtitles.Choices}" SelectedItem="{Binding Subtitles.Selected}" IsEnabled="{Binding Subtitles.IsEnabled}" />
+                  </Grid>
+                  <TextBlock Classes="hint" Text="{Binding SubtitlesHint}" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+    </Panel>
+  </DockPanel>
+</UserControl>

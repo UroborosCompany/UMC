@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Ядро без интерфейса: анализ файлов, планировщик, очередь, субтитры. -->
+  <PropertyGroup>
+    <!-- Звук в Windows выводится через winmm.dll. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="libse" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="UMC.Tests" />
+  </ItemGroup>
+</Project>

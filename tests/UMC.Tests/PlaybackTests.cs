@@ -9,6 +9,9 @@ using Xunit;
 
 namespace UMC.Tests;
 
+/// <summary>Эти тесты сверяются с настоящими часами, поэтому не идут одновременно с кодированием видео из других тестов.</summary>
+[CollectionDefinition(nameof(PlaybackTests), DisableParallelization = true)]
+[Collection(nameof(PlaybackTests))]
 public class PlaybackTests(SampleMedia samples)
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;

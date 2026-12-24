@@ -45,6 +45,9 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
     /// <summary>Нужны вызовы <see cref="Tick"/>: видео идёт или кадр ещё не готов.</summary>
     public bool IsBusy => IsPlaying || _needsFrame;
 
+    /// <summary>Файл открыт. Windows не даёт удалить или переименовать его, пока это так.</summary>
+    public bool HoldsFile => _frames is not null || _sound is not null;
+
     /// <summary>Кадр, который сейчас на экране.</summary>
     public VideoFrame? Frame { get; private set; }
 
@@ -144,7 +147,9 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
     public void SetViewSize(int width, int height)
     {
         _view = (Math.Max(16, width), Math.Max(16, height));
-        if (_media is not null && _frames is not null && (_frames.Width, _frames.Height) != FrameSize())
+        // Если файл уже отпустили, размер помнит последний кадр.
+        var size = _frames is { } frames ? (frames.Width, frames.Height) : Frame is { } frame ? (frame.Width, frame.Height) : default;
+        if (_media is not null && _video is not null && size != default && size != FrameSize())
         {
             StartFrames(Position);
         }

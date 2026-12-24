@@ -111,6 +111,31 @@ public class PlaybackTests(SampleMedia samples)
     }
 
     [Fact]
+    public async Task Goes_on_after_letting_the_file_go()
+    {
+        using var player = new MediaPlayer(samples.RequireTools(), () => null);
+        player.SetViewSize(160, 90);
+        player.Open(await MakeAsync());
+        player.Seek(TimeSpan.FromSeconds(2));
+        await TickAsync(player, () => !player.IsBusy);
+        Assert.True(player.HoldsFile);
+
+        player.Release();
+        Assert.False(player.HoldsFile);
+        Assert.Equal((160, 2), (player.Frame!.Width, player.Position.TotalSeconds));
+
+        // Окно растянули: кадр нужен крупнее.
+        player.SetViewSize(320, 180);
+        await TickAsync(player, () => player.Frame.Width == 320);
+        Assert.InRange(Brightness(player), 96, 104);
+
+        player.Release();
+        player.Play();
+        await TickAsync(player, () => player.Position > TimeSpan.FromSeconds(2.3));
+        Assert.InRange(Brightness(player), 105, 140);
+    }
+
+    [Fact]
     public async Task Goes_on_without_a_lost_sound_device()
     {
         FakeSound? sound = null;

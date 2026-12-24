@@ -57,6 +57,9 @@ public sealed class MainWindowTests(SampleMedia samples) : WindowTests
         await WaitAsync(() => main.Converter.Files.All(f => f.Image is not null));
         Shoot(window, "Converter-files");
 
+        // Выбранный файл открыт в плеере, но на паузе плеер скоро его отпускает.
+        await WaitAsync(() => !main.Converter.Player.HoldsFile);
+        Assert.NotNull(main.Converter.Player.Frame);
         File.Delete(lost);
         await main.Converter.StartCommand.ExecuteAsync(null);
         Assert.Equal(Section.Queue, main.Section);

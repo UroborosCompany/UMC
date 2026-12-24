@@ -18,6 +18,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     private readonly AppServices _app;
     private readonly MediaPlayer _player;
     private readonly DispatcherTimer _timer;
+    private readonly DispatcherTimer _rest;
     private double _position;
     private double _emptyLength = 60;
     private Action? _hideHint;
@@ -28,6 +29,13 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         _player = new MediaPlayer(app.Tools) { Volume = app.Settings.PlayerVolume / 100.0 };
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(15), DispatcherPriority.Render, (_, _) => Tick());
         _timer.Stop();
+        // Видео на паузе не должно мешать удалить или переименовать файл. Кадр остаётся на экране.
+        _rest = new DispatcherTimer(TimeSpan.FromSeconds(3), DispatcherPriority.Background, (_, _) =>
+        {
+            _player.Release();
+            Watch();
+        });
+        _rest.Stop();
         Speed = new Picker(
             new[] { 0.5, 0.75, 1, 1.25, 1.5, 2 }.Select(v => new Choice(v, v.ToString("0.0#", CultureInfo.CurrentCulture) + "x")),
             1.0,
@@ -41,6 +49,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     public MediaInfo? Media => _player.Media;
     public MediaTrack? Audio => _player.Audio;
     public bool HasMedia => Media is not null;
+    public bool HoldsFile => _player.HoldsFile;
     public string FileName => Media is { } media ? Path.GetFileName(media.Path) : "";
     public VideoFrame? Frame => _player.Frame;
     public Picker Speed { get; }
@@ -188,6 +197,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _timer.Stop();
+        _rest.Stop();
         _player.Dispose();
     }
 
@@ -248,6 +258,12 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         if (_player.IsBusy != _timer.IsEnabled)
         {
             _timer.IsEnabled = _player.IsBusy;
+        }
+
+        var isResting = !_player.IsBusy && _player.HoldsFile;
+        if (isResting != _rest.IsEnabled)
+        {
+            _rest.IsEnabled = isResting;
         }
     }
 

@@ -40,6 +40,7 @@ public partial class App : Application
             desktop.MainWindow = new MainWindow { DataContext = main };
             _ = main.StartAsync();
             _ = main.Update.StartAsync();
+            _ = Task.Run(services.Temporary.CleanAsync);
             if (desktop.Args is [ProgramCopy.UpdatedWord])
             {
                 services.Show(Texts.Fill(Strings.UpdateDone, AppInfo.Version));

@@ -79,7 +79,10 @@ public sealed class QueueItem
 /// </summary>
 public sealed class ConversionQueue(MediaConverter converter)
 {
+    private static readonly TimeSpan LongestShutDown = TimeSpan.FromSeconds(20);
+
     private readonly List<QueueItem> _items = [];
+    private int _running;
 
     public IReadOnlyList<QueueItem> Items => _items;
 
@@ -239,11 +242,14 @@ public sealed class ConversionQueue(MediaConverter converter)
         }
     }
 
-    /// <summary>Останавливает всё и ждёт, пока уберутся временные файлы. Перед выходом из программы.</summary>
+    /// <summary>Останавливает всё и ждёт, пока уберутся временные файлы. Перед выходом из программы.
+    /// Слишком долго не ждёт: остаток уберёт следующий запуск.</summary>
     public async Task ShutDownAsync()
     {
         StopAll();
-        while (_items.Any(i => i.State == QueueItemState.Running))
+        var time = Stopwatch.StartNew();
+        // Считаем и те задачи, которые уже убрали из очереди: большой файл исчезает не сразу.
+        while (_running > 0 && time.Elapsed < LongestShutDown)
         {
             await Task.Delay(50);
         }
@@ -267,6 +273,7 @@ public sealed class ConversionQueue(MediaConverter converter)
         using var cancellation = new CancellationTokenSource();
         item.Cancellation = cancellation;
         item.State = QueueItemState.Running;
+        _running++;
         item.RunClock(true);
         ItemChanged?.Invoke(item);
 
@@ -316,6 +323,7 @@ public sealed class ConversionQueue(MediaConverter converter)
             item.State = QueueItemState.Failed;
         }
 
+        _running--;
         item.RunClock(false);
         item.Cancellation = null;
         ItemChanged?.Invoke(item);

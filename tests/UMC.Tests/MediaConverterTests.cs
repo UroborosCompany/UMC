@@ -183,6 +183,55 @@ public class MediaConverterTests(SampleMedia samples)
     }
 
     [Fact]
+    public async Task Leftovers_are_removed_by_the_next_start()
+    {
+        var data = samples.NewFolder();
+        var folder = samples.NewFolder();
+        var part = Path.Combine(folder, "UMC-0123abcd.part");
+        var foreign = Path.Combine(folder, "Чужой.part");
+        await File.WriteAllTextAsync(part, "недоделано", Token);
+        await File.WriteAllTextAsync(foreign, "чужое", Token);
+
+        // Список аварийно закрытой копии. Файл с чужим именем не трогаем, даже если он туда попал.
+        await File.WriteAllTextAsync(Path.Combine(data, "unfinished-1.txt"), $"{part}\n{foreign}\n", Token);
+        await new TemporaryFiles(data).CleanAsync();
+        Assert.Equal([foreign], Directory.GetFiles(folder));
+        Assert.Empty(Directory.GetFiles(data));
+
+        // Копия ещё работает: её файлы убирать нельзя.
+        await File.WriteAllTextAsync(part, "недоделано", Token);
+        var working = new TemporaryFiles(data);
+        working.Add(part);
+        await new TemporaryFiles(data).CleanAsync();
+        Assert.True(File.Exists(part));
+        await working.RemoveAsync(part);
+        Assert.False(File.Exists(part));
+        Assert.Empty(Directory.GetFiles(data));
+    }
+
+    [Fact]
+    public async Task File_held_for_long_is_removed_later()
+    {
+        // Linux удаляет и открытый файл.
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Только для Windows.");
+        var data = samples.NewFolder();
+        var part = Path.Combine(samples.NewFolder(), "UMC-0123abcd.part");
+        var files = new TemporaryFiles(data);
+        files.Add(part);
+        await using (new FileStream(part, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite))
+        {
+            await files.RemoveAsync(part);
+            Assert.True(File.Exists(part));
+            Assert.Single(Directory.GetFiles(data));
+        }
+
+        for (var time = Stopwatch.StartNew(); File.Exists(part); await Task.Delay(100, Token))
+        {
+            Assert.True(time.Elapsed < TimeSpan.FromSeconds(20));
+        }
+    }
+
+    [Fact]
     public async Task Error_in_progress_handler_stops_ffmpeg()
     {
         var tools = samples.RequireTools();

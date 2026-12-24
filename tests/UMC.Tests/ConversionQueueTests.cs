@@ -82,6 +82,21 @@ public class ConversionQueueTests(SampleMedia samples)
     }
 
     [AvaloniaFact]
+    public async Task Exit_waits_for_a_task_already_removed()
+    {
+        var (queue, plan) = await CreateAsync(ConversionMode.Best);
+        var folder = samples.NewFolder();
+        var item = queue.Add(plan, Path.Combine(folder, "a.mp4"));
+        queue.Start();
+        await WaitAsync(() => item.Progress is not null);
+        Assert.NotEmpty(Directory.GetFiles(folder));
+
+        queue.Remove(item);
+        await queue.ShutDownAsync();
+        Assert.Empty(Directory.GetFiles(folder));
+    }
+
+    [AvaloniaFact]
     public async Task Respects_limits_and_order()
     {
         var (queue, plan) = await CreateAsync(ConversionMode.Fast);

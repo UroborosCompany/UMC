@@ -2,7 +2,6 @@
 // Copyright (C) 2026 UroborosCompany
 
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Text.RegularExpressions;
 using UMC.Core.FFmpeg;
 using UMC.Core.Media;
@@ -10,8 +9,10 @@ using UMC.Core.Media;
 namespace UMC.Core.Conversion;
 
 /// <summary>Выполняет задание. Готовый файл появляется под своим именем только целиком.</summary>
-public sealed partial class MediaConverter(FfmpegTools tools)
+public sealed partial class MediaConverter(FfmpegTools tools, TemporaryFiles? files = null)
 {
+    private readonly TemporaryFiles _files = files ?? new TemporaryFiles();
+
     /// <exception cref="ConversionException">Файл не сделан; временные файлы убраны.</exception>
     /// <exception cref="OperationCanceledException">Отменено; временные файлы убраны.</exception>
     public async Task<ConversionResult> RunAsync(
@@ -62,6 +63,7 @@ public sealed partial class MediaConverter(FfmpegTools tools)
 
         try
         {
+            _files.Add([temporary, .. subtitles]);
             Directory.CreateDirectory(Path.GetDirectoryName(output)!);
             await PrepareAsync(job, extra, prefix, fonts, cancellationToken).ConfigureAwait(false);
 
@@ -108,22 +110,7 @@ public sealed partial class MediaConverter(FfmpegTools tools)
         }
         finally
         {
-            foreach (var path in subtitles.Prepend(temporary).Concat(extra.Values))
-            {
-                await DeleteAsync(path).ConfigureAwait(false);
-            }
-
-            if (Directory.Exists(fonts))
-            {
-                try
-                {
-                    Directory.Delete(fonts, recursive: true);
-                }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-                {
-                    // Пустая папка не мешает.
-                }
-            }
+            await _files.RemoveAsync([temporary, .. subtitles, .. extra.Values, fonts]).ConfigureAwait(false);
         }
     }
 
@@ -139,12 +126,14 @@ public sealed partial class MediaConverter(FfmpegTools tools)
         foreach (var track in job.Source.Tracks.Where(t => t.Added is not null))
         {
             files[track.Index] = $"{prefix}.{track.Index}{track.Added!.Extension}";
+            _files.Add(files[track.Index]);
             await File.WriteAllTextAsync(files[track.Index], track.Added.Text, cancellationToken).ConfigureAwait(false);
         }
 
         foreach (var cover in FfmpegCommand.CoversToAttach(job))
         {
             files[cover.Index] = $"{prefix}.{cover.Index}.cover";
+            _files.Add(files[cover.Index]);
             var result = await ExternalProcess.RunAsync(
                 tools.Ffmpeg,
                 [
@@ -166,6 +155,7 @@ public sealed partial class MediaConverter(FfmpegTools tools)
         }
 
         // Имена из видео не используем: в них может оказаться чужой путь.
+        _files.Add(fontsFolder);
         Directory.CreateDirectory(fontsFolder);
         var paths = fonts.ToDictionary(f => f.Index, f => Path.Combine(fontsFolder, $"{f.Index}.font"));
         // Без единой дорожки ffmpeg в конце сообщает об ошибке, но вложения к этому времени уже сохранены.
@@ -274,28 +264,5 @@ public sealed partial class MediaConverter(FfmpegTools tools)
 
         var tolerance = TimeSpan.FromSeconds(Math.Max(1, total.TotalSeconds * 0.02));
         return actual < total - tolerance;
-    }
-
-    private static async Task DeleteAsync(string path)
-    {
-        // Сразу после остановки ffmpeg файл может держать антивирус: обычно меньше 0,1 с, но на занятом компьютере и несколько секунд.
-        var time = Stopwatch.StartNew();
-        while (true)
-        {
-            try
-            {
-                File.Delete(path);
-                return;
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                if (time.Elapsed > TimeSpan.FromSeconds(10))
-                {
-                    return;
-                }
-
-                await Task.Delay(100).ConfigureAwait(false);
-            }
-        }
     }
 }

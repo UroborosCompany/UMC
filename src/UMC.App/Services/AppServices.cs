@@ -54,7 +54,8 @@ public sealed partial class AppServices : ObservableObject
         Reader = new MediaReader(tools);
         Frames = new FrameGrabber(tools);
         Estimator = new ConversionEstimator(Settings.MeasuredSpeeds);
-        Queue = new ConversionQueue(new MediaConverter(tools))
+        Temporary = new TemporaryFiles(folder);
+        Queue = new ConversionQueue(new MediaConverter(tools, Temporary))
         {
             LimitFor = device => Settings.For(device) is { } s && (device == VideoDevice.Cpu || s.IsOn) ? s.Jobs : 0,
             FallBackToCpu = Settings.FallBackToCpu,
@@ -95,6 +96,7 @@ public sealed partial class AppServices : ObservableObject
     public FrameGrabber Frames { get; }
     public ConversionEstimator Estimator { get; }
     public ConversionQueue Queue { get; }
+    public TemporaryFiles Temporary { get; }
 
     /// <summary>Видеокарты, которые прошли проверку, вместе с выключенными.</summary>
     public EncoderSupport Found => _found;

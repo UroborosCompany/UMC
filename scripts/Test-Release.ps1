@@ -50,6 +50,7 @@ function Test-App([string] $folder, [string] $data) {
     if (Test-Path "$data/errors.log") { throw 'В журнале есть ошибки' }
 }
 
+# В аргументах <номер> – номер процесса прежней версии.
 # Обновление так, как его запускает сама программа: она ещё открыта, новая версия ждёт её закрытия и открывает программу снова.
 function Test-Update([string] $folder, [string] $file, [string[]] $arguments, [scriptblock] $prepare = {}) {
     # Файл прежнего FFmpeg: после обновления его быть не должно.
@@ -58,7 +59,7 @@ function Test-Update([string] $folder, [string] $file, [string[]] $arguments, [s
     Start-Sleep -Seconds 8
     # При запуске программа убирает папку update, поэтому новая версия появляется в ней позже, как после загрузки.
     & $prepare
-    Start-Process $file -ArgumentList ($arguments -replace 'PID', $old.Id)
+    Start-Process $file -ArgumentList ($arguments.Replace('<номер>', $old.Id))
     Start-Sleep -Seconds 4
     $old.Refresh()
     if ($old.HasExited -or -not (Test-Path "$folder/ffmpeg/прежний.txt")) { throw 'Обновление не дождалось закрытия программы' }
@@ -102,7 +103,7 @@ try {
     $setup = (Get-Item "$release/*-setup.exe").FullName
     Start-Setup $setup
     Test-App "$work/установлена" $settings
-    Test-Update "$work/установлена" $setup '/SILENT', '/SP-', '/NORESTART', '/UPDATE=1', '/WAITPID=PID', "`"/DIR=$work\установлена`"", '/CURRENTUSER'
+    Test-Update "$work/установлена" $setup '/SILENT', '/SP-', '/NORESTART', '/UPDATE=1', '/WAITPID=<номер>', "`"/DIR=$work\установлена`"", '/CURRENTUSER'
     $process = Start-Process "$work/установлена/unins000.exe" -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
     if ($process.ExitCode -ne 0) { throw "Удаление завершилось с кодом $($process.ExitCode)" }
     # Удаление доделывает копия программы удаления, запущенная из временной папки.
@@ -115,7 +116,7 @@ try {
     Test-App "$work/UrosMovieCore" "$work/UrosMovieCore/data"
     if (-not (Test-Path "$work/UrosMovieCore/data")) { throw 'Портативная версия не создала папку data' }
     Set-Content "$work/UrosMovieCore/data/заметка.txt" 'моя'
-    Test-Update "$work/UrosMovieCore" "$work/UrosMovieCore/update/new/UrosMovieCore/UMC.exe" '--replace', "`"$work\UrosMovieCore`"", 'PID' {
+    Test-Update "$work/UrosMovieCore" "$work/UrosMovieCore/update/new/UrosMovieCore/UMC.exe" '--replace', "`"$work\UrosMovieCore`"", '<номер>' {
         [IO.Compression.ZipFile]::ExtractToDirectory((Get-Item "$release/*-portable.zip").FullName, "$work/UrosMovieCore/update/new")
     }
     if (-not (Test-Path "$work/UrosMovieCore/data/заметка.txt")) { throw 'Обновление тронуло папку data' }

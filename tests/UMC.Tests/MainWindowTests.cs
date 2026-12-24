@@ -60,7 +60,8 @@ public sealed class MainWindowTests(SampleMedia samples) : WindowTests
         // Выбранный файл открыт в плеере, но на паузе плеер скоро его отпускает.
         await WaitAsync(() => !main.Converter.Player.HoldsFile);
         Assert.NotNull(main.Converter.Player.Frame);
-        File.Delete(lost);
+        // Windows закрывает файл не сразу после ffmpeg.
+        await WaitAsync(() => TryDelete(lost));
         await main.Converter.StartCommand.ExecuteAsync(null);
         Assert.Equal(Section.Queue, main.Section);
         await WaitAsync(() => !main.Queue.HasUnfinished);
@@ -490,4 +491,17 @@ public sealed class MainWindowTests(SampleMedia samples) : WindowTests
 
     private static Point Center(Control control, Window window) =>
         control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+
+    private static bool TryDelete(string file)
+    {
+        try
+        {
+            File.Delete(file);
+            return true;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+    }
 }

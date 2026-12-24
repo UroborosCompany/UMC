@@ -61,6 +61,8 @@ public partial class SubtitlesView : UserControl
 
         TextField.GotFocus += (_, _) => SetTyping(true);
         TextField.LostFocus += (_, _) => SetTyping(false);
+        Screen.CaptionMoved += move => _model?.MoveCaption(move);
+        Screen.CaptionClicked += () => _model?.Player.PlayCommand.Execute(null);
         FindBar.KeyDown += OnFindKey;
         TableSplitter.DragCompleted += (_, _) => KeepSizes();
         TableSplitter.KeyUp += (_, _) => KeepSizes();

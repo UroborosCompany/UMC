@@ -134,7 +134,7 @@ public sealed partial class DeviceViewModel : ObservableObject
         IsWorking = _app.Found.IsPresent(Device);
         IsChecking = _app.IsChecking && IsCard;
         IsReady = !IsChecking && IsOn;
-        Codecs = [.. Enum.GetValues<VideoCodec>().Where(c => _app.Found.Supports(Device, c)).Select(Texts.Name)];
+        Codecs = [.. Enum.GetValues<VideoCodec>().Where(c => c != VideoCodec.Gif && _app.Found.Supports(Device, c)).Select(Texts.Name)];
         State = IsCpu ? Strings.ProcessorReady
             : IsChecking ? Strings.CardChecking
             : !IsWorking ? (name is null ? Strings.CardMissing : Strings.CardFailed)

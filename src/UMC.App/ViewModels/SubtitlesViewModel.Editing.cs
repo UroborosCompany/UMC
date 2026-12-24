@@ -356,7 +356,8 @@ public sealed partial class SubtitlesViewModel
         foreach (var name in (string[])
             [
                 nameof(HasLine), nameof(LineText), nameof(StartText), nameof(DurationText), nameof(SpeedText), nameof(IsTooFast),
-                nameof(LengthText), nameof(LengthNumbers), nameof(IsTooLong), nameof(TotalText),
+                nameof(LengthText), nameof(LengthNumbers), nameof(IsTooLong), nameof(TotalText), nameof(HoldsPlace),
+                nameof(CanPlace), nameof(PlaceTip), nameof(PlaceHint), nameof(Places),
             ])
         {
             OnPropertyChanged(name);
@@ -366,12 +367,13 @@ public sealed partial class SubtitlesViewModel
             [
                 EditTextCommand, NudgeCommand, DeleteLineCommand, SplitLineCommand, MergeLineCommand, WrapCommand, UnwrapCommand,
                 ItalicCommand, SetStartCommand, SetEndCommand, SetStartAndShiftCommand, FixCommand, ShiftCommand, ChangeRateCommand,
-                StretchCommand, SplitFileCommand, JoinFileCommand,
+                StretchCommand, SplitFileCommand, JoinFileCommand, SpreadPlaceCommand,
             ])
         {
             command.NotifyCanExecuteChanged();
         }
 
+        RefreshCanvas();
         RefreshCaption();
         Wave.Refresh();
     }

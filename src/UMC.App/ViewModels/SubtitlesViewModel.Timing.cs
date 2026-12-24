@@ -142,7 +142,7 @@ public sealed partial class SubtitlesViewModel
             Title = Strings.SubJoinFile.TrimEnd('…'),
             FileTypeFilter = FileTypes(),
         });
-        if (files.Count == 0 || files[0].TryGetLocalPath() is not { } path || await ReadFileAsync(path, null) is not { Content: var added })
+        if (files.Count == 0 || files[0].TryGetLocalPath() is not { } path || await _loader.ReadFileAsync(path, null) is not { Content: var added })
         {
             return;
         }

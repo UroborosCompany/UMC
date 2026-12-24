@@ -658,4 +658,58 @@
   <data name="SpaceAnyway" xml:space="preserve"><value>Всё равно продолжить</value></data>
   <data name="WaveWhole" xml:space="preserve"><value>Весь</value></data>
   <data name="SubWholeWave" xml:space="preserve"><value>Показать весь звук</value></data>
+  <data name="FormatM4vHint" xml:space="preserve"><value>Видео для iTunes и приставок Apple TV</value></data>
+  <data name="FormatWmvHint" xml:space="preserve"><value>Для старых компьютеров с Windows</value></data>
+  <data name="FormatMpgHint" xml:space="preserve"><value>MPEG-2 для старых плееров и телевизоров</value></data>
+  <data name="FormatVobHint" xml:space="preserve"><value>Видео в том виде, в каком оно лежит на DVD</value></data>
+  <data name="FormatM2tsHint" xml:space="preserve"><value>Как на дисках Blu-ray и в видеокамерах</value></data>
+  <data name="FormatFlvHint" xml:space="preserve"><value>Для старых сайтов и трансляций</value></data>
+  <data name="FormatF4vHint" xml:space="preserve"><value>Для Flash: видео H.264 и звук AAC</value></data>
+  <data name="Format3gpHint" xml:space="preserve"><value>Для старых телефонов</value></data>
+  <data name="FormatOgvHint" xml:space="preserve"><value>Открытый формат со старым кодеком Theora</value></data>
+  <data name="FormatGifHint" xml:space="preserve"><value>Картинка с движением, без звука. Для коротких фрагментов: файл большой</value></data>
+  <data name="FormatM4aHint" xml:space="preserve"><value>Только звук, для техники Apple и телефонов</value></data>
+  <data name="FormatWavHint" xml:space="preserve"><value>Только звук, без сжатия. Файл большой</value></data>
+  <data name="FormatOggHint" xml:space="preserve"><value>Только звук, открытый формат Vorbis</value></data>
+  <data name="FormatOpusHint" xml:space="preserve"><value>Только звук. Хорошо звучит даже при малом размере</value></data>
+  <data name="FormatWmaHint" xml:space="preserve"><value>Только звук, для Windows</value></data>
+  <data name="FormatAc3Hint" xml:space="preserve"><value>Только звук, для домашнего кинотеатра</value></data>
+  <data name="AddAudio" xml:space="preserve"><value>Добавить аудио…</value></data>
+  <data name="AddSubtitles" xml:space="preserve"><value>Добавить субтитры…</value></data>
+  <data name="AddTrackTip" xml:space="preserve"><value>Взять дорожку из другого файла</value></data>
+  <data name="ReplaceTrack" xml:space="preserve"><value>Заменить на другой файл…</value></data>
+  <data name="EditTrack" xml:space="preserve"><value>Язык и название…</value></data>
+  <data name="EditForeignTrack" xml:space="preserve"><value>Язык, название и задержка…</value></data>
+  <data name="RemoveTrack" xml:space="preserve"><value>Убрать из списка</value></data>
+  <data name="TrackMenuTip" xml:space="preserve"><value>Заменить или переименовать</value></data>
+  <data name="ChooseAudio" xml:space="preserve"><value>Файл с аудиодорожкой</value></data>
+  <data name="ChooseSubtitles" xml:space="preserve"><value>Файл с субтитрами</value></data>
+  <data name="FilterAudio" xml:space="preserve"><value>Аудио и видео</value></data>
+  <data name="ChooseTrack" xml:space="preserve"><value>Какую дорожку взять?</value></data>
+  <data name="NoAudioIn" xml:space="preserve"><value>В этом файле нет звука.</value></data>
+  <data name="NoSubtitlesIn" xml:space="preserve"><value>В этом файле нет субтитров.</value></data>
+  <data name="TrackAdded" xml:space="preserve"><value>Добавлена дорожка из {0}</value></data>
+  <data name="TrackReplaced" xml:space="preserve"><value>Дорожка заменена на {0}. Прежняя в новый файл не войдёт</value></data>
+  <data name="TrackRemoved" xml:space="preserve"><value>Дорожка из {0} убрана</value></data>
+  <data name="TrackTitle" xml:space="preserve"><value>Название</value></data>
+  <data name="TrackDelay" xml:space="preserve"><value>Задержка, секунд</value></data>
+  <data name="TrackDelayHint" xml:space="preserve"><value>С минусом дорожка начнётся раньше, без него – позже.</value></data>
+  <data name="DelayShort" xml:space="preserve"><value>сдвиг {0} с</value></data>
+  <data name="DelayBad" xml:space="preserve"><value>Задержка – это число секунд, например 1,5 или -0,3</value></data>
+  <data name="SubPlace" xml:space="preserve"><value>Положение текста на экране</value></data>
+  <data name="SubPlaceHint" xml:space="preserve"><value>Текст можно перетащить мышью прямо на видео.</value></data>
+  <data name="SubPlaceZoneHint" xml:space="preserve"><value>В этом формате есть только девять мест. Перетащить текст мышью тоже можно.</value></data>
+  <data name="SubPlaceNone" xml:space="preserve"><value>Формат {0} не хранит положение текста</value></data>
+  <data name="SubPlaceAll" xml:space="preserve"><value>Так же для всех строк</value></data>
+  <data name="SubPlaceChanged" xml:space="preserve"><value>Положение изменено</value></data>
+  <data name="SubPlaceAllChanged" xml:space="preserve"><value>Положение изменено у всех строк</value></data>
+  <data name="Place1" xml:space="preserve"><value>Слева внизу</value></data>
+  <data name="Place2" xml:space="preserve"><value>Внизу по центру</value></data>
+  <data name="Place3" xml:space="preserve"><value>Справа внизу</value></data>
+  <data name="Place4" xml:space="preserve"><value>Слева</value></data>
+  <data name="Place5" xml:space="preserve"><value>В центре</value></data>
+  <data name="Place6" xml:space="preserve"><value>Справа</value></data>
+  <data name="Place7" xml:space="preserve"><value>Слева вверху</value></data>
+  <data name="Place8" xml:space="preserve"><value>Вверху по центру</value></data>
+  <data name="Place9" xml:space="preserve"><value>Справа вверху</value></data>
 </root>

@@ -13,13 +13,6 @@ namespace UMC.App.ViewModels;
 /// <summary>Диалог «Добавить субтитры в видео»: новой дорожкой или прямо в картинку.</summary>
 public sealed partial class EmbedViewModel : ObservableObject
 {
-    private static readonly string[] Languages =
-    [
-        "rus", "eng", "ukr", "bel", "kaz", "deu", "fra", "spa", "ita", "por", "pol", "ces", "slk", "bul", "srp", "hrv", "ron", "hun",
-        "ell", "tur", "ara", "heb", "fas", "hin", "jpn", "kor", "zho", "vie", "tha", "ind", "swe", "nor", "dan", "fin", "nld", "est",
-        "lav", "lit", "hye", "kat", "aze", "uzb",
-    ];
-
     private readonly AppServices _app;
     private readonly MediaInfo _media;
     private readonly SubtitleContent _content;
@@ -35,16 +28,7 @@ public sealed partial class EmbedViewModel : ObservableObject
         _name = name;
 
         language ??= content.DetectLanguage();
-        // У одного языка бывает два кода: «fre» и «fra». Сравниваем названия.
-        var known = Languages.FirstOrDefault(l => Texts.Language(l) == Texts.Language(language)) ?? language;
-        Language = new Picker(
-            [
-                new Choice(null, Strings.LanguageNone),
-                .. Languages.Append(known).OfType<string>().Distinct()
-                    .Select(l => new Choice(l, Texts.Capital(Texts.Language(l) ?? l)))
-                    .OrderBy(c => c.Text, StringComparer.CurrentCulture),
-            ],
-            known);
+        Language = Texts.LanguagePicker(language);
 
         var plan = BurnPlan(null);
         Device = new Picker(

@@ -31,7 +31,7 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnPlayerKey, RoutingStrategies.Tunnel);
         FullScreen.PointerPressed += (_, e) =>
         {
-            if (Model is { Subtitles.Player: var player })
+            if (Model is { Player: var player })
             {
                 (e.ClickCount == 2 ? player.ToggleFullScreenCommand : player.PlayCommand).Execute(null);
             }
@@ -55,12 +55,9 @@ public partial class MainWindow : Window
             {
                 Editor.FocusLines();
             }
-        };
-        model.Subtitles.Player.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PlayerViewModel.IsFullScreen))
+            else if (e.PropertyName == nameof(MainViewModel.IsFullScreen))
             {
-                ShowFullScreen(model.Subtitles.Player.IsFullScreen);
+                ShowFullScreen(model.IsFullScreen);
             }
         };
         model.Queue.AllEnded += () =>
@@ -137,21 +134,23 @@ public partial class MainWindow : Window
     /// </summary>
     private void OnPlayerKey(object? sender, KeyEventArgs e)
     {
-        if (Model is not { IsSubtitles: true, App.Dialog: null, Subtitles: var subtitles })
+        if (Model is not { App.Dialog: null, Player: var player } model || !(model.IsSubtitles || model.IsConverter))
         {
             return;
         }
 
-        var player = subtitles.Player;
+        // В конвертере пробел ещё и нажимает кнопки, и отмечает дорожки.
+        var isPlayerSpace = player.IsFullScreen || (e.Source is not (TextBox or ComboBox or ComboBoxItem or MenuItem)
+            && (model.IsSubtitles || e.Source is not Button));
+        var subtitles = model.IsSubtitles ? model.Subtitles : null;
         ICommand? command = (e.KeyModifiers, e.Key) switch
         {
             (KeyModifiers.None, Key.Escape) when player.IsFullScreen => player.ToggleFullScreenCommand,
             (KeyModifiers.Alt, Key.Enter) => player.ToggleFullScreenCommand,
-            (KeyModifiers.None, Key.Space) when player.IsFullScreen || e.Source is not (TextBox or ComboBox or ComboBoxItem or MenuItem) =>
-                player.PlayCommand,
-            (KeyModifiers.None, Key.F8) => subtitles.SetStartAndShiftCommand,
-            (KeyModifiers.None, Key.F9) => subtitles.SetStartCommand,
-            (KeyModifiers.None, Key.F10) => subtitles.SetEndCommand,
+            (KeyModifiers.None, Key.Space) when isPlayerSpace && (model.IsSubtitles || player.HasMedia) => player.PlayCommand,
+            (KeyModifiers.None, Key.F8) => subtitles?.SetStartAndShiftCommand,
+            (KeyModifiers.None, Key.F9) => subtitles?.SetStartCommand,
+            (KeyModifiers.None, Key.F10) => subtitles?.SetEndCommand,
             _ => null,
         };
         if (command is not null)
@@ -165,7 +164,7 @@ public partial class MainWindow : Window
         }
         else if (player.IsFullScreen)
         {
-            // Редактора не видно, поэтому и менять в нём ничего нельзя.
+            // Окна не видно, поэтому и менять в нём ничего нельзя.
             if (e.Key is Key.Left or Key.Right)
             {
                 player.Seek(player.Position + (e.Key == Key.Left ? -5 : 5));

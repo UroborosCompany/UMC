@@ -71,6 +71,7 @@ internal sealed class SoundStream : IDisposable
     {
         try
         {
+            var start = _from - track.Delay;
             var filter = "aresample=async=1:first_pts=0";
             if (Math.Abs(_speed - 1) > 0.001)
             {
@@ -81,8 +82,11 @@ internal sealed class SoundStream : IDisposable
                 tools.Ffmpeg,
                 [
                     "-hide_banner", "-nostdin", "-v", "error",
-                    "-ss", _from.TotalSeconds.ToString("0.######", CultureInfo.InvariantCulture), "-i", FfmpegTools.FileUrl(media.Path),
-                    "-map", $"0:{track.Index}", "-af", filter,
+                    // Дорожка из другого файла может начинаться позже видео: до этого места будет тишина.
+                    start < TimeSpan.Zero ? "-itsoffset" : "-ss",
+                    start.Duration().TotalSeconds.ToString("0.######", CultureInfo.InvariantCulture),
+                    "-i", FfmpegTools.FileUrl(track.External?.Path ?? media.Path),
+                    "-map", $"0:{track.External?.StreamIndex ?? track.Index}", "-af", filter,
                     "-ac", "2", "-ar", IAudioOutput.SampleRate.ToString(CultureInfo.InvariantCulture), "-f", "s16le", "pipe:1",
                 ],
                 PlayAsync,

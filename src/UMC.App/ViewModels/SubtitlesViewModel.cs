@@ -74,6 +74,7 @@ public sealed partial class SubtitlesViewModel : ObservableObject, IDisposable
 
     private readonly AppServices _app;
     private readonly QueueViewModel _queue;
+    private readonly SubtitleLoader _loader;
     private readonly List<(Document Document, int Line)> _undo = [];
     private readonly List<(Document Document, int Line)> _redo = [];
     private readonly DispatcherTimer _messageTimer = new() { Interval = TimeSpan.FromSeconds(5) };
@@ -86,6 +87,7 @@ public sealed partial class SubtitlesViewModel : ObservableObject, IDisposable
     {
         _app = app;
         _queue = queue;
+        _loader = new SubtitleLoader(app);
         _document = _saved = NewDocument();
         Format = new Picker(FormatChoices(), SubtitleKind.SubRip, v => _ = ChooseFormatAsync((SubtitleKind?)v));
         Player = new PlayerViewModel(app);
@@ -188,7 +190,7 @@ public sealed partial class SubtitlesViewModel : ObservableObject, IDisposable
 
     private async Task ReadAsync(string path, TextEncoding? encoding)
     {
-        if (await ReadFileAsync(path, encoding) is not { } file)
+        if (await _loader.ReadFileAsync(path, encoding) is not { } file)
         {
             return;
         }
@@ -203,37 +205,6 @@ public sealed partial class SubtitlesViewModel : ObservableObject, IDisposable
             file.Encoding));
         UseVideo(video);
         Say(file.CanSaveSame ? null : Texts.Fill(Strings.SubOnlyRead, file.FormatName));
-    }
-
-    /// <summary>Читает файл и при необходимости спрашивает частоту кадров.</summary>
-    /// <returns>null, если файл не прочитан; об ошибке уже сказано.</returns>
-    private async Task<SubtitleFile?> ReadFileAsync(string path, TextEncoding? encoding)
-    {
-        try
-        {
-            var file = await Task.Run(() => SubtitleFiles.Read(path, encoding));
-            if (file.NeedsFrameRate)
-            {
-                if (await AskRateAsync(file.FormatName) is not { } rate)
-                {
-                    return null;
-                }
-
-                file = await Task.Run(() => SubtitleFiles.Read(path, encoding, rate));
-            }
-
-            if (file.UnreadLines > 0)
-            {
-                _app.Show(Texts.Fill(Strings.SubUnread, file.UnreadLines));
-            }
-
-            return file;
-        }
-        catch (Exception e) when (e is SubtitleException or IOException or UnauthorizedAccessException)
-        {
-            await TellAsync(Texts.Fill(Strings.SubOpenError, Path.GetFileName(path)), Texts.Error(e));
-            return null;
-        }
     }
 
     /// <summary>Открывает диалог конвертации с этими файлами.</summary>
@@ -416,7 +387,7 @@ public sealed partial class SubtitlesViewModel : ObservableObject, IDisposable
         var rate = _document.Original.FrameRate;
         if (kind is { IsFrameBased: true } && rate is null)
         {
-            rate = await AskRateAsync(kind.Name);
+            rate = await _loader.AskRateAsync(kind.Name);
             kind = rate is null ? null : kind;
         }
 
@@ -429,14 +400,6 @@ public sealed partial class SubtitlesViewModel : ObservableObject, IDisposable
         var original = _document.Original with { FrameRate = rate };
         Edit(_document with { Original = original, Content = original.ConvertTo(kind) });
         Say(Texts.Fill(Strings.FormatChanged, kind.Name, _document.FileName));
-    }
-
-    private async Task<double?> AskRateAsync(string format)
-    {
-        var rates = new Picker(BatchViewModel.Rates(), SubtitleContent.DefaultFrameRate);
-        var answer = await _app.AskAsync(new DialogViewModel(Strings.RateTitle) { Message = Texts.Fill(Strings.RateText, format), Options = rates }
-            .With("cancel", Strings.Cancel).With("ok", Strings.Choose, isPrimary: true));
-        return answer == "ok" ? (double?)rates.Value : null;
     }
 
     /// <returns>false, если файл не сохранён.</returns>
@@ -530,8 +493,7 @@ public sealed partial class SubtitlesViewModel : ObservableObject, IDisposable
         await _app.AskAsync(new DialogViewModel(title) { Message = text }
             .With("cancel", Strings.Cancel).With("ok", yes, isPrimary: true)) == "ok";
 
-    private Task TellAsync(string title, string text) =>
-        _app.AskAsync(new DialogViewModel(title) { Message = text }.With("ok", Strings.Close, isPrimary: true));
+    private Task TellAsync(string title, string text) => _loader.TellAsync(title, text);
 
     /// <summary>Показывает только что открытые субтитры.</summary>
     private void Load(Document document)

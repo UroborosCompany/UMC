@@ -211,7 +211,7 @@ public sealed partial class JobViewModel : ObservableObject
             TrackKind.Audio => IconKind.Audio,
             _ => IconKind.Subtitles,
         };
-        var source = track.Source.Added is { } added ? added.Name
+        var source = track.Source.ForeignName is { } name ? name
             : track.Source.Kind == TrackKind.Video
             ? Texts.Join(Texts.Codec(track.Source.Codec), Texts.Details(track.Source))
             : Texts.Join(Texts.Language(track.Source.Language), Texts.Details(track.Source));
@@ -219,7 +219,7 @@ public sealed partial class JobViewModel : ObservableObject
         {
             (TrackDecision.Burn, _) => Strings.TracksInPicture,
             (TrackDecision.SideFile, _) => Strings.TracksSideFile,
-            (_, not null) when track.Source.Added is not null => Strings.TracksNew,
+            (_, CopyTrack or EncodeSubtitle) when track.Source.IsForeign => Strings.TracksNew,
             (_, CopyTrack) => Strings.TracksCopy,
             (_, EncodeVideo video) => Texts.Name(video.Codec),
             (_, EncodeAudio audio) => $"{Texts.Name(audio.Codec)} {Texts.Channels(audio.Channels ?? track.Source.Channels)}",

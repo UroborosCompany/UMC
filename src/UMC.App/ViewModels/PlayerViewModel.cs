@@ -12,7 +12,7 @@ using UMC.Core.Playback;
 
 namespace UMC.App.ViewModels;
 
-/// <summary>Плеер редактора субтитров. Без видео остаётся просто местом на шкале времени.</summary>
+/// <summary>Плеер конвертера и редактора субтитров. Без видео остаётся просто местом на шкале времени.</summary>
 public sealed partial class PlayerViewModel : ObservableObject, IDisposable
 {
     private readonly AppServices _app;
@@ -70,6 +70,14 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
 
     public bool IsInWindow => !IsFullScreen;
 
+    /// <summary>Субтитры, которые сейчас на экране.</summary>
+    [ObservableProperty]
+    public partial string Caption { get; set; } = "";
+
+    /// <summary>В каких единицах внутри субтитров заданы точки.</summary>
+    [ObservableProperty]
+    public partial Avalonia.Size CaptionCanvas { get; set; } = new(384, 288);
+
     /// <summary>Громкость в процентах.</summary>
     public double Volume
     {
@@ -93,7 +101,8 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     public event Action? Moved;
 
     /// <param name="media">null — закрыть видео.</param>
-    public void Open(MediaInfo? media)
+    /// <param name="from">С какого места начать, в секундах.</param>
+    public void Open(MediaInfo? media, double from = 0)
     {
         if (media is null)
         {
@@ -101,14 +110,33 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         }
         else
         {
-            _player.Open(media);
+            _player.Open(media, TimeSpan.FromSeconds(from));
         }
 
         // Сначала место, потом длина: иначе ползунок сам отмотал бы видео.
         SetPosition(0);
         RefreshMedia();
+        if (_player.Position > TimeSpan.Zero)
+        {
+            SetPosition(_player.Position.TotalSeconds);
+        }
+
         FrameChanged?.Invoke();
         Watch();
+    }
+
+    /// <summary>Какую дорожку слушать.</summary>
+    public void Listen(MediaTrack? track)
+    {
+        _player.Listen(track);
+        Watch();
+    }
+
+    /// <summary>Громкость общая: её могли поменять в другом разделе.</summary>
+    public void RefreshVolume()
+    {
+        _player.Volume = Volume / 100.0;
+        OnPropertyChanged(nameof(Volume));
     }
 
     /// <summary>Длина шкалы, пока видео не открыто.</summary>

@@ -24,12 +24,15 @@ public enum ConverterTab
     Subtitles,
 }
 
-public sealed partial class ConverterViewModel : ObservableObject
+public sealed partial class ConverterViewModel : ObservableObject, IDisposable
 {
     // Шкала качества: слева CRF 32, справа CRF 14.
     private const int WorstQuality = 32;
     private const int DefaultKbps = 6000;
     private const string OwnBitrate = "own";
+
+    // С какой доли фильма брать кадр для списка: в начале часто темно.
+    private const double PosterPlace = 0.38;
 
     private static readonly int[] Bitrates = [1000, 2000, 3000, 5000, 8000, 12000, 20000, 40000];
 
@@ -54,13 +57,21 @@ public sealed partial class ConverterViewModel : ObservableObject
     private ConversionSettings _common = new();
     private FileViewModel? _selected;
     private int _reading;
-    private bool _isGrabbing;
-    private bool _grabAgain;
+    private readonly SubtitleLoader _loader;
 
     public ConverterViewModel(AppServices app, QueueViewModel queue)
     {
         _app = app;
         _queue = queue;
+        _loader = new SubtitleLoader(app);
+        Player = new PlayerViewModel(app);
+        Player.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(PlayerViewModel.Position) or nameof(PlayerViewModel.IsPlaying))
+            {
+                OnPropertyChanged(nameof(ShowsPoster));
+            }
+        };
 
         Preset = new Picker([new Choice(null, Strings.PresetOwn)], null, UsePreset);
         Preset.Choices.Add(new Choice(BuiltInPresets.Tv, Strings.PresetTv));
@@ -108,6 +119,11 @@ public sealed partial class ConverterViewModel : ObservableObject
                 new(null, Strings.CopyIfPossible), new(Core.Conversion.VideoCodec.H264, "H.264"),
                 new(Core.Conversion.VideoCodec.H265, "H.265 (HEVC)"), new(Core.Conversion.VideoCodec.Av1, "AV1"),
                 new(Core.Conversion.VideoCodec.Vp9, "VP9"),
+                .. new[]
+                {
+                    Core.Conversion.VideoCodec.Mpeg4, Core.Conversion.VideoCodec.Mpeg2, Core.Conversion.VideoCodec.Wmv,
+                    Core.Conversion.VideoCodec.Theora, Core.Conversion.VideoCodec.ProRes,
+                }.Select(c => new Choice(c, Texts.Name(c))),
             ],
             null,
             v => Change(s => s with { VideoCodec = (VideoCodec?)v }));
@@ -194,23 +210,32 @@ public sealed partial class ConverterViewModel : ObservableObject
                 return;
             }
 
+            if (_selected is not null)
+            {
+                _selected.Position = Player.Position;
+            }
+
             _selected = value;
             OnPropertyChanged();
-            OnPropertyChanged(nameof(Position));
-            Preview = value?.Image;
+            OnPropertyChanged(nameof(HasPicture));
             Refresh();
-            ShowFrame();
+            OpenVideo();
         }
     }
 
     /// <summary>Настройки, которые сейчас видны в правой панели.</summary>
     private ConversionSettings Current => Selected?.Own ?? _common;
 
-    [ObservableProperty]
-    public partial Bitmap? Preview { get; private set; }
+    public PlayerViewModel Player { get; }
 
+    /// <summary>Кадр из фильма, пока просмотр не начали.</summary>
     [ObservableProperty]
-    public partial string TimeText { get; private set; } = "";
+    [NotifyPropertyChangedFor(nameof(ShowsPoster))]
+    public partial Bitmap? Poster { get; private set; }
+
+    public bool ShowsPoster => Poster is not null && Player is { IsPlaying: false, Position: 0 };
+
+    public bool HasPicture => Selected?.Video is not null;
 
     [ObservableProperty]
     public partial string DropText { get; private set; } = Strings.DropHere;
@@ -269,20 +294,6 @@ public sealed partial class ConverterViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(StartCommand))]
     public partial bool CanStart { get; private set; }
 
-    public double Position
-    {
-        get => (Selected?.Position ?? 0) * 1000;
-        set
-        {
-            if (Selected is { } file && Math.Abs(file.Position - (value / 1000)) > 1e-6)
-            {
-                file.Position = value / 1000;
-                OnPropertyChanged();
-                ShowFrame();
-            }
-        }
-    }
-
     public double Quality
     {
         get => WorstQuality - Current.Quality;
@@ -334,7 +345,7 @@ public sealed partial class ConverterViewModel : ObservableObject
             {
                 if (await reading[i] is { } media)
                 {
-                    var file = new FileViewModel(media, OnTracksChanged);
+                    var file = new FileViewModel(media, this);
                     Plan(file, 0);
                     Files.Add(file);
                     first ??= file;
@@ -564,7 +575,7 @@ public sealed partial class ConverterViewModel : ObservableObject
         await _app.Checked;
 
         var files = Files.Where(f => !f.IsQueued && f.Plan.CanStart).ToList();
-        var names = _app.NamesForQueue(Files.Select(f => f.Media.Path));
+        var names = _app.NamesForQueue(Files.SelectMany(f => f.Media.Files));
         string Wanted(FileViewModel file) =>
             OutputNames.Wanted(file.Media.Path, _app.Settings.OutputFolder, ContainerRules.Extension(file.Plan.Container));
 
@@ -707,7 +718,7 @@ public sealed partial class ConverterViewModel : ObservableObject
     // Настройки поменялись, значит, файл можно поставить в очередь ещё раз.
     private static void Forget(FileViewModel file) => file.IsQueued = false;
 
-    private void OnTracksChanged(FileViewModel file)
+    public void OnTracksChanged(FileViewModel file)
     {
         Forget(file);
         Refresh();
@@ -731,6 +742,7 @@ public sealed partial class ConverterViewModel : ObservableObject
         ShowSettings();
         ShowPlan();
         ShowTotal();
+        Player.Listen(Selected?.Heard);
     }
 
     private void ShowSettings()
@@ -743,17 +755,7 @@ public sealed partial class ConverterViewModel : ObservableObject
 
         Scope.Show(Selected?.Own is not null);
         Format.Show(s.Container);
-        FormatHint = s.Container switch
-        {
-            Container.Mp4 => Strings.FormatMp4Hint,
-            Container.Mkv => Strings.FormatMkvHint,
-            Container.Mov => Strings.FormatMovHint,
-            Container.WebM => Strings.FormatWebMHint,
-            Container.Avi => Strings.FormatAviHint,
-            Container.Ts => Strings.FormatTsHint,
-            Container.Mp3 => Strings.FormatMp3Hint,
-            _ => Strings.FormatFlacHint,
-        };
+        FormatHint = Texts.Hint(s.Container);
         Mode.Show(s.Mode);
         ModeHint = s.Mode switch
         {
@@ -796,7 +798,8 @@ public sealed partial class ConverterViewModel : ObservableObject
         AudioCodec.Show(s.AudioCodec);
         AudioCodec.IsEnabled = !noVideo;
         AudioBitrate.Show(s.AudioKbps);
-        AudioBitrate.IsEnabled = !isLossless && s.Container != Container.Flac;
+        // GIF хранит только картинку, а звук без потерь битрейта не имеет.
+        AudioBitrate.IsEnabled = !isLossless && !ContainerRules.IsLossless(ContainerRules.DefaultAudio(s.Container)) && s.Container != Container.Gif;
         Channels.Show(s.Channels);
         Channels.IsEnabled = !isLossless;
         Subtitles.Show(s.Subtitles);
@@ -910,38 +913,48 @@ public sealed partial class ConverterViewModel : ObservableObject
     {
         foreach (var file in Files.Where(f => f.Image is null).ToList())
         {
-            file.Image = await _app.FrameAsync(file.Media, file.Duration * file.Position, 320);
+            file.Image = await _app.FrameAsync(file.Media, file.Duration * PosterPlace, 320);
             _queue.OfferImage(file.Media, file.Image);
-            if (file == Selected && Preview is null)
+            if (file == Selected && Poster is null)
             {
-                Preview = file.Image;
+                Poster = file.Image;
             }
         }
     }
 
-    /// <summary>
-    /// Достаёт кадр для просмотра. Пока двигают ползунок, FFmpeg не успевает за каждым шагом,
-    /// поэтому пропускаем лишние и всегда показываем последний.
-    /// </summary>
-    private async void ShowFrame()
+    /// <summary>Открывает выбранный файл в плеере на том месте, где его оставили.</summary>
+    private async void OpenVideo()
     {
-        TimeText = Selected is null ? "" : $"{Texts.Clock(Selected.Duration * Selected.Position)} / {Selected.DurationText}";
-        if (_isGrabbing)
+        Poster = Selected?.Image;
+        if (Selected is not { } file)
         {
-            _grabAgain = true;
+            Player.Open(null);
             return;
         }
 
-        _isGrabbing = true;
-        do
+        Player.Open(file.Media, file.Position);
+        Player.Listen(file.Heard);
+        try
         {
-            _grabAgain = false;
-            if (Selected is { } file && await _app.FrameAsync(file.Media, file.Duration * file.Position, 1280) is { } frame && file == Selected)
+            // У записей из браузера длина в файле не указана.
+            var media = await _app.Reader.WithDurationAsync(file.Media);
+            if (media.Duration != file.Media.Duration && file == Selected)
             {
-                Preview = frame;
+                Player.Open(media, file.Position);
+                Player.Listen(file.Heard);
             }
         }
-        while (_grabAgain);
-        _isGrabbing = false;
+        catch (Exception e) when (e is IOException or Win32Exception)
+        {
+            // Без длины видео всё равно можно преобразовать.
+        }
+
+        if (file.Video is not null && file == Selected
+            && await _app.FrameAsync(file.Media, file.Duration * PosterPlace, 1280) is { } frame && file == Selected)
+        {
+            Poster = frame;
+        }
     }
+
+    public void Dispose() => Player.Dispose();
 }

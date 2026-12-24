@@ -168,15 +168,22 @@ public sealed partial class MediaConverter(FfmpegTools tools)
         // Имена из видео не используем: в них может оказаться чужой путь.
         Directory.CreateDirectory(fontsFolder);
         var paths = fonts.ToDictionary(f => f.Index, f => Path.Combine(fontsFolder, $"{f.Index}.font"));
-        await ExternalProcess.RunAsync(
-            tools.Ffmpeg,
-            [
-                "-nostdin", "-y", "-v", "error",
-                .. paths.SelectMany(p => new[] { $"-dump_attachment:{p.Key}", FfmpegTools.FileUrl(p.Value) }),
-                "-i", FfmpegTools.FileUrl(job.Source.Path), "-map", "0:v:0", "-c", "copy", "-frames:v", "1", "-f", "null", "-",
-            ],
-            _ => { },
-            cancellationToken).ConfigureAwait(false);
+        // Без единой дорожки ffmpeg в конце сообщает об ошибке, но вложения к этому времени уже сохранены.
+        foreach (var file in fonts.GroupBy(f => f.External?.Path ?? job.Source.Path))
+        {
+            await ExternalProcess.RunAsync(
+                tools.Ffmpeg,
+                [
+                    "-nostdin", "-y", "-v", "error",
+                    .. file.SelectMany(f => new[]
+                    {
+                        $"-dump_attachment:{f.External?.StreamIndex ?? f.Index}", FfmpegTools.FileUrl(paths[f.Index]),
+                    }),
+                    "-i", FfmpegTools.FileUrl(file.Key), "-t", "0", "-f", "null", "-",
+                ],
+                _ => { },
+                cancellationToken).ConfigureAwait(false);
+        }
 
         // Без шрифта буквы нарисуются обычным, поэтому неудача здесь работу не останавливает.
         foreach (var (index, path) in paths.Where(p => File.Exists(p.Value)))
@@ -189,7 +196,7 @@ public sealed partial class MediaConverter(FfmpegTools tools)
     internal static bool IsSourceDamaged(string log) => SourceError().IsMatch(log);
 
     // У x265 свой журнал («x265 [error]: …»): такие строки не начинаются со скобки и сюда не попадают.
-    [GeneratedRegex(@"^(?!\[(?:libx26|libsvt|libvpx|libopus|libmp3lame|out#|[vas]ost#|enc:|\w+_(?:nvenc|amf|qsv)))(?:\[[^\]]*\] )*\[error\]", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^(?!\[(?:libx26|libsvt|libvpx|libopus|libmp3lame|libvorbis|libtheora|vob|out#|[vas]ost#|enc:|\w+_(?:nvenc|amf|qsv)))(?:\[[^\]]*\] )*\[error\]", RegexOptions.Multiline)]
     private static partial Regex SourceError();
 
     /// <summary>Определяет причину по сообщениям FFmpeg: кодом завершения он её не передаёт.</summary>
@@ -213,12 +220,12 @@ public sealed partial class MediaConverter(FfmpegTools tools)
 
     private static void CheckPaths(ConversionJob job, string output)
     {
-        if (!File.Exists(job.Source.Path))
+        if (!job.Source.Files.All(File.Exists))
         {
             throw new ConversionException(ConversionError.InputNotFound);
         }
 
-        if (string.Equals(Path.GetFullPath(job.Source.Path), output, StringComparison.OrdinalIgnoreCase))
+        if (job.Source.Files.Any(f => string.Equals(Path.GetFullPath(f), output, StringComparison.OrdinalIgnoreCase)))
         {
             throw new ConversionException(ConversionError.OutputIsInput);
         }

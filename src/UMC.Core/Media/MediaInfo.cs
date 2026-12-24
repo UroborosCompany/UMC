@@ -19,10 +19,14 @@ public enum TrackKind
     Data,
 }
 
+/// <summary>Дорожка лежит в другом файле. Текстовые субтитры сюда не попадают: их хранит <see cref="AddedSubtitle"/>.</summary>
+/// <param name="StreamIndex">Номер потока в том файле.</param>
+public sealed record ExternalTrack(string Path, int StreamIndex);
+
 /// <summary>Дорожка файла. Поля, которых нет у данного вида дорожки или нет в файле, равны null.</summary>
 public sealed record MediaTrack
 {
-    /// <summary>Номер потока в исходном файле.</summary>
+    /// <summary>Номер потока в исходном файле. У дорожек из других файлов – следующий свободный.</summary>
     public required int Index { get; init; }
 
     public required TrackKind Kind { get; init; }
@@ -68,6 +72,21 @@ public sealed record MediaTrack
     /// <summary>Свои субтитры, которых в исходном файле нет; null у обычных дорожек.</summary>
     public AddedSubtitle? Added { get; init; }
 
+    /// <summary>Где взять дорожку, если она не из исходного файла; null у обычных.</summary>
+    public ExternalTrack? External { get; init; }
+
+    /// <summary>На сколько позже начинать дорожку из другого файла; меньше нуля – раньше.</summary>
+    public TimeSpan Delay { get; init; }
+
+    /// <summary>Язык или название изменил пользователь, их нужно записать в результат.</summary>
+    public bool IsRenamed { get; init; }
+
+    /// <summary>В исходном файле этой дорожки нет.</summary>
+    public bool IsForeign => Added is not null || External is not null;
+
+    /// <summary>Имя файла, из которого добавлена дорожка; null у обычных.</summary>
+    public string? ForeignName => Added?.Name ?? (External is { } external ? System.IO.Path.GetFileName(external.Path) : null);
+
     public bool IsTextSubtitle => Kind == TrackKind.Subtitle && Codec is "subrip" or "ass" or "ssa" or "webvtt" or "mov_text" or "text";
 
     /// <summary>Субтитры-картинки с дисков и из эфира.</summary>
@@ -89,23 +108,29 @@ public sealed record MediaInfo
 
     public required IReadOnlyList<MediaTrack> Tracks { get; init; }
 
+    /// <summary>Файл и все другие файлы, из которых взяты дорожки.</summary>
+    public IEnumerable<string> Files => Tracks.Select(t => t.External?.Path).OfType<string>().Prepend(Path).Distinct();
+
     /// <summary>Тот же файл, к которому последней дорожкой добавлены свои субтитры.</summary>
     /// <param name="language">Код языка из трёх букв; null — не указан.</param>
-    public MediaInfo With(AddedSubtitle subtitle, string? language) => this with
+    public MediaInfo With(AddedSubtitle subtitle, string? language) =>
+        With(new MediaTrack { Index = 0, Kind = TrackKind.Subtitle, Codec = subtitle.Codec, Language = language, Added = subtitle });
+
+    /// <summary>Тот же файл, где дорожка с таким же номером заменена.</summary>
+    public MediaInfo Change(MediaTrack track) => this with { Tracks = [.. Tracks.Select(t => t.Index == track.Index ? track : t)] };
+
+    public MediaInfo Without(int index) => this with { Tracks = [.. Tracks.Where(t => t.Index != index)] };
+
+    /// <summary>Тот же файл с ещё одной дорожкой.</summary>
+    /// <param name="track">Номер ей даётся новый.</param>
+    /// <param name="after">После дорожки с каким номером её поставить; null – в конец.</param>
+    public MediaInfo With(MediaTrack track, int? after = null)
     {
-        Tracks =
-        [
-            .. Tracks,
-            new MediaTrack
-            {
-                Index = Tracks.Max(t => t.Index) + 1,
-                Kind = TrackKind.Subtitle,
-                Codec = subtitle.HasStyles ? "ass" : "subrip",
-                Language = language,
-                Added = subtitle,
-            },
-        ],
-    };
+        var tracks = Tracks.ToList();
+        var place = after is null ? tracks.Count : tracks.FindIndex(t => t.Index == after) + 1;
+        tracks.Insert(place, track with { Index = tracks.Max(t => t.Index) + 1 });
+        return this with { Tracks = tracks };
+    }
 }
 
 /// <summary>Файл не удалось прочитать как видео или звук.</summary>

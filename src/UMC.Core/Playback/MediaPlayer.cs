@@ -92,14 +92,32 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
         }
     }
 
-    public void Open(MediaInfo media)
+    /// <param name="from">С какого места начать.</param>
+    public void Open(MediaInfo media, TimeSpan from = default)
     {
         Close();
         _media = media;
         _video = media.Tracks.FirstOrDefault(t => t.Kind == TrackKind.Video);
         var sounds = media.Tracks.Where(t => t.Kind == TrackKind.Audio).ToList();
         _audio = sounds.Find(t => t.IsDefault) ?? sounds.FirstOrDefault();
-        Seek(TimeSpan.Zero);
+        Seek(from);
+    }
+
+    /// <summary>Меняет дорожку, которая звучит. Дорожка может лежать и в другом файле.</summary>
+    public void Listen(MediaTrack? track)
+    {
+        if (track == _audio)
+        {
+            return;
+        }
+
+        _audio = track;
+        Hold(Position);
+        StopSound();
+        if (IsPlaying)
+        {
+            StartSound();
+        }
     }
 
     public void Close()

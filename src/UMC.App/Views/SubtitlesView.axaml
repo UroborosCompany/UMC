@@ -157,6 +157,26 @@
       <Setter Property="MinWidth" Value="0" />
       <Setter Property="MinHeight" Value="0" />
     </Style>
+    <Style Selector="Button.zone">
+      <Setter Property="Height" Value="42" />
+      <Setter Property="Padding" Value="7" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.zone.on">
+      <Setter Property="BorderBrush" Value="{DynamicResource Acc}" />
+      <Setter Property="Background" Value="{DynamicResource Soft}" />
+    </Style>
+    <Style Selector="Border.mark">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Background" Value="{DynamicResource Dim}" />
+    </Style>
+    <Style Selector="Button.zone.on Border.mark">
+      <Setter Property="Background" Value="{DynamicResource Acc}" />
+    </Style>
     <Style Selector="GridSplitter:pointerover, GridSplitter:focus">
       <Setter Property="Background" Value="{DynamicResource Fill}" />
     </Style>
@@ -348,6 +368,28 @@
             <Button Classes="ib" Command="{Binding WrapCommand}" ToolTip.Tip="{x:Static res:Strings.SubWrap}" AutomationProperties.Name="{x:Static res:Strings.SubWrap}"><c:Icon Classes="s" Kind="Balance" /></Button>
             <Button Classes="ib" Command="{Binding UnwrapCommand}" ToolTip.Tip="{x:Static res:Strings.SubUnwrap}" AutomationProperties.Name="{x:Static res:Strings.SubUnwrap}"><c:Icon Classes="s" Kind="Unbreak" /></Button>
             <Button Classes="ib" Command="{Binding ItalicCommand}" ToolTip.Tip="{x:Static res:Strings.SubItalicTip}" AutomationProperties.Name="{x:Static res:Strings.SubItalicTip}"><c:Icon Classes="s" Kind="Italic" /></Button>
+            <Button x:Name="PlaceButton" Classes="ib" IsEnabled="{Binding CanPlace}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding PlaceTip}" AutomationProperties.Name="{Binding PlaceTip}">
+              <Button.Flyout>
+                <Flyout Placement="LeftEdgeAlignedTop">
+                  <StackPanel Width="236" Spacing="9">
+                    <TextBlock Classes="b" Text="{x:Static res:Strings.SubPlace}" />
+                    <ItemsControl ItemsSource="{Binding Places}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" ColumnSpacing="4" RowSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PlaceChoice">
+                          <Button Classes="btn zone" Classes.on="{Binding IsCurrent}" Command="{Binding Choose}" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                            <Border Classes="mark" HorizontalAlignment="{Binding Horizontal}" VerticalAlignment="{Binding Vertical}" />
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="hint" Text="{Binding PlaceHint}" />
+                    <Button Classes="btn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding SpreadPlaceCommand}" Content="{x:Static res:Strings.SubPlaceAll}" />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+              <c:Icon Classes="s" Kind="Place" />
+            </Button>
           </StackPanel>
         </Grid>
 
@@ -408,8 +450,8 @@
                      HorizontalAlignment="Right" MaxWidth="150" />
         </Grid>
         <Panel Background="Black">
-          <c:VideoScreen Player="{Binding Player}" Caption="{Binding Caption}" IsActive="{Binding Player.IsInWindow}"
-                         PointerPressed="OnVideoPressed" />
+          <c:VideoScreen Player="{Binding Player}" Caption="{Binding Caption}" CaptionCanvas="{Binding Player.CaptionCanvas}" IsActive="{Binding Player.IsInWindow}"
+                         x:Name="Screen" CanMoveCaption="{Binding HoldsPlace}" PointerPressed="OnVideoPressed" />
           <StackPanel IsVisible="{Binding !Player.HasMedia}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
             <TextBlock Text="{x:Static res:Strings.SubVideoNone}" Foreground="#a8b3ad" HorizontalAlignment="Center" />
             <Button Classes="btn" Command="{Binding OpenVideoCommand}" Content="{x:Static res:Strings.SubOpenVideo}" HorizontalAlignment="Center" />

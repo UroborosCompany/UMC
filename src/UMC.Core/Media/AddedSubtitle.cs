@@ -14,5 +14,8 @@ public sealed record AddedSubtitle(string Name, string Text, bool HasStyles)
     /// <summary>Размер букв при вшивании SubRip, если высота кадра — 288; null — обычный.</summary>
     public int? FontSize { get; init; }
 
+    /// <summary>Имя кодека в FFmpeg.</summary>
+    public string Codec => HasStyles ? "ass" : "subrip";
+
     public string Extension => HasStyles ? ".ass" : ".srt";
 }

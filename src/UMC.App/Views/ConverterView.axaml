@@ -134,7 +134,7 @@
     <Border DockPanel.Dock="Top" Classes="cmd">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-          <TextBlock Classes="dim" Text="{x:Static res:Strings.Preset}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <TextBlock x:Name="PresetLabel" Classes="dim" Text="{x:Static res:Strings.Preset}" VerticalAlignment="Center" Margin="0,0,10,0" />
           <ComboBox Width="212" ItemsSource="{Binding Preset.Choices}" SelectedItem="{Binding Preset.Selected}" />
           <Button Classes="ib flat" Margin="2,0,0,0" Command="{Binding SavePresetCommand}" ToolTip.Tip="{x:Static res:Strings.PresetSaveTip}">
             <c:Icon Kind="Save" />
@@ -229,15 +229,26 @@
         <ScrollViewer x:Name="Middle" Grid.Column="1" Grid.RowSpan="2">
           <StackPanel>
             <Panel x:Name="Screen" Background="Black">
-              <c:Icon Kind="Audio" Width="72" Height="72" StrokeWidth="1" Foreground="#66706b"
-                      IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNull}}" />
-              <Image Source="{Binding Preview}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+              <c:VideoScreen Player="{Binding Player}" IsActive="{Binding Player.IsInWindow}" PointerPressed="OnVideoPressed" />
+              <Image Source="{Binding Poster}" IsVisible="{Binding ShowsPoster}" IsHitTestVisible="False" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+              <c:Icon Kind="Audio" Width="72" Height="72" StrokeWidth="1" Foreground="#66706b" IsHitTestVisible="False" IsVisible="{Binding !HasPicture}" />
             </Panel>
-            <Border Background="{DynamicResource Panel}" Padding="14,7">
-              <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="{Binding TimeText}" FontSize="13" LineHeight="18" Margin="12,0,0,0" />
-                <Slider Minimum="0" Maximum="1000" Value="{Binding Position}" SmallChange="5" LargeChange="50" />
-              </DockPanel>
+            <Border Background="{DynamicResource Panel}">
+              <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,84" ColumnSpacing="6" RowDefinitions="Auto,Auto" Margin="10,7,10,5">
+                <Button Classes="ib" Command="{Binding Player.PlayCommand}" ToolTip.Tip="{x:Static res:Strings.SubPlayTip}" AutomationProperties.Name="{x:Static res:Strings.SubPlayTip}"><c:Icon Classes="s" Kind="{Binding Player.PlayIcon}" /></Button>
+                <Button Classes="ib" Grid.Column="1" Command="{Binding Player.StopCommand}" ToolTip.Tip="{x:Static res:Strings.SubStop}" AutomationProperties.Name="{x:Static res:Strings.SubStop}"><c:Icon Classes="s" Kind="Stop" /></Button>
+                <Button Classes="ib" Grid.Column="2" Command="{Binding Player.ToggleFullScreenCommand}" ToolTip.Tip="{x:Static res:Strings.SubFullTip}" AutomationProperties.Name="{x:Static res:Strings.SubFullTip}"><c:Icon Classes="s" Kind="FullScreen" /></Button>
+                <Slider Grid.Column="3" Maximum="{Binding Player.Length}" Value="{Binding Player.Position}" SmallChange="0.1" LargeChange="5" IsEnabled="{Binding Player.HasMedia}"
+                        ToolTip.Tip="{x:Static res:Strings.SubPosition}" AutomationProperties.Name="{x:Static res:Strings.SubPosition}" />
+                <c:Icon Grid.Column="4" Classes="s" Kind="Volume" />
+                <Slider Grid.Column="5" Maximum="100" Value="{Binding Player.Volume}" SmallChange="5" LargeChange="10"
+                        ToolTip.Tip="{x:Static res:Strings.SubVolume}" AutomationProperties.Name="{x:Static res:Strings.SubVolume}" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="4" Classes="b" FontSize="13" LineHeight="18" Text="{Binding Player.PositionText}" VerticalAlignment="Center" Margin="4,0,0,0" />
+                <StackPanel Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                  <TextBlock Text="{x:Static res:Strings.SubSpeed}" FontSize="13" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <ComboBox Classes="quiet" ItemsSource="{Binding Player.Speed.Choices}" SelectedItem="{Binding Player.Speed.Selected}" AutomationProperties.Name="{x:Static res:Strings.SubSpeed}" />
+                </StackPanel>
+              </Grid>
             </Border>
             <Border x:Name="SayBox" c:Look.Tone="{Binding SayTone}" Padding="14,10" MinHeight="48">
               <Grid ColumnDefinitions="Auto,*,Auto,Auto">
@@ -249,7 +260,11 @@
               </Grid>
             </Border>
             <StackPanel Margin="14,4,14,14">
-              <Grid MinHeight="32" ColumnDefinitions="16,*,50,146,50,*,28" ColumnSpacing="8">
+              <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,6,0,4">
+                <Button Classes="btn" Command="{Binding AddAudioCommand}" Content="{x:Static res:Strings.AddAudio}" ToolTip.Tip="{x:Static res:Strings.AddTrackTip}" />
+                <Button Classes="btn" Command="{Binding AddSubtitlesCommand}" Content="{x:Static res:Strings.AddSubtitles}" ToolTip.Tip="{x:Static res:Strings.AddTrackTip}" />
+              </WrapPanel>
+              <Grid MinHeight="32" ColumnDefinitions="16,*,34,140,34,*,28,28" ColumnSpacing="8">
                 <TextBlock Grid.Column="1" Classes="small" FontSize="12.5" Text="{x:Static res:Strings.InSource}" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="3" Classes="small" FontSize="12.5" Text="{x:Static res:Strings.WhatToDo}" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="5" Classes="small" FontSize="12.5" Text="{Binding ResultHeader}" VerticalAlignment="Center" />
@@ -258,7 +273,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:TrackViewModel">
                     <Border Classes="wire" Classes.dropped="{Binding IsDropped}">
-                      <Grid ColumnDefinitions="16,*,50,146,50,*,28" ColumnSpacing="8">
+                      <Grid ColumnDefinitions="16,*,34,140,34,*,28,28" ColumnSpacing="8">
                         <CheckBox IsChecked="{Binding IsIncluded}" AutomationProperties.Name="{Binding TakeText}" />
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                           <TextBlock Classes="b cut" Text="{Binding Name}" />
@@ -279,9 +294,20 @@
                                 Command="{Binding $parent[UserControl].((vm:ConverterViewModel)DataContext).ChooseDefaultCommand}" CommandParameter="{Binding}">
                           <c:Icon Classes="s" Kind="Star" IsFilled="{Binding IsDefault}" />
                         </Button>
-                        <Button Grid.Column="6" Classes="ib flat" Width="28" IsVisible="{Binding IsSubtitle}" ToolTip.Tip="{x:Static res:Strings.OpenEditorTip}"
+                        <Button Grid.Column="6" Classes="ib flat" Width="28" IsVisible="{Binding CanEdit}" ToolTip.Tip="{x:Static res:Strings.OpenEditorTip}"
                                 Command="{Binding $parent[UserControl].((vm:ConverterViewModel)DataContext).OpenEditorCommand}" CommandParameter="{Binding}">
                           <c:Icon Classes="s" Kind="Pen" />
+                        </Button>
+                        <Button Grid.Column="7" Classes="ib flat" Width="28" Margin="-6,0,0,0" IsVisible="{Binding HasMenu}"
+                                ToolTip.Tip="{x:Static res:Strings.TrackMenuTip}" AutomationProperties.Name="{x:Static res:Strings.TrackMenuTip}">
+                          <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                              <MenuItem Header="{x:Static res:Strings.ReplaceTrack}" Command="{Binding Owner.ReplaceTrackCommand}" CommandParameter="{Binding}" />
+                              <MenuItem Header="{Binding EditText}" Command="{Binding Owner.EditTrackCommand}" CommandParameter="{Binding}" />
+                              <MenuItem Header="{x:Static res:Strings.RemoveTrack}" IsVisible="{Binding IsForeign}" Command="{Binding Owner.RemoveTrackCommand}" CommandParameter="{Binding}" />
+                            </MenuFlyout>
+                          </Button.Flyout>
+                          <c:Icon Classes="s" Kind="More" />
                         </Button>
                       </Grid>
                     </Border>
@@ -304,7 +330,7 @@
               <StackPanel>
                 <TextBlock Classes="h2" Text="{x:Static res:Strings.Format}" Margin="0,0,0,5" />
                 <ListBox Classes="fmt" Margin="-3,0" ItemsSource="{Binding Format.Choices}" SelectedItem="{Binding Format.Selected}">
-                  <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                  <ListBox.ItemsPanel><ItemsPanelTemplate><c:FormatGrid /></ItemsPanelTemplate></ListBox.ItemsPanel>
                   <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" /></DataTemplate></ListBox.ItemTemplate>
                 </ListBox>
                 <TextBlock Classes="hint" Text="{Binding FormatHint}" Margin="0,4,0,0" />

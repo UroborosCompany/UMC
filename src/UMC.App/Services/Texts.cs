@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using UMC.App.Resources;
+using UMC.App.ViewModels;
 using UMC.Core;
 using UMC.Core.Conversion;
 using UMC.Core.Media;
@@ -14,6 +15,13 @@ namespace UMC.App.Services;
 public static class Texts
 {
     private static readonly Dictionary<(string Culture, string Code), string> LanguageNames = [];
+
+    private static readonly string[] Languages =
+    [
+        "rus", "eng", "ukr", "bel", "kaz", "deu", "fra", "spa", "ita", "por", "pol", "ces", "slk", "bul", "srp", "hrv", "ron", "hun",
+        "ell", "tur", "ara", "heb", "fas", "hin", "jpn", "kor", "zho", "vie", "tha", "ind", "swe", "nor", "dan", "fin", "nld", "est",
+        "lav", "lit", "hye", "kat", "aze", "uzb",
+    ];
 
     // В MKV встречаются старые «библиографические» коды языков, которых .NET не знает.
     private static readonly Dictionary<string, string> OldLanguageCodes = new()
@@ -93,7 +101,13 @@ public static class Texts
         return forms[tens is > 10 and < 20 ? 2 : ones == 1 ? 0 : ones is > 1 and < 5 ? 1 : 2];
     }
 
-    public static string Name(Container container) => container == Container.WebM ? "WebM" : container.ToString().ToUpperInvariant();
+    public static string Name(Container container) => container switch
+    {
+        Container.WebM => "WebM",
+        Container.ThreeGp => "3GP",
+        Container.Opus => "Opus",
+        _ => container.ToString().ToUpperInvariant(),
+    };
 
     public static string Name(VideoCodec codec) => Codec(ContainerRules.SourceName(codec));
 
@@ -105,6 +119,35 @@ public static class Texts
         VideoDevice.Amd => "AMD",
         VideoDevice.Intel => "Intel",
         _ => Strings.Processor,
+    };
+
+    /// <summary>Для чего нужен формат.</summary>
+    public static string Hint(Container container) => container switch
+    {
+        Container.Mp4 => Strings.FormatMp4Hint,
+        Container.Mkv => Strings.FormatMkvHint,
+        Container.Mov => Strings.FormatMovHint,
+        Container.WebM => Strings.FormatWebMHint,
+        Container.Avi => Strings.FormatAviHint,
+        Container.Ts => Strings.FormatTsHint,
+        Container.M4v => Strings.FormatM4vHint,
+        Container.Wmv => Strings.FormatWmvHint,
+        Container.Mpg => Strings.FormatMpgHint,
+        Container.Vob => Strings.FormatVobHint,
+        Container.M2ts => Strings.FormatM2tsHint,
+        Container.Flv => Strings.FormatFlvHint,
+        Container.F4v => Strings.FormatF4vHint,
+        Container.ThreeGp => Strings.Format3gpHint,
+        Container.Ogv => Strings.FormatOgvHint,
+        Container.Gif => Strings.FormatGifHint,
+        Container.Mp3 => Strings.FormatMp3Hint,
+        Container.M4a => Strings.FormatM4aHint,
+        Container.Flac => Strings.FormatFlacHint,
+        Container.Wav => Strings.FormatWavHint,
+        Container.Ogg => Strings.FormatOggHint,
+        Container.Opus => Strings.FormatOpusHint,
+        Container.Wma => Strings.FormatWmaHint,
+        _ => Strings.FormatAc3Hint,
     };
 
     /// <summary>Привычное название кодека вместо имени из FFmpeg.</summary>
@@ -182,6 +225,22 @@ public static class Texts
         }
 
         return name;
+    }
+
+    /// <summary>Выбор языка дорожки.</summary>
+    /// <param name="code">Код из трёх букв; null — не указан.</param>
+    public static Picker LanguagePicker(string? code)
+    {
+        // У одного языка бывает два кода: «fre» и «fra». Сравниваем названия.
+        var known = Languages.FirstOrDefault(l => Language(l) == Language(code)) ?? (Language(code) is null ? null : code);
+        return new Picker(
+            [
+                new Choice(null, Strings.LanguageNone),
+                .. Languages.Append(known).OfType<string>().Distinct()
+                    .Select(l => new Choice(l, Capital(Language(l) ?? l)))
+                    .OrderBy(c => c.Text, StringComparer.CurrentCulture),
+            ],
+            known);
     }
 
     public static string Capital(string text) =>

@@ -210,7 +210,7 @@ public sealed partial class AppServices : ObservableObject
         var others = Queue.Items.Where(i => i.State is QueueItemState.Waiting or QueueItemState.Running).ToList();
         return new OutputNames(
         [
-            .. sources, .. others.Select(i => i.Plan.Source.Path), .. others.Select(i => i.OutputPath),
+            .. sources, .. others.SelectMany(i => i.Plan.Source.Files), .. others.Select(i => i.OutputPath),
             .. others.SelectMany(i => i.Plan.SubtitleFilesFor(i.OutputPath)).Select(s => s.Path),
         ]);
     }

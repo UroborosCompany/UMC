@@ -14,11 +14,49 @@ public enum Container
     Avi,
     Ts,
 
+    /// <summary>MP4 с расширением, которое ждут программы Apple.</summary>
+    M4v,
+    Wmv,
+
+    /// <summary>MPEG-2 для DVD-плееров и телевизоров.</summary>
+    Mpg,
+
+    /// <summary>Видео диска DVD.</summary>
+    Vob,
+
+    /// <summary>Видео диска Blu-ray и камер AVCHD.</summary>
+    M2ts,
+    Flv,
+    F4v,
+    ThreeGp,
+    Ogv,
+
+    /// <summary>Картинка без звука.</summary>
+    Gif,
+
     /// <summary>Только звук.</summary>
     Mp3,
 
+    /// <summary>Только звук.</summary>
+    M4a,
+
     /// <summary>Только звук, без потерь.</summary>
     Flac,
+
+    /// <summary>Только звук, без сжатия.</summary>
+    Wav,
+
+    /// <summary>Только звук.</summary>
+    Ogg,
+
+    /// <summary>Только звук.</summary>
+    Opus,
+
+    /// <summary>Только звук.</summary>
+    Wma,
+
+    /// <summary>Только звук.</summary>
+    Ac3,
 }
 
 public enum VideoCodec
@@ -27,6 +65,14 @@ public enum VideoCodec
     H265,
     Av1,
     Vp9,
+    Mpeg4,
+    Mpeg2,
+    Wmv,
+    Theora,
+
+    /// <summary>Для монтажа: файл большой, зато каждый кадр хранится целиком.</summary>
+    ProRes,
+    Gif,
 }
 
 /// <summary>Чем кодировать видео.</summary>
@@ -51,6 +97,12 @@ public enum AudioCodec
     Ac3,
     Mp3,
     Flac,
+    Mp2,
+    Wma,
+    Vorbis,
+
+    /// <summary>Звук без сжатия, 16 бит.</summary>
+    Pcm,
 }
 
 public enum SubtitleCodec
@@ -110,7 +162,7 @@ public sealed record EncodeVideo(
     public int? BurnedSubtitle { get; init; }
 }
 
-/// <param name="Kbps">Для FLAC не используется.</param>
+/// <param name="Kbps">Для FLAC и PCM не используется.</param>
 /// <param name="Channels">Число каналов; null — как в исходнике.</param>
 public sealed record EncodeAudio(int SourceIndex, AudioCodec Codec, int Kbps, int? Channels = null)
     : TrackPlan(SourceIndex);

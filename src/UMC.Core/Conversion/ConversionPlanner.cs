@@ -151,7 +151,7 @@ public sealed class ConversionPlanner(EncoderSupport encoders, VideoDevice? pref
 
         var audio = source.Tracks.Where(t => t.Kind == TrackKind.Audio && Choice(t).Include).ToList();
         var chosen = audio.Find(t => t.Index == defaultAudio);
-        // В MP3 и FLAC помещается одна дорожка: берём ту, что включена по умолчанию.
+        // В звуковой файл помещается одна дорожка: берём ту, что включена по умолчанию.
         var single = chosen ?? audio.Find(t => t.IsDefault) ?? audio.FirstOrDefault();
 
         var burned = settings.Mode == ConversionMode.Lossless || ContainerRules.IsAudioOnly(settings.Container)
@@ -173,9 +173,10 @@ public sealed class ConversionPlanner(EncoderSupport encoders, VideoDevice? pref
                 TrackKind.Video => PlanVideo(track, settings, choice.Action, burned, turn, out devices),
                 TrackKind.Audio when ContainerRules.IsAudioOnly(settings.Container) && track != single =>
                     Drop(track, PlanNote.OnlyOneAudio),
+                TrackKind.Audio when settings.Container == Container.Gif => Drop(track, PlanNote.KindNotAllowed),
                 TrackKind.Audio => PlanAudio(track, settings, choice.Action),
                 TrackKind.Subtitle => PlanSubtitle(track, settings, WayFor(choice, settings), burned),
-                TrackKind.Cover when settings.Container is Container.Mp4 or Container.Mp3 or Container.Flac => Copy(track),
+                TrackKind.Cover when ContainerRules.HoldsCover(settings.Container) => Copy(track),
                 TrackKind.Cover when settings.Container == Container.Mkv && track.Codec is "png" or "mjpeg" => Copy(track),
                 // Шрифты для субтитров ASS.
                 TrackKind.Attachment when settings.Container == Container.Mkv => Copy(track),
@@ -215,9 +216,12 @@ public sealed class ConversionPlanner(EncoderSupport encoders, VideoDevice? pref
                 ContainerRules.AcceptsVideo(container, track.Codec));
         }
 
-        var size = FitInto(track, settings.MaxHeight);
+        // GIF размером с фильм занял бы гигабайты.
+        var isGif = container == Container.Gif;
+        var size = FitInto(track, settings.MaxHeight ?? (isGif ? 480 : null));
         // 23,976 и 24 считаем одной частотой.
-        var rate = settings.FrameRate is { } wanted && !(Math.Abs(wanted - (track.FrameRate ?? 0)) < 0.05)
+        var rate = (settings.FrameRate ?? (isGif && !(track.FrameRate <= 15) ? 15 : null)) is { } wanted
+            && !(Math.Abs(wanted - (track.FrameRate ?? 0)) < 0.05)
             ? wanted
             : (double?)null;
         // Если исходник и так не больше заданного битрейта, перекодирование только испортит картинку.
@@ -232,7 +236,9 @@ public sealed class ConversionPlanner(EncoderSupport encoders, VideoDevice? pref
         }
 
         var codec = settings.VideoCodec ?? DefaultVideo(track, container);
-        if (!ContainerRules.PlaysVideo(container, ContainerRules.SourceName(codec)))
+        var plays = ContainerRules.PlaysVideo(container, ContainerRules.SourceName(codec));
+        // Старый MPEG-4 в MP4 откроют не все, но если его просят, значит, есть кому открыть.
+        if (!plays && !(codec is VideoCodec.Mpeg4 or VideoCodec.Mpeg2 && ContainerRules.AcceptsVideo(container, ContainerRules.SourceName(codec))))
         {
             return new PlannedTrack(track, TrackDecision.Impossible, null, PlanNote.CodecNotAllowed);
         }
@@ -257,7 +263,9 @@ public sealed class ConversionPlanner(EncoderSupport encoders, VideoDevice? pref
                 Size = size,
                 FrameRate = rate,
             },
-            track.IsHdr && codec == VideoCodec.H264 ? PlanNote.HdrToSdr : PlanNote.None);
+            track.IsHdr && !ContainerRules.HoldsHdr(codec) ? PlanNote.HdrToSdr
+                : plays ? PlanNote.None
+                : PlanNote.FewPlayers);
     }
 
     private static PlannedTrack PlanAudio(MediaTrack track, ConversionSettings settings, TrackAction action)
@@ -287,7 +295,7 @@ public sealed class ConversionPlanner(EncoderSupport encoders, VideoDevice? pref
                 : ContainerRules.DefaultAudio(container);
         var most = codec switch
         {
-            AudioCodec.Mp3 => 2,
+            AudioCodec.Mp3 or AudioCodec.Mp2 or AudioCodec.Wma => 2,
             AudioCodec.Ac3 => 6,
             _ => 8,
         };
@@ -348,10 +356,10 @@ public sealed class ConversionPlanner(EncoderSupport encoders, VideoDevice? pref
             case Container.Mkv when isText || track.Codec is "hdmv_pgs_subtitle" or "dvd_subtitle" or "dvb_subtitle":
                 return Copy(track);
 
-            case Container.Mp4 or Container.Mov when track.Codec == "mov_text":
+            case var c when ContainerRules.HoldsMovText(c) && track.Codec == "mov_text":
                 return Copy(track);
 
-            case Container.Mp4 or Container.Mov when isText:
+            case var c when ContainerRules.HoldsMovText(c) && isText:
                 return Encode(SubtitleCodec.MovText);
 
             case Container.WebM when track.Codec == "webvtt":
@@ -360,10 +368,7 @@ public sealed class ConversionPlanner(EncoderSupport encoders, VideoDevice? pref
             case Container.WebM when isText:
                 return Encode(SubtitleCodec.WebVtt);
 
-            case Container.Mp4 or Container.Mov or Container.WebM when isImage:
-                return Drop(track, PlanNote.ImageSubtitles);
-
-            // AVI, TS и звуковые файлы субтитры не хранят.
+            // AVI, TS, WMV, звуковые и другие файлы субтитры не хранят. Картинки туда тоже не попадут.
             default:
                 return sideFile;
         }
@@ -390,7 +395,7 @@ public sealed class ConversionPlanner(EncoderSupport encoders, VideoDevice? pref
 
     // H.264 на обычных устройствах бывает только 8-битным, поэтому HDR по умолчанию отдаём H.265.
     private static VideoCodec DefaultVideo(MediaTrack track, Container container) =>
-        track.IsHdr && ContainerRules.PlaysVideo(container, "hevc")
+        track.IsHdr && container != Container.M2ts && ContainerRules.PlaysVideo(container, "hevc")
             ? VideoCodec.H265
             : ContainerRules.DefaultVideo(container);
 

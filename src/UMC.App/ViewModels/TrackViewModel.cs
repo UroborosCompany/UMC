@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Copyright (C) 2026 UroborosCompany
 
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using UMC.App.Controls;
 using UMC.App.Resources;
 using UMC.App.Services;
 using UMC.Core.Conversion;
 using UMC.Core.Media;
+using UMC.Core.Subtitles;
 
 namespace UMC.App.ViewModels;
 
@@ -14,7 +16,7 @@ namespace UMC.App.ViewModels;
 public sealed partial class TrackViewModel : ObservableObject
 {
     private readonly FileViewModel _file;
-    private readonly MediaTrack _track;
+    private MediaTrack _track;
     private bool _isIncluded = true;
     private TrackAction _action;
 
@@ -22,15 +24,6 @@ public sealed partial class TrackViewModel : ObservableObject
     {
         _file = file;
         _track = track;
-        var codec = Texts.Codec(track.Codec);
-        Name = track.Kind switch
-        {
-            TrackKind.Video => Texts.Join(Strings.KindVideo, codec),
-            TrackKind.Audio => Texts.Join(Strings.KindAudio, Texts.Language(track.Language)),
-            _ => Texts.Join(Strings.KindSubtitles, Texts.Language(track.Language)),
-        };
-        Details = Texts.Details(track);
-
         var auto = new Choice(TrackAction.Auto, Strings.Auto);
         Choice[] others = track.Kind == TrackKind.Subtitle
             ? [new(TrackAction.Burn, Strings.SubtitlesBurn), new(TrackAction.SideFile, Strings.SideFile)]
@@ -42,13 +35,51 @@ public sealed partial class TrackViewModel : ObservableObject
         });
     }
 
-    public MediaTrack Source => _track;
+    public ConverterViewModel Owner => _file.Owner;
+
+    public MediaTrack Source
+    {
+        get => _track;
+        set
+        {
+            _track = value;
+            OnPropertyChanged(nameof(Name));
+            OnPropertyChanged(nameof(Details));
+            OnPropertyChanged(nameof(TakeText));
+        }
+    }
+
+    /// <summary>Текст добавленных субтитров без сдвига по времени; null у остальных дорожек.</summary>
+    public SubtitleContent? Text { get; init; }
+
     public int Index => _track.Index;
-    public string Name { get; }
-    public string Details { get; }
+    public string Name => _track.Kind switch
+    {
+        TrackKind.Video => Texts.Join(Strings.KindVideo, Texts.Codec(_track.Codec)),
+        TrackKind.Audio => Texts.Join(Strings.KindAudio, Texts.Language(_track.Language)),
+        _ => Texts.Join(Strings.KindSubtitles, Texts.Language(_track.Language)),
+    };
+
+    /// <summary>Что внутри, а у добавленной дорожки сначала файл, из которого она взята.</summary>
+    public string Details => Texts.Join(
+        _track.ForeignName,
+        Texts.Details(_track),
+        _track.Delay == TimeSpan.Zero ? null : Texts.Fill(
+            Strings.DelayShort, (_track.Delay > TimeSpan.Zero ? "+" : "−") + _track.Delay.Duration().TotalSeconds.ToString("0.###", CultureInfo.CurrentCulture)));
+
     public string TakeText => Texts.Fill(Strings.TakeTrack, Name);
     public bool IsAudio => _track.Kind == TrackKind.Audio;
     public bool IsSubtitle => _track.Kind == TrackKind.Subtitle;
+
+    /// <summary>Аудио и субтитры можно заменить и переименовать.</summary>
+    public bool HasMenu => IsAudio || IsSubtitle;
+
+    /// <summary>Дорожка из другого файла: её можно убрать совсем.</summary>
+    public bool IsForeign => _track.IsForeign;
+
+    public string EditText => IsForeign ? Strings.EditForeignTrack : Strings.EditTrack;
+
+    public bool CanEdit => IsSubtitle && !IsForeign;
 
     public Picker Action { get; }
 
@@ -195,7 +226,7 @@ public sealed partial class TrackViewModel : ObservableObject
 
             case EncodeAudio audio:
                 return ($"{NewCodec(audio)} {Texts.Channels(audio.Channels ?? _track.Channels)}",
-                    audio.Codec == AudioCodec.Flac ? Strings.Lossless : Texts.Rate(audio.Kbps));
+                    ContainerRules.IsLossless(audio.Codec) ? Strings.Lossless : Texts.Rate(audio.Kbps));
 
             default:
                 return (NewCodec(plan.Plan!), plan.Note != PlanNote.StylesLost ? Strings.TextKept

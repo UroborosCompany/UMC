@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Copyright (C) 2026 UroborosCompany
 
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UMC.App.Resources;
@@ -41,6 +42,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 Settings.Open(wanted);
             }
         };
+        Converter.Player.PropertyChanged += OnPlayerChanged;
+        Subtitles.Player.PropertyChanged += OnPlayerChanged;
         Queue.Ended += job =>
         {
             // На экране очереди результат видно и так.
@@ -59,10 +62,16 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public QueueViewModel Queue { get; }
     public SettingsViewModel Settings { get; }
     public SubtitlesViewModel Subtitles { get; }
+
+    /// <summary>Плеер раздела, который сейчас открыт.</summary>
+    public PlayerViewModel Player => IsSubtitles ? Subtitles.Player : Converter.Player;
+
+    public bool IsFullScreen => Player.IsFullScreen;
+
     public string Title => IsSubtitles ? $"{Subtitles.Title} – {AppInfo.Name}" : AppInfo.Name;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsConverter), nameof(IsQueue), nameof(IsSubtitles), nameof(IsSettings), nameof(Title))]
+    [NotifyPropertyChangedFor(nameof(IsConverter), nameof(IsQueue), nameof(IsSubtitles), nameof(IsSettings), nameof(Title), nameof(Player))]
     public partial Section Section { get; set; }
 
     public bool IsConverter => Section == Section.Converter;
@@ -72,14 +81,29 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     partial void OnSectionChanged(Section value)
     {
+        // Видео не должно играть за экраном и держать файл.
         if (value == Section.Subtitles)
         {
             Subtitles.RefreshRules();
         }
         else
         {
-            // Видео не должно играть за экраном и держать файл.
             Subtitles.Player.Release();
+        }
+
+        if (value != Section.Converter)
+        {
+            Converter.Player.Release();
+        }
+
+        Player.RefreshVolume();
+    }
+
+    private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PlayerViewModel.IsFullScreen))
+        {
+            OnPropertyChanged(nameof(IsFullScreen));
         }
     }
 
@@ -157,6 +181,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         // Громкость и размеры панелей меняются часто, поэтому записываются один раз.
         App.SaveSettings();
+        Converter.Dispose();
         Subtitles.Dispose();
         Queue.Dispose();
     }

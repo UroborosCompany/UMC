@@ -5,7 +5,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
 using Avalonia.Layout;
+using UMC.App.ViewModels;
 
 namespace UMC.App.Views;
 
@@ -25,6 +27,14 @@ public partial class ConverterView : UserControl
     {
         base.OnSizeChanged(e);
         Arrange(e.NewSize);
+    }
+
+    private void OnVideoPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is ConverterViewModel { Player: { HasMedia: true } player } && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            (e.ClickCount == 2 ? player.ToggleFullScreenCommand : player.PlayCommand).Execute(null);
+        }
     }
 
     /// <summary>В узком окне файлы переезжают наверх, в одну строку.</summary>
@@ -49,7 +59,7 @@ public partial class ConverterView : UserControl
             List.ItemsPanel = isNarrow ? Row : Column;
             List.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, isNarrow ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled);
             ModeBox.Classes.Set("tight", isNarrow);
-            DropIcon.IsVisible = !isNarrow;
+            DropIcon.IsVisible = PresetLabel.IsVisible = !isNarrow;
         }
 
         var side = isNarrow ? 0 : Math.Clamp((size.Width + 80) * 0.23, 264, 330);

@@ -51,6 +51,7 @@ public enum IconKind
     More,
     Balance,
     Unbreak,
+    Place,
     Italic,
     New,
     Open,
@@ -276,6 +277,11 @@ internal static class IconShapes
             [IconKind.Unbreak] =
             [
                 (StrokeKind.Line, "M3.5 8h6M3.5 12h6M3.5 16h6M12 12h3.5M14 9.8l2.2 2.2-2.2 2.2M18.5 12h2.5"),
+            ],
+            [IconKind.Place] =
+            [
+                (StrokeKind.Line, "M4.5 5h15a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1 -1.5 1.5h-15a1.5 1.5 0 0 1 -1.5 -1.5v-11a1.5 1.5 0 0 1 1.5 -1.5z"),
+                (StrokeKind.Line, "M8 15.8h8M12 7.5v5M10 9.3l2-2 2 2"),
             ],
             [IconKind.Italic] =
             [

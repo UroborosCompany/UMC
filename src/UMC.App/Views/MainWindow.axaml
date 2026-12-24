@@ -188,9 +188,9 @@
     </Grid>
 
     <!-- Видео на весь экран -->
-    <c:VideoScreen x:Name="FullScreen" Player="{Binding Subtitles.Player}" Caption="{Binding Subtitles.Caption}"
-                   IsActive="{Binding Subtitles.Player.IsFullScreen}" IsVisible="{Binding Subtitles.Player.IsFullScreen}" />
-    <ItemsControl x:Name="FullScreenToasts" IsVisible="{Binding Subtitles.Player.IsFullScreen}" ItemsSource="{Binding App.Toasts}"
+    <c:VideoScreen x:Name="FullScreen" Player="{Binding Player}" Caption="{Binding Player.Caption}" CaptionCanvas="{Binding Player.CaptionCanvas}"
+                   IsActive="{Binding IsFullScreen}" IsVisible="{Binding IsFullScreen}" />
+    <ItemsControl x:Name="FullScreenToasts" IsVisible="{Binding IsFullScreen}" ItemsSource="{Binding App.Toasts}"
                   HorizontalAlignment="Center" VerticalAlignment="Top" Margin="24" IsHitTestVisible="False">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="s:Toast">

@@ -658,4 +658,58 @@
   <data name="SpaceAnyway" xml:space="preserve"><value>Continue anyway</value></data>
   <data name="WaveWhole" xml:space="preserve"><value>All</value></data>
   <data name="SubWholeWave" xml:space="preserve"><value>Show the whole waveform</value></data>
+  <data name="FormatM4vHint" xml:space="preserve"><value>Video for iTunes and Apple TV</value></data>
+  <data name="FormatWmvHint" xml:space="preserve"><value>For old Windows computers</value></data>
+  <data name="FormatMpgHint" xml:space="preserve"><value>MPEG-2 for old players and TVs</value></data>
+  <data name="FormatVobHint" xml:space="preserve"><value>Video the way it is stored on a DVD</value></data>
+  <data name="FormatM2tsHint" xml:space="preserve"><value>As on Blu-ray discs and in camcorders</value></data>
+  <data name="FormatFlvHint" xml:space="preserve"><value>For old websites and streaming</value></data>
+  <data name="FormatF4vHint" xml:space="preserve"><value>For Flash: H.264 video and AAC audio</value></data>
+  <data name="Format3gpHint" xml:space="preserve"><value>For old phones</value></data>
+  <data name="FormatOgvHint" xml:space="preserve"><value>Open format with the old Theora codec</value></data>
+  <data name="FormatGifHint" xml:space="preserve"><value>Moving picture without sound. For short clips: the file is large</value></data>
+  <data name="FormatM4aHint" xml:space="preserve"><value>Audio only, for Apple devices and phones</value></data>
+  <data name="FormatWavHint" xml:space="preserve"><value>Audio only, uncompressed. The file is large</value></data>
+  <data name="FormatOggHint" xml:space="preserve"><value>Audio only, the open Vorbis format</value></data>
+  <data name="FormatOpusHint" xml:space="preserve"><value>Audio only. Sounds good even at a small size</value></data>
+  <data name="FormatWmaHint" xml:space="preserve"><value>Audio only, for Windows</value></data>
+  <data name="FormatAc3Hint" xml:space="preserve"><value>Audio only, for home cinema</value></data>
+  <data name="AddAudio" xml:space="preserve"><value>Add audio…</value></data>
+  <data name="AddSubtitles" xml:space="preserve"><value>Add subtitles…</value></data>
+  <data name="AddTrackTip" xml:space="preserve"><value>Take a track from another file</value></data>
+  <data name="ReplaceTrack" xml:space="preserve"><value>Replace with another file…</value></data>
+  <data name="EditTrack" xml:space="preserve"><value>Language and title…</value></data>
+  <data name="EditForeignTrack" xml:space="preserve"><value>Language, title and delay…</value></data>
+  <data name="RemoveTrack" xml:space="preserve"><value>Remove from the list</value></data>
+  <data name="TrackMenuTip" xml:space="preserve"><value>Replace or rename</value></data>
+  <data name="ChooseAudio" xml:space="preserve"><value>File with an audio track</value></data>
+  <data name="ChooseSubtitles" xml:space="preserve"><value>File with subtitles</value></data>
+  <data name="FilterAudio" xml:space="preserve"><value>Audio and video</value></data>
+  <data name="ChooseTrack" xml:space="preserve"><value>Which track to take?</value></data>
+  <data name="NoAudioIn" xml:space="preserve"><value>This file has no audio.</value></data>
+  <data name="NoSubtitlesIn" xml:space="preserve"><value>This file has no subtitles.</value></data>
+  <data name="TrackAdded" xml:space="preserve"><value>Added a track from {0}</value></data>
+  <data name="TrackReplaced" xml:space="preserve"><value>Track replaced with {0}. The old one will not be in the new file</value></data>
+  <data name="TrackRemoved" xml:space="preserve"><value>Removed the track from {0}</value></data>
+  <data name="TrackTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="TrackDelay" xml:space="preserve"><value>Delay, seconds</value></data>
+  <data name="TrackDelayHint" xml:space="preserve"><value>With a minus the track starts earlier, without it later.</value></data>
+  <data name="DelayShort" xml:space="preserve"><value>delay {0} s</value></data>
+  <data name="DelayBad" xml:space="preserve"><value>The delay is a number of seconds, for example 1.5 or -0.3</value></data>
+  <data name="SubPlace" xml:space="preserve"><value>Text position on the screen</value></data>
+  <data name="SubPlaceHint" xml:space="preserve"><value>You can drag the text right on the video.</value></data>
+  <data name="SubPlaceZoneHint" xml:space="preserve"><value>This format has only nine places. You can also drag the text with the mouse.</value></data>
+  <data name="SubPlaceNone" xml:space="preserve"><value>The {0} format does not store the text position</value></data>
+  <data name="SubPlaceAll" xml:space="preserve"><value>Same for all lines</value></data>
+  <data name="SubPlaceChanged" xml:space="preserve"><value>Position changed</value></data>
+  <data name="SubPlaceAllChanged" xml:space="preserve"><value>Position changed for all lines</value></data>
+  <data name="Place1" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="Place2" xml:space="preserve"><value>Bottom centre</value></data>
+  <data name="Place3" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="Place4" xml:space="preserve"><value>Left</value></data>
+  <data name="Place5" xml:space="preserve"><value>Centre</value></data>
+  <data name="Place6" xml:space="preserve"><value>Right</value></data>
+  <data name="Place7" xml:space="preserve"><value>Top left</value></data>
+  <data name="Place8" xml:space="preserve"><value>Top centre</value></data>
+  <data name="Place9" xml:space="preserve"><value>Top right</value></data>
 </root>

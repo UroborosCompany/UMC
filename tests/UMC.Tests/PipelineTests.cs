@@ -44,7 +44,11 @@ public class PipelineTests(SampleMedia samples)
             var plan = new ConversionPlanner(EncoderSupport.CpuOnly).Plan(source, new() { Container = container, Mode = mode });
             if (!plan.CanStart)
             {
-                Assert.True(mode == ConversionMode.Lossless || ContainerRules.IsAudioOnly(container), $"{file} → {container}");
+                // Из одного звука GIF не сделать.
+                var hasPicture = source.Tracks.Any(t => t.Kind == TrackKind.Video);
+                Assert.True(
+                    mode == ConversionMode.Lossless || ContainerRules.IsAudioOnly(container) || (container == Container.Gif && !hasPicture),
+                    $"{file} → {container}");
                 continue;
             }
 

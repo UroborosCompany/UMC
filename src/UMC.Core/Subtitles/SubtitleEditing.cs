@@ -46,6 +46,15 @@ public static partial class SubtitleEditing
     public static SubtitleContent WithText(this SubtitleContent content, int index, string text) =>
         content.WithLine(index, content.Lines[index] with { Text = text.ReplaceLineEndings("\n") });
 
+    /// <param name="index">Номер строки; null – все строки.</param>
+    public static SubtitleContent WithPlace(this SubtitleContent content, int? index, SubtitlePlace place) => content with
+    {
+        Lines =
+        [
+            .. content.Lines.Select((line, i) => index is null || i == index ? line with { Text = place.Put(line.Text, content.Kind) } : line),
+        ],
+    };
+
     /// <summary>Переносит строку на новое время, длительность сохраняется, пока хватает места.</summary>
     public static SubtitleContent MoveTo(this SubtitleContent content, int index, TimeSpan start, TimeSpan? end = null)
     {

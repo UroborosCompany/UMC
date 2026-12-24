@@ -41,7 +41,7 @@ public sealed partial class SubtitlesViewModel
         SubtitleContent? content;
         try
         {
-            content = await ExtractAsync(media, track);
+            content = await _loader.ExtractAsync(media, track);
         }
         catch (Exception e) when (e is SubtitleException or ConversionException or IOException or UnauthorizedAccessException or Win32Exception)
         {
@@ -69,7 +69,7 @@ public sealed partial class SubtitlesViewModel
             Language = track.Language,
         });
         ShowVideo(media);
-        Say(Texts.Fill(Strings.Extracted, TrackName(media, track), file));
+        Say(Texts.Fill(Strings.Extracted, SubtitleLoader.TrackName(media, track), file));
     }
 
     /// <summary>Открывает видео в плеере. Субтитры остаются прежними.</summary>
@@ -159,7 +159,7 @@ public sealed partial class SubtitlesViewModel
         {
             var tracks = media.Tracks.Where(t => t.Kind == TrackKind.Subtitle).ToList();
             var options = tracks.Count == 0 ? null : new Picker(
-                tracks.Select(t => new Choice(t, TrackName(media, t)) { Note = Describe(t), IsEnabled = t.IsTextSubtitle }),
+                tracks.Select(t => new Choice(t, SubtitleLoader.TrackName(media, t)) { Note = SubtitleLoader.Describe(t), IsEnabled = t.IsTextSubtitle }),
                 tracks.Find(t => t is { IsTextSubtitle: true, IsDefault: true }) ?? tracks.Find(t => t.IsTextSubtitle));
             var dialog = new DialogViewModel(Strings.ExtractTitle)
             {
@@ -242,35 +242,6 @@ public sealed partial class SubtitlesViewModel
         _queue.OfferImage(plan.Source, await _app.FrameAsync(plan.Source, (plan.Source.Duration ?? TimeSpan.Zero) * 0.38, 320));
     }
 
-    /// <returns>null, если пользователь остановил чтение.</returns>
-    private async Task<SubtitleContent?> ExtractAsync(MediaInfo media, MediaTrack track)
-    {
-        using var cancellation = new CancellationTokenSource();
-        var file = Path.GetFileName(media.Path);
-        var dialog = new DialogViewModel(Strings.Extracting) { Message = file }.With("cancel", Strings.Cancel);
-        var progress = new Progress<double>(p => dialog.Message = Texts.Fill(Strings.ExtractProgress, file, Texts.Percent(p)));
-        var extraction = new SubtitleExtractor(_app.Tools).ExtractAsync(media, track, progress, cancellation.Token);
-
-        // Короткое видео читается мгновенно, окно только мелькнуло бы.
-        if (await Task.WhenAny(extraction, Task.Delay(400)) != extraction)
-        {
-            _ = extraction.ContinueWith(_ => dialog.Finish("done"), TaskScheduler.FromCurrentSynchronizationContext());
-            if (await _app.AskAsync(dialog) != "done")
-            {
-                await cancellation.CancelAsync();
-            }
-        }
-
-        try
-        {
-            return await extraction;
-        }
-        catch (OperationCanceledException)
-        {
-            return null;
-        }
-    }
-
     private async Task<MediaInfo?> PickVideoAsync(bool acceptsSound = false)
     {
         var folder = (VideoPath ?? _document.File) is { } near && Path.GetDirectoryName(near) is { } directory
@@ -342,20 +313,5 @@ public sealed partial class SubtitlesViewModel
         }
 
         return null;
-    }
-
-    private static string TrackName(MediaInfo media, MediaTrack track) =>
-        Texts.Language(track.Language) is { } language ? Texts.Capital(language)
-        : track.Title ?? Texts.Fill(Strings.TrackNumber, media.Tracks.Where(t => t.Kind == TrackKind.Subtitle).TakeWhile(t => t != track).Count() + 1);
-
-    private static string Describe(MediaTrack track)
-    {
-        var codec = track.Codec == "subrip" ? SubtitleKind.SubRip.Name : Texts.Codec(track.Codec);
-        return Texts.Join(
-            track.IsTextSubtitle ? codec : Texts.Fill(Strings.ExtractPictures, codec),
-            track.LineCount is { } count ? $"{Texts.Number(count)} {Texts.Form(Strings.LinesForms, count)}" : null,
-            Texts.Language(track.Language) is null ? null : track.Title,
-            track.IsForced ? Strings.TrackForced : null,
-            track.IsDefault ? Strings.TrackDefault : null);
     }
 }

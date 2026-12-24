@@ -83,6 +83,12 @@ public sealed class SubtitleKind
     /// <summary>Внутри есть стили и теги ASS: шрифты, цвета, положение.</summary>
     public bool HasAssTags => this == Ass || this == Ssa;
 
+    /// <summary>Строку можно поставить на одно из девяти мест картинки.</summary>
+    public bool HoldsZone => HoldsPoint || this == WebVtt || this == Ttml;
+
+    /// <summary>Строку можно поставить в любую точку картинки.</summary>
+    public bool HoldsPoint => this == SubRip || HasAssTags;
+
     // Форматы, у которых нет названия, libse только читает: «Unknown 41».
     private bool IsNameless => Name.StartsWith("Unknown ", StringComparison.Ordinal);
 

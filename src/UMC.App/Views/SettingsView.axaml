@@ -199,9 +199,7 @@
                 <Button Classes="btn" Command="{Binding ShowLicenseCommand}" Content="{x:Static res:Strings.LicenseText}" />
               </StackPanel>
             </StackPanel>
-            <Border Grid.Column="1" Background="Black" CornerRadius="6" Padding="16" VerticalAlignment="Top">
-              <Image Source="/Assets/team.jpg" RenderOptions.BitmapInterpolationMode="HighQuality" />
-            </Border>
+            <Image Grid.Column="1" Source="/Assets/team.png" VerticalAlignment="Top" RenderOptions.BitmapInterpolationMode="HighQuality" />
           </Grid>
         </StackPanel>
       </ScrollViewer>

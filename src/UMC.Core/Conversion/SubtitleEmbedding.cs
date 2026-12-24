@@ -52,7 +52,8 @@ public static class SubtitleEmbedding
         return planner.Plan(source, new ConversionSettings { Device = device }, choices);
     }
 
-    private static AddedSubtitle Prepare(SubtitleContent content, string name, bool keepStyles)
+    /// <param name="keepStyles">Сохранить стили ASS, если они есть.</param>
+    public static AddedSubtitle Prepare(SubtitleContent content, string name, bool keepStyles)
     {
         var hasStyles = keepStyles && content.Kind.HasAssTags;
         return new AddedSubtitle(name, content.ConvertTo(hasStyles ? SubtitleKind.Ass : SubtitleKind.SubRip).ToText(name), hasStyles);

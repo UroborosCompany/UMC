@@ -50,6 +50,17 @@
         <TextBox Text="{Binding Text}" />
       </DockPanel>
     </DataTemplate>
+    <DataTemplate x:DataType="vm:TrackEditViewModel">
+      <Grid ColumnDefinitions="136,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="13">
+        <TextBlock Text="{x:Static res:Strings.Language}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Language.Choices}" SelectedItem="{Binding Language.Selected}" MaxDropDownHeight="300" />
+        <TextBlock Grid.Row="1" Text="{x:Static res:Strings.TrackTitle}" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Title}" />
+        <TextBlock Grid.Row="2" Text="{x:Static res:Strings.TrackDelay}" VerticalAlignment="Center" IsVisible="{Binding HasDelay}" />
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding DelayText}" IsVisible="{Binding HasDelay}" />
+        <TextBlock Grid.Row="3" Grid.Column="1" Classes="hint" Text="{x:Static res:Strings.TrackDelayHint}" IsVisible="{Binding HasDelay}" />
+      </Grid>
+    </DataTemplate>
     <DataTemplate x:DataType="vm:ShiftViewModel">
       <Grid ColumnDefinitions="136,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="13">
         <TextBlock Text="{x:Static res:Strings.ShiftAmount}" VerticalAlignment="Center" />

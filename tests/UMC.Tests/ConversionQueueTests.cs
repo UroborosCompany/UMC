@@ -42,15 +42,8 @@ public class ConversionQueueTests(SampleMedia samples)
     [AvaloniaFact]
     public async Task Pause_stops_progress_and_can_be_cancelled()
     {
-        // Короткий образец мог бы закончиться раньше, чем наступит пауза.
         var folder = samples.NewFolder();
-        var source = Path.Combine(samples.NewFolder(), "Долго.mkv");
-        await ExternalProcess.RunAsync(
-            samples.RequireTools().Ffmpeg,
-            ["-v", "error", "-stream_loop", "9", "-i", samples.Series, "-map", "0:v:0", "-c", "copy", source],
-            _ => { },
-            Token);
-        var (queue, plan) = await CreateAsync(ConversionMode.Best, source);
+        var (queue, plan) = await CreateAsync(ConversionMode.Best, await LongAsync());
         var item = queue.Add(plan, Path.Combine(folder, "a.mp4"));
         queue.Start();
         await WaitAsync(() => item.Progress is not null);
@@ -84,7 +77,7 @@ public class ConversionQueueTests(SampleMedia samples)
     [AvaloniaFact]
     public async Task Exit_waits_for_a_task_already_removed()
     {
-        var (queue, plan) = await CreateAsync(ConversionMode.Best);
+        var (queue, plan) = await CreateAsync(ConversionMode.Best, await LongAsync());
         var folder = samples.NewFolder();
         var item = queue.Add(plan, Path.Combine(folder, "a.mp4"));
         queue.Start();
@@ -93,7 +86,7 @@ public class ConversionQueueTests(SampleMedia samples)
 
         queue.Remove(item);
         await queue.ShutDownAsync();
-        Assert.Empty(Directory.GetFiles(folder));
+        Assert.Empty(Directory.GetFiles(folder).Select(Path.GetFileName));
     }
 
     [AvaloniaFact]
@@ -167,6 +160,18 @@ public class ConversionQueueTests(SampleMedia samples)
         monitor.Read();
         await Task.Delay(300, Token);
         Assert.InRange(monitor.Read()[VideoDevice.Cpu], 0, 100);
+    }
+
+    /// <summary>Видео, которое точно не закончится само: короткий образец может успеть раньше паузы или отмены.</summary>
+    private async Task<string> LongAsync()
+    {
+        var path = Path.Combine(samples.NewFolder(), "Долго.mkv");
+        await ExternalProcess.RunAsync(
+            samples.RequireTools().Ffmpeg,
+            ["-v", "error", "-stream_loop", "9", "-i", samples.Series, "-map", "0:v:0", "-c", "copy", path],
+            _ => { },
+            Token);
+        return path;
     }
 
     private async Task<(ConversionQueue Queue, ConversionPlan Plan)> CreateAsync(ConversionMode mode, string? path = null)

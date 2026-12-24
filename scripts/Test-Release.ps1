@@ -50,6 +50,45 @@ function Test-App([string] $folder, [string] $data) {
     if (Test-Path "$data/errors.log") { throw 'В журнале есть ошибки' }
 }
 
+# Обновление так, как его запускает сама программа: она ещё открыта, новая версия ждёт её закрытия и открывает программу снова.
+function Test-Update([string] $folder, [string] $file, [string[]] $arguments) {
+    # Файл прежнего FFmpeg: после обновления его быть не должно.
+    Set-Content "$folder/ffmpeg/прежний.txt" 'прежний'
+    $old = Start-Process "$folder/UMC.exe" -PassThru
+    Start-Sleep -Seconds 8
+    Start-Process $file -ArgumentList ($arguments -replace 'PID', $old.Id)
+    Start-Sleep -Seconds 4
+    $old.Refresh()
+    if ($old.HasExited -or -not (Test-Path "$folder/ffmpeg/прежний.txt")) { throw 'Обновление не дождалось закрытия программы' }
+    if (-not $old.CloseMainWindow() -or -not $old.WaitForExit(15000)) { throw 'UMC не закрылась' }
+
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    do {
+        if ($watch.Elapsed.TotalSeconds -gt 180) { throw 'После обновления программа не открылась' }
+        Start-Sleep -Milliseconds 500
+        $new = Get-CimInstance Win32_Process -Filter "Name = 'UMC.exe'" | Where-Object CommandLine -Like '*--updated*'
+    } until ($new)
+    $app = Get-Process -Id $new.ProcessId
+    try {
+        while ($app.MainWindowTitle -ne 'UrosMovieCore') {
+            if ($watch.Elapsed.TotalSeconds -gt 240) { throw 'Окно новой версии не появилось' }
+            Start-Sleep -Milliseconds 200
+            $app.Refresh()
+        }
+
+        Write-Host "Обновилась и открылась за $([int] $watch.Elapsed.TotalSeconds) с"
+        if ($app.Path -ne (Get-Item "$folder/UMC.exe").FullName) { throw "Открылась не та копия: $($app.Path)" }
+        if (Test-Path "$folder/ffmpeg/прежний.txt") { throw 'Остались файлы прежней версии' }
+        # За это время программа уберёт за собой скачанное.
+        Start-Sleep -Seconds 12
+        if (Test-Path "$folder/update") { throw 'Осталась папка обновления' }
+        if (-not $app.CloseMainWindow() -or -not $app.WaitForExit(15000)) { throw 'UMC не закрылась' }
+    }
+    finally {
+        if (-not $app.HasExited) { $app.Kill($true) }
+    }
+}
+
 function Start-Setup([string] $file) {
     $process = Start-Process $file -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=`"$work\установлена`""
     if ($process.ExitCode -ne 0) { throw "$file завершился с кодом $($process.ExitCode)" }
@@ -61,8 +100,7 @@ try {
     $setup = (Get-Item "$release/*-setup.exe").FullName
     Start-Setup $setup
     Test-App "$work/установлена" $settings
-    # Поверх прежней версии, как при обновлении.
-    Start-Setup $setup
+    Test-Update "$work/установлена" $setup '/SILENT', '/SP-', '/NORESTART', '/UPDATE=1', '/WAITPID=PID', "`"/DIR=$work\установлена`"", '/CURRENTUSER'
     $process = Start-Process "$work/установлена/unins000.exe" -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
     if ($process.ExitCode -ne 0) { throw "Удаление завершилось с кодом $($process.ExitCode)" }
     # Удаление доделывает копия программы удаления, запущенная из временной папки.
@@ -74,6 +112,11 @@ try {
     [IO.Compression.ZipFile]::ExtractToDirectory((Get-Item "$release/*-portable.zip").FullName, $work)
     Test-App "$work/UrosMovieCore" "$work/UrosMovieCore/data"
     if (-not (Test-Path "$work/UrosMovieCore/data")) { throw 'Портативная версия не создала папку data' }
+    Set-Content "$work/UrosMovieCore/data/заметка.txt" 'моя'
+    [IO.Compression.ZipFile]::ExtractToDirectory((Get-Item "$release/*-portable.zip").FullName, "$work/UrosMovieCore/update/new")
+    Test-Update "$work/UrosMovieCore" "$work/UrosMovieCore/update/new/UrosMovieCore/UMC.exe" '--replace', "`"$work\UrosMovieCore`"", 'PID'
+    if (-not (Test-Path "$work/UrosMovieCore/data/заметка.txt")) { throw 'Обновление тронуло папку data' }
+    if (Test-Path "$work/UrosMovieCore/data/errors.log") { throw 'В журнале есть ошибки' }
     if (Test-Path $settings) { throw 'Портативная версия записала настройки в профиль пользователя' }
     Write-Host 'Всё работает'
 }

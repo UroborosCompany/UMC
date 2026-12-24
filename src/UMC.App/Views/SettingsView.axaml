@@ -63,7 +63,7 @@
       <!-- Общие -->
       <ScrollViewer Classes="pane" IsVisible="{Binding IsGeneralTab}">
         <StackPanel>
-          <Grid Classes="opt" ColumnDefinitions="270,340" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+          <Grid Classes="opt" ColumnDefinitions="270,340" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
             <TextBlock Text="{x:Static res:Strings.Language}" />
             <ComboBox Grid.Column="1" ItemsSource="{Binding Language.Choices}" SelectedItem="{Binding Language.Selected}" />
             <TextBlock Grid.Row="1" Text="{x:Static res:Strings.Theme}" />
@@ -77,6 +77,12 @@
             <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding IfExists.Choices}" SelectedItem="{Binding IfExists.Selected}" />
             <TextBlock Grid.Row="4" Text="{x:Static res:Strings.WhenFinished}" />
             <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{Binding Notify.Choices}" SelectedItem="{Binding Notify.Selected}" />
+            <StackPanel Grid.Row="5">
+              <TextBlock Text="{x:Static res:Strings.UpdateAtStart}" />
+              <TextBlock Classes="small" FontSize="12.5" Text="{x:Static res:Strings.UpdateAtStartHint}" TextWrapping="Wrap" />
+            </StackPanel>
+            <CheckBox Grid.Row="5" Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding CheckForUpdates}" HorizontalAlignment="Left"
+                      AutomationProperties.Name="{x:Static res:Strings.UpdateAtStart}" />
           </Grid>
         </StackPanel>
       </ScrollViewer>
@@ -186,13 +192,18 @@
                 </StackPanel>
               </StackPanel>
               <TextBlock Margin="0,22" Text="{x:Static res:Strings.AboutText}" TextWrapping="Wrap" />
-              <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="9" Margin="0,0,0,22">
+              <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="9" Margin="0,0,0,22">
                 <TextBlock Classes="dim" Text="{x:Static res:Strings.Repository}" />
                 <Button Grid.Column="1" Classes="lnk" HorizontalAlignment="Left" Command="{Binding OpenRepositoryCommand}" Content="{Binding RepositoryText}" />
                 <TextBlock Grid.Row="1" Classes="dim" Text="{x:Static res:Strings.License}" />
                 <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static res:Strings.LicenseName}" />
                 <TextBlock Grid.Row="2" Classes="dim" Text="{x:Static res:Strings.Team}" />
                 <TextBlock Grid.Row="2" Grid.Column="1" Text="Uroboros" />
+                <TextBlock Grid.Row="3" Classes="dim" Text="{x:Static res:Strings.Updates}" />
+                <StackPanel Grid.Row="3" Grid.Column="1" Spacing="3">
+                  <TextBlock Text="{Binding Update.Text}" TextWrapping="Wrap" IsVisible="{Binding Update.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <Button Classes="lnk" HorizontalAlignment="Left" Command="{Binding Update.CheckCommand}" Content="{x:Static res:Strings.UpdateCheck}" />
+                </StackPanel>
               </Grid>
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Classes="btn" Command="{Binding ShowAuthorsCommand}" Content="{x:Static res:Strings.ThirdParty}" />

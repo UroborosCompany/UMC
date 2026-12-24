@@ -22,6 +22,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Converter = new ConverterViewModel(app, Queue);
         Settings = new SettingsViewModel(app, Converter, applyTheme);
         Subtitles = new SubtitlesViewModel(app, Queue);
+        Update = new UpdateViewModel(app, () => app.Dialog is not null || Subtitles.IsChanged || Queue.HasUnfinished || Converter.Files.Count > 0);
+        Settings.Update = Update;
         Converter.TrackOpened += (media, track) =>
         {
             Section = Section.Subtitles;
@@ -62,6 +64,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public QueueViewModel Queue { get; }
     public SettingsViewModel Settings { get; }
     public SubtitlesViewModel Subtitles { get; }
+    public UpdateViewModel Update { get; }
 
     /// <summary>Плеер раздела, который сейчас открыт.</summary>
     public PlayerViewModel Player => IsSubtitles ? Subtitles.Player : Converter.Player;
@@ -154,6 +157,23 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <returns>false, если пользователь передумал закрывать программу.</returns>
     public async Task<bool> LeaveAsync()
     {
+        if (!await AskToLeaveAsync())
+        {
+            Update.Stay();
+            return false;
+        }
+
+        if (!Update.Leave())
+        {
+            return false;
+        }
+
+        await App.Queue.ShutDownAsync();
+        return true;
+    }
+
+    private async Task<bool> AskToLeaveAsync()
+    {
         if (Subtitles.IsChanged)
         {
             Section = Section.Subtitles;
@@ -173,7 +193,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             }
         }
 
-        await App.Queue.ShutDownAsync();
         return true;
     }
 

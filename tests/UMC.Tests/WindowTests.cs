@@ -19,23 +19,16 @@ namespace UMC.Tests;
 /// <summary>Общее для тестов с настоящим окном: своя папка, окно, файл субтитров, снимки.</summary>
 public abstract class WindowTests : IDisposable
 {
+    private MainViewModel? _main;
+
     protected string Folder { get; } = Directory.CreateTempSubdirectory("UMC окно ").FullName;
 
     public void Dispose()
     {
-        // Windows не удаляет файл, пока ffmpeg достаёт из него последний кадр.
-        for (var attempt = 0; ; attempt++)
-        {
-            try
-            {
-                Directory.Delete(Folder, recursive: true);
-                return;
-            }
-            catch (IOException) when (attempt < 20)
-            {
-                Thread.Sleep(100);
-            }
-        }
+        // Окно могли не закрыть, а открытый плеер держит видео, и Windows его не удалит.
+        _main?.Converter.Player.Dispose();
+        _main?.Subtitles.Player.Dispose();
+        SampleMedia.Delete(Folder);
     }
 
     /// <summary>Двенадцать строк из макета.</summary>
@@ -109,6 +102,7 @@ public abstract class WindowTests : IDisposable
             () => Task.FromResult((EncoderSupport.CpuOnly, new HardwareInfo("Процессор", new Dictionary<VideoDevice, string>()))));
         app.Settings.OutputFolder = Directory.CreateDirectory(Path.Combine(Folder, "Готовое")).FullName;
         var main = new MainViewModel(app, _ => { });
+        _main = main;
         var window = new MainWindow { DataContext = main };
         window.Show();
         var started = main.StartAsync();

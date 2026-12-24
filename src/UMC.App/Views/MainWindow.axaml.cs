@@ -60,6 +60,7 @@ public partial class MainWindow : Window
                 ShowFullScreen(model.IsFullScreen);
             }
         };
+        model.Update.RestartWanted += Close;
         model.Queue.AllEnded += () =>
         {
             if (!IsActive && TryGetPlatformHandle() is { } window)

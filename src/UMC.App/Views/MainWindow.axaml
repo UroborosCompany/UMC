@@ -161,12 +161,34 @@
 
         <!-- Экраны -->
         <Border Grid.Column="1" Background="{DynamicResource Bg}" CornerRadius="7,0,0,0" ClipToBounds="True">
-          <Panel>
-            <v:ConverterView DataContext="{Binding Converter}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsConverter}" />
-            <v:QueueView DataContext="{Binding Queue}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsQueue}" />
-            <v:SettingsView DataContext="{Binding Settings}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsSettings}" />
-            <v:SubtitlesView x:Name="Editor" DataContext="{Binding Subtitles}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsSubtitles}" />
-          </Panel>
+          <DockPanel>
+            <!-- Новая версия -->
+            <Border x:Name="UpdateBar" DockPanel.Dock="Top" Background="{DynamicResource Soft}" Padding="16,7,10,7" IsVisible="{Binding Update.IsShown}">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+                <c:Icon Classes="s" Kind="Again" Foreground="{DynamicResource Acc}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                  <TextBlock Text="{Binding Update.Text}" TextWrapping="Wrap" />
+                  <ProgressBar Value="{Binding Update.Percent}" IsVisible="{Binding Update.IsLoading}" Height="4" MinHeight="4" CornerRadius="2"
+                               Foreground="{DynamicResource Acc}" Background="{DynamicResource Rail}" AutomationProperties.Name="{Binding Update.Text}" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="lnk" Command="{Binding Update.OpenNotesCommand}" Content="{x:Static res:Strings.UpdateNotes}" />
+                <Button Grid.Column="3" Classes="btn pri" Command="{Binding Update.ActCommand}" Content="{Binding Update.ActionText}"
+                        IsVisible="{Binding !Update.IsLoading}" />
+                <Button Grid.Column="4" Classes="btn" Command="{Binding Update.CancelCommand}" Content="{x:Static res:Strings.Cancel}"
+                        IsVisible="{Binding Update.IsLoading}" />
+                <Button Grid.Column="5" Classes="ib flat" Command="{Binding Update.PostponeCommand}" ToolTip.Tip="{x:Static res:Strings.UpdateLater}"
+                        AutomationProperties.Name="{x:Static res:Strings.UpdateLater}" IsVisible="{Binding !Update.IsLoading}">
+                  <c:Icon Classes="s" Kind="Close" />
+                </Button>
+              </Grid>
+            </Border>
+            <Panel>
+              <v:ConverterView DataContext="{Binding Converter}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsConverter}" />
+              <v:QueueView DataContext="{Binding Queue}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsQueue}" />
+              <v:SettingsView DataContext="{Binding Settings}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsSettings}" />
+              <v:SubtitlesView x:Name="Editor" DataContext="{Binding Subtitles}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsSubtitles}" />
+            </Panel>
+          </DockPanel>
         </Border>
       </Grid>
 

@@ -68,8 +68,39 @@ Name: "{autodesktop}\{#Name}"; Filename: "{app}\UMC.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\UMC.exe"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: nowait postinstall skipifsilent
+; Программа обновляет сама себя: после установки её надо открыть снова.
+Filename: "{app}\UMC.exe"; Parameters: "--updated"; Flags: nowait runasoriginaluser; Check: IsUpdate
 
 [Code]
+const
+  SYNCHRONIZE = $100000;
+
+function OpenProcess(Access: DWORD; Inherit: BOOL; Id: DWORD): THandle;
+  external 'OpenProcess@kernel32.dll stdcall';
+function WaitForSingleObject(Handle: THandle; Milliseconds: DWORD): DWORD;
+  external 'WaitForSingleObject@kernel32.dll stdcall';
+function CloseHandle(Handle: THandle): BOOL;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
+
+// Программа запускает установщик и закрывается. Её файлы можно заменить, только когда она закроется совсем.
+function InitializeSetup: Boolean;
+var
+  Handle: THandle;
+begin
+  Result := True;
+  Handle := OpenProcess(SYNCHRONIZE, False, StrToIntDef(ExpandConstant('{param:WAITPID|0}'), 0));
+  if Handle <> 0 then
+  begin
+    WaitForSingleObject(Handle, 60000);
+    CloseHandle(Handle);
+  end;
+end;
+
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   Settings: String;

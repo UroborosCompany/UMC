@@ -62,6 +62,9 @@ public sealed class AppSettings
     public ExistingFile IfExists { get; set; }
     public bool NotifyWhenFinished { get; set; } = true;
 
+    /// <summary>Спрашивать GitHub о новой версии при каждом запуске.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
     public Dictionary<VideoDevice, DeviceSettings> Devices { get; set; } = [];
 
     /// <summary>Какую видеокарту брать первой; null — ту, что свободна.</summary>

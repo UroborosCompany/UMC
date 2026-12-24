@@ -99,7 +99,7 @@ public sealed class ServicesTests : IDisposable
     public void Portable_version_keeps_settings_nearby()
     {
         Assert.EndsWith("UrosMovieCore", AppServices.FolderFor(_folder), StringComparison.Ordinal);
-        Create(AppServices.PortableMark);
+        Create(UMC.Core.Updates.ProgramCopy.PortableMark);
         Assert.Equal(PathOf("data"), AppServices.FolderFor(_folder));
         Assert.Empty(Directory.GetFiles(PathOf("data")));
 

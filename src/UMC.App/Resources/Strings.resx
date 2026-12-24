@@ -712,4 +712,30 @@
   <data name="Place7" xml:space="preserve"><value>Слева вверху</value></data>
   <data name="Place8" xml:space="preserve"><value>Вверху по центру</value></data>
   <data name="Place9" xml:space="preserve"><value>Справа вверху</value></data>
+
+  <!-- Обновление -->
+  <data name="Updates" xml:space="preserve"><value>Обновления</value></data>
+  <data name="UpdateCheck" xml:space="preserve"><value>Проверить обновления</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Проверяю…</value></data>
+  <data name="UpdateLatest" xml:space="preserve"><value>У вас последняя версия</value></data>
+  <data name="UpdateFound" xml:space="preserve"><value>Вышла версия {0}</value></data>
+  <data name="UpdateLoading" xml:space="preserve"><value>Скачиваю версию {0}: {1} из {2}</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>Версия {0} скачана. Программа закроется, обновится и откроется снова</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Обновить</value></data>
+  <data name="UpdateRestart" xml:space="preserve"><value>Перезапустить и обновить</value></data>
+  <data name="UpdateAgain" xml:space="preserve"><value>Повторить</value></data>
+  <data name="UpdateOpenPage" xml:space="preserve"><value>Открыть страницу</value></data>
+  <data name="UpdateNotes" xml:space="preserve"><value>Что нового</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Напомнить при следующем запуске</value></data>
+  <data name="UpdateNoAccess" xml:space="preserve"><value>Проверить обновления нельзя: страница выпусков закрыта</value></data>
+  <data name="UpdateLimit" xml:space="preserve"><value>GitHub просит подождать. Попробуйте позже</value></data>
+  <data name="UpdateNoLink" xml:space="preserve"><value>Не удалось связаться с GitHub. Проверьте интернет</value></data>
+  <data name="UpdateDamaged" xml:space="preserve"><value>Обновление скачалось с ошибкой. Попробуйте ещё раз</value></data>
+  <data name="UpdateDiskFull" xml:space="preserve"><value>Для обновления не хватает места на диске</value></data>
+  <data name="UpdateNotSaved" xml:space="preserve"><value>Не удалось сохранить обновление: {0}</value></data>
+  <data name="UpdateNotStarted" xml:space="preserve"><value>Не удалось запустить обновление: {0}</value></data>
+  <data name="UpdateDone" xml:space="preserve"><value>Программа обновлена до версии {0}</value></data>
+  <data name="UpdateNotDone" xml:space="preserve"><value>Обновить не удалось. Осталась прежняя версия</value></data>
+  <data name="UpdateAtStart" xml:space="preserve"><value>Проверять обновления при запуске</value></data>
+  <data name="UpdateAtStartHint" xml:space="preserve"><value>Программа спросит GitHub о новой версии</value></data>
 </root>

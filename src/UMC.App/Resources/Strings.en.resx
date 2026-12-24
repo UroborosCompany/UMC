@@ -712,4 +712,30 @@
   <data name="Place7" xml:space="preserve"><value>Top left</value></data>
   <data name="Place8" xml:space="preserve"><value>Top centre</value></data>
   <data name="Place9" xml:space="preserve"><value>Top right</value></data>
+
+  <!-- Обновление -->
+  <data name="Updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="UpdateCheck" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="UpdateLatest" xml:space="preserve"><value>You have the latest version</value></data>
+  <data name="UpdateFound" xml:space="preserve"><value>Version {0} is out</value></data>
+  <data name="UpdateLoading" xml:space="preserve"><value>Downloading version {0}: {1} of {2}</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>Version {0} is downloaded. The program will close, update and open again</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Update</value></data>
+  <data name="UpdateRestart" xml:space="preserve"><value>Restart and update</value></data>
+  <data name="UpdateAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="UpdateOpenPage" xml:space="preserve"><value>Open the page</value></data>
+  <data name="UpdateNotes" xml:space="preserve"><value>What’s new</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Remind me at the next start</value></data>
+  <data name="UpdateNoAccess" xml:space="preserve"><value>Cannot check for updates: the releases page is not public</value></data>
+  <data name="UpdateLimit" xml:space="preserve"><value>GitHub asks to wait. Try again later</value></data>
+  <data name="UpdateNoLink" xml:space="preserve"><value>Could not reach GitHub. Check your internet connection</value></data>
+  <data name="UpdateDamaged" xml:space="preserve"><value>The update was damaged while downloading. Try again</value></data>
+  <data name="UpdateDiskFull" xml:space="preserve"><value>There is not enough disk space for the update</value></data>
+  <data name="UpdateNotSaved" xml:space="preserve"><value>Could not save the update: {0}</value></data>
+  <data name="UpdateNotStarted" xml:space="preserve"><value>Could not start the update: {0}</value></data>
+  <data name="UpdateDone" xml:space="preserve"><value>The program has been updated to version {0}</value></data>
+  <data name="UpdateNotDone" xml:space="preserve"><value>The update failed. The previous version is still here</value></data>
+  <data name="UpdateAtStart" xml:space="preserve"><value>Check for updates at start</value></data>
+  <data name="UpdateAtStartHint" xml:space="preserve"><value>The program will ask GitHub about a new version</value></data>
 </root>

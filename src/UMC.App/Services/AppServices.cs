@@ -15,6 +15,7 @@ using UMC.Core.Conversion;
 using UMC.Core.FFmpeg;
 using UMC.Core.Hardware;
 using UMC.Core.Media;
+using UMC.Core.Updates;
 
 namespace UMC.App.Services;
 
@@ -60,14 +61,11 @@ public sealed partial class AppServices : ObservableObject
         };
     }
 
-    /// <summary>Этот файл есть только в портативной версии: с ним настройки лежат рядом с программой.</summary>
-    public const string PortableMark = "portable.txt";
-
     /// <summary>Папка с настройками, пресетами и журналом ошибок.</summary>
     /// <param name="programFolder">Папка, в которой лежит UMC.exe.</param>
     public static string FolderFor(string programFolder)
     {
-        if (File.Exists(Path.Combine(programFolder, PortableMark)))
+        if (File.Exists(Path.Combine(programFolder, ProgramCopy.PortableMark)))
         {
             var folder = Path.Combine(programFolder, "data");
             try
@@ -119,6 +117,12 @@ public sealed partial class AppServices : ObservableObject
 
     /// <summary>Сколько места на диске, где лежит путь. Тесты подставляют свой ответ.</summary>
     public Func<string, DriveSpace?> FindSpace { get; set; } = DriveSpace.Of;
+
+    /// <summary>Откуда брать новые версии. Тесты подставляют свои.</summary>
+    public UpdateSource Updates { get; set; } = new();
+
+    /// <summary>Эта копия программы. Тесты подставляют свою.</summary>
+    public ProgramCopy Program { get; set; } = ProgramCopy.Find(AppContext.BaseDirectory);
 
     /// <summary>Окно выбора файлов. Даёт главное окно.</summary>
     public IStorageProvider? Storage { get; set; }

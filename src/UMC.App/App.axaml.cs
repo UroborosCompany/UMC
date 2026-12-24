@@ -7,10 +7,13 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using UMC.App.Resources;
 using UMC.App.Services;
 using UMC.App.ViewModels;
 using UMC.App.Views;
+using UMC.Core;
 using UMC.Core.FFmpeg;
+using UMC.Core.Updates;
 
 namespace UMC.App;
 
@@ -36,6 +39,15 @@ public partial class App : Application
             var main = new MainViewModel(services, ApplyTheme);
             desktop.MainWindow = new MainWindow { DataContext = main };
             _ = main.StartAsync();
+            _ = main.Update.StartAsync();
+            if (desktop.Args is [ProgramCopy.UpdatedWord])
+            {
+                services.Show(Texts.Fill(Strings.UpdateDone, AppInfo.Version));
+            }
+            else if (desktop.Args is [ProgramCopy.NotUpdatedWord])
+            {
+                services.Show(Strings.UpdateNotDone, Strings.ShowDetails, () => SystemActions.ShowInFolder(services.Errors.FilePath));
+            }
         }
 
         base.OnFrameworkInitializationCompleted();

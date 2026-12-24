@@ -9,6 +9,7 @@ using UMC.App.Resources;
 using UMC.App.Services;
 using UMC.Core;
 using UMC.Core.Conversion;
+using UMC.Core.Updates;
 
 namespace UMC.App.ViewModels;
 
@@ -146,8 +147,6 @@ public sealed partial class DeviceViewModel : ObservableObject
 
 public sealed partial class SettingsViewModel : ObservableObject
 {
-    public const string RepositoryUrl = "https://github.com/UroborosCompany/UMC";
-
     private readonly AppServices _app;
     private readonly ConverterViewModel _converter;
 
@@ -241,6 +240,15 @@ public sealed partial class SettingsViewModel : ObservableObject
         };
     }
 
+    /// <summary>Задаёт главное окно: обновление показывается и там.</summary>
+    public UpdateViewModel? Update { get; internal set; }
+
+    public bool CheckForUpdates
+    {
+        get => _app.Settings.CheckForUpdates;
+        set => Save(() => _app.Settings.CheckForUpdates = value);
+    }
+
     public Picker Tab { get; }
     public Picker Language { get; }
     public Picker Theme { get; }
@@ -257,7 +265,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public string FfmpegText => _app.HasFfmpeg ? Strings.FfmpegBuiltIn : Strings.FfmpegMissingTitle;
     public string VersionText { get; } = Texts.Fill(Strings.Version, AppInfo.Version);
-    public string RepositoryText { get; } = RepositoryUrl["https://".Length..];
+    public string RepositoryText { get; } = UpdateSource.Repository["https://".Length..];
 
     public bool IsGeneralTab => Tab.Value is SettingsTab.General;
     public bool IsCardsTab => Tab.Value is SettingsTab.Cards;
@@ -281,7 +289,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void OpenRepository() => SystemActions.Open(RepositoryUrl);
+    private void OpenRepository() => SystemActions.Open(UpdateSource.Repository);
 
     [RelayCommand]
     private Task ShowAuthors() => ShowDocument(Strings.ThirdParty, "THIRD-PARTY-NOTICES.md");

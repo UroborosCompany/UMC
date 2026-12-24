@@ -140,7 +140,24 @@ public sealed class SampleMedia : IDisposable
     /// <summary>Новая пустая папка для результатов одного теста.</summary>
     public string NewFolder() => Directory.CreateDirectory(PathOf(Guid.NewGuid().ToString("N")[..8])).FullName;
 
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
+    public void Dispose() => Delete(_directory);
+
+    /// <summary>Удаляет папку теста. Windows не удаляет файл, пока ffmpeg достаёт из него последний кадр.</summary>
+    public static void Delete(string folder)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                Directory.Delete(folder, recursive: true);
+                return;
+            }
+            catch (IOException) when (attempt < 50)
+            {
+                Thread.Sleep(100);
+            }
+        }
+    }
 
     private string PathOf(string name) => Path.Combine(_directory, name);
 

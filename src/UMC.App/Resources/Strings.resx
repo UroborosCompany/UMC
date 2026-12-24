@@ -738,4 +738,161 @@
   <data name="UpdateNotDone" xml:space="preserve"><value>Обновить не удалось. Осталась прежняя версия</value></data>
   <data name="UpdateAtStart" xml:space="preserve"><value>Проверять обновления при запуске</value></data>
   <data name="UpdateAtStartHint" xml:space="preserve"><value>Программа спросит GitHub о новой версии</value></data>
+  <data name="MontageTitle" xml:space="preserve"><value>Монтаж</value></data>
+  <data name="MontageEmpty" xml:space="preserve"><value>Одно можно обрезать, несколько – склеить.</value></data>
+  <data name="MontageAdded" xml:space="preserve"><value>Добавлено в конец: {0}</value></data>
+  <data name="MontageNoVideo" xml:space="preserve"><value>В {0} нет видео, в монтаж добавить нечего</value></data>
+  <data name="MontageTabCut" xml:space="preserve"><value>Резка</value></data>
+  <data name="MontageTabEffects" xml:space="preserve"><value>Эффекты</value></data>
+  <data name="MontageTabWhole" xml:space="preserve"><value>Весь ролик</value></data>
+  <data name="MontageCut" xml:space="preserve"><value>Разрезать</value></data>
+  <data name="MontageCutTip" xml:space="preserve"><value>Разрезать там, где стоит указатель (S)</value></data>
+  <data name="MontageCannotCut" xml:space="preserve"><value>Поставьте указатель внутрь куска: у самого края резать нечего</value></data>
+  <data name="MontageDelete" xml:space="preserve"><value>Удалить кусок</value></data>
+  <data name="MontageDeleteTip" xml:space="preserve"><value>Удалить выбранный кусок (Del)</value></data>
+  <data name="MontageUndoTip" xml:space="preserve"><value>Отменить (Ctrl+Z)</value></data>
+  <data name="MontageRedoTip" xml:space="preserve"><value>Вернуть (Ctrl+Y)</value></data>
+  <data name="MontageTrack" xml:space="preserve"><value>Дорожка с кусками видео</value></data>
+  <data name="MontageScale" xml:space="preserve"><value>Масштаб</value></data>
+  <data name="MontageScaleTip" xml:space="preserve"><value>Масштаб дорожки (Ctrl и колесо мыши)</value></data>
+  <data name="MontageBackTip" xml:space="preserve"><value>На кадр назад (←)</value></data>
+  <data name="MontageForwardTip" xml:space="preserve"><value>На кадр вперёд (→)</value></data>
+  <data name="MontageClipTitle" xml:space="preserve"><value>Кусок {0} из {1}</value></data>
+  <data name="MontageClipForms" xml:space="preserve"><value>кусок|куска|кусков</value></data>
+  <data name="MontageAbout" xml:space="preserve"><value>около {0}</value></data>
+  <data name="MontageStart" xml:space="preserve"><value>Начало</value></data>
+  <data name="MontageEnd" xml:space="preserve"><value>Конец</value></data>
+  <data name="MontageStartHere" xml:space="preserve"><value>Отсюда</value></data>
+  <data name="MontageStartHereTip" xml:space="preserve"><value>Начать кусок там, где стоит указатель (I)</value></data>
+  <data name="MontageEndHere" xml:space="preserve"><value>Досюда</value></data>
+  <data name="MontageEndHereTip" xml:space="preserve"><value>Закончить кусок там, где стоит указатель (O)</value></data>
+  <data name="MontageLeft" xml:space="preserve"><value>Левее</value></data>
+  <data name="MontageLeftTip" xml:space="preserve"><value>Поменять местами с предыдущим куском</value></data>
+  <data name="MontageRight" xml:space="preserve"><value>Правее</value></data>
+  <data name="MontageRightTip" xml:space="preserve"><value>Поменять местами со следующим куском</value></data>
+  <data name="MontageHow" xml:space="preserve"><value>Как резать</value></data>
+  <data name="MontageCopy" xml:space="preserve"><value>Без потерь</value></data>
+  <data name="MontageExact" xml:space="preserve"><value>Точно</value></data>
+  <data name="MontageCopyHint" xml:space="preserve"><value>Видео копируется. Начать кусок можно только с ключевого кадра: они отмечены пунктиром.</value></data>
+  <data name="MontageExactHint" xml:space="preserve"><value>Режет точно по кадру. Видео кодируется заново.</value></data>
+  <data name="MontageCannotCopy" xml:space="preserve"><value>Без потерь не получится: {0}. Видео кодируется заново.</value></data>
+  <data name="MontageWhyEffects" xml:space="preserve"><value>выбраны эффекты, переходы или скорость</value></data>
+  <data name="MontageWhyCodec" xml:space="preserve"><value>у видео разные кодеки</value></data>
+  <data name="MontageWhySize" xml:space="preserve"><value>у видео разный размер кадра</value></data>
+  <data name="MontageWhyRate" xml:space="preserve"><value>у видео разная частота кадров</value></data>
+  <data name="MontageWhyPicture" xml:space="preserve"><value>видео записаны с разными настройками</value></data>
+  <data name="MontageWhyAudio" xml:space="preserve"><value>у видео разный звук</value></data>
+  <data name="MontageWhyFormat" xml:space="preserve"><value>{0} не принимает такое видео или звук</value></data>
+  <data name="MontageResult" xml:space="preserve"><value>Что получится</value></data>
+  <data name="MontageOneFile" xml:space="preserve"><value>Один файл</value></data>
+  <data name="MontageManyFiles" xml:space="preserve"><value>Каждый кусок отдельно</value></data>
+  <data name="MontageSuffix" xml:space="preserve"><value>монтаж</value></data>
+  <data name="MontageNames" xml:space="preserve"><value>{0} … {1}</value></data>
+  <data name="MontageAsFirst" xml:space="preserve"><value>Как у первого</value></data>
+  <data name="MontageLikeFirst" xml:space="preserve"><value>Как у первого: {0}</value></data>
+  <data name="MontageLikeSource" xml:space="preserve"><value>Как в исходном: {0}</value></data>
+  <data name="MontageShape" xml:space="preserve"><value>Форма кадра</value></data>
+  <data name="MontageFit" xml:space="preserve"><value>Другая форма</value></data>
+  <data name="MontageFitTip" xml:space="preserve"><value>Что делать с видео, форма кадра которого не такая, как у ролика</value></data>
+  <data name="MontageFitBars" xml:space="preserve"><value>Чёрные поля</value></data>
+  <data name="MontageFitFill" xml:space="preserve"><value>Обрезать края</value></data>
+  <data name="MontageFitBlur" xml:space="preserve"><value>Размытые поля</value></data>
+  <data name="MontageAudioAll" xml:space="preserve"><value>Все дорожки</value></data>
+  <data name="MontageAudioMain" xml:space="preserve"><value>Только основная</value></data>
+  <data name="MontageAudioNone" xml:space="preserve"><value>Без звука</value></data>
+  <data name="MontageSubtitlesKeep" xml:space="preserve"><value>Оставить</value></data>
+  <data name="MontageSubtitlesDrop" xml:space="preserve"><value>Не брать</value></data>
+  <data name="MontageSayShift" xml:space="preserve"><value>**Видео копируется как есть.** Начало {0} сдвинется назад, самое большее на {1} с. Готово примерно за {2}.</value></data>
+  <data name="MontageShiftForms" xml:space="preserve"><value>куска|кусков</value></data>
+  <data name="MontageSayExact" xml:space="preserve"><value>**Видео кодируется заново.** Куски начнутся и закончатся точно, готово примерно за {0}.</value></data>
+  <data name="MontageSayForced" xml:space="preserve"><value>**Видео кодируется заново: {0}.** Готово примерно за {1}.</value></data>
+  <data name="MontageSayMixed" xml:space="preserve"><value>**Заново кодируется {0} из {1}.** Остальные куски копируются как есть, готово примерно за {2}.</value></data>
+  <data name="MontageSnap" xml:space="preserve"><value>Сдвинуть сейчас</value></data>
+  <data name="MontageSnapTip" xml:space="preserve"><value>Поставить начало кусков туда, где оно окажется в готовом файле</value></data>
+  <data name="MontageLength" xml:space="preserve"><value>Длина</value></data>
+  <data name="MontageTransitionSeparate" xml:space="preserve"><value>Каждый кусок сохраняется отдельно, поэтому переходов нет.</value></data>
+  <data name="MontageTransitionAll" xml:space="preserve"><value>Поставить на все стыки</value></data>
+  <data name="TransitionCut" xml:space="preserve"><value>Без перехода</value></data>
+  <data name="TransitionFade" xml:space="preserve"><value>Наплыв</value></data>
+  <data name="TransitionBlack" xml:space="preserve"><value>Через чёрный</value></data>
+  <data name="TransitionWhite" xml:space="preserve"><value>Через белый</value></data>
+  <data name="TransitionDissolve" xml:space="preserve"><value>Растворение</value></data>
+  <data name="TransitionWipeLeft" xml:space="preserve"><value>Шторка влево</value></data>
+  <data name="TransitionWipeRight" xml:space="preserve"><value>Шторка вправо</value></data>
+  <data name="TransitionSlideLeft" xml:space="preserve"><value>Сдвиг влево</value></data>
+  <data name="TransitionSlideRight" xml:space="preserve"><value>Сдвиг вправо</value></data>
+  <data name="TransitionSlideUp" xml:space="preserve"><value>Сдвиг вверх</value></data>
+  <data name="TransitionCircleOpen" xml:space="preserve"><value>Круг наружу</value></data>
+  <data name="TransitionCircleClose" xml:space="preserve"><value>Круг внутрь</value></data>
+  <data name="TransitionZoom" xml:space="preserve"><value>Приближение</value></data>
+  <data name="TransitionPixelize" xml:space="preserve"><value>Мозаика</value></data>
+  <data name="TransitionRadial" xml:space="preserve"><value>По кругу</value></data>
+  <data name="TransitionBlur" xml:space="preserve"><value>Размытие</value></data>
+  <data name="MontagePicture" xml:space="preserve"><value>Картинка</value></data>
+  <data name="MontageZoom" xml:space="preserve"><value>Увеличение</value></data>
+  <data name="MontageBrightness" xml:space="preserve"><value>Яркость</value></data>
+  <data name="MontageContrast" xml:space="preserve"><value>Контраст</value></data>
+  <data name="MontageSaturation" xml:space="preserve"><value>Насыщенность</value></data>
+  <data name="MontageSharpness" xml:space="preserve"><value>Резкость</value></data>
+  <data name="MontageDenoise" xml:space="preserve"><value>Убрать шум</value></data>
+  <data name="MontageTurn" xml:space="preserve"><value>Повернуть</value></data>
+  <data name="MontageTurnNone" xml:space="preserve"><value>Не поворачивать</value></data>
+  <data name="MontageTurnRight" xml:space="preserve"><value>На 90° вправо</value></data>
+  <data name="MontageTurnOver" xml:space="preserve"><value>На 180°</value></data>
+  <data name="MontageTurnLeft" xml:space="preserve"><value>На 90° влево</value></data>
+  <data name="MontageMirror" xml:space="preserve"><value>Отразить</value></data>
+  <data name="MontageStyle" xml:space="preserve"><value>Стиль</value></data>
+  <data name="MontageStyleNone" xml:space="preserve"><value>Без стиля</value></data>
+  <data name="MontageStyleGray" xml:space="preserve"><value>Чёрно-белое</value></data>
+  <data name="MontageStyleSepia" xml:space="preserve"><value>Сепия</value></data>
+  <data name="MontageStyleWarm" xml:space="preserve"><value>Теплее</value></data>
+  <data name="MontageStyleCold" xml:space="preserve"><value>Холоднее</value></data>
+  <data name="MontageStyleVivid" xml:space="preserve"><value>Сочные цвета</value></data>
+  <data name="MontageStyleFilm" xml:space="preserve"><value>Киноплёнка</value></data>
+  <data name="MontageStyleVignette" xml:space="preserve"><value>Тёмные края</value></data>
+  <data name="MontageCaption" xml:space="preserve"><value>Надпись</value></data>
+  <data name="MontageCaptionHint" xml:space="preserve"><value>Текст поверх видео</value></data>
+  <data name="MontagePlace" xml:space="preserve"><value>Место</value></data>
+  <data name="MontageColor" xml:space="preserve"><value>Цвет</value></data>
+  <data name="MontageSize" xml:space="preserve"><value>Размер</value></data>
+  <data name="MontageOpacity" xml:space="preserve"><value>Плотность</value></data>
+  <data name="MontageBottom" xml:space="preserve"><value>Внизу</value></data>
+  <data name="MontageCenter" xml:space="preserve"><value>В середине</value></data>
+  <data name="MontageTop" xml:space="preserve"><value>Вверху</value></data>
+  <data name="MontageBottomLeft" xml:space="preserve"><value>Внизу слева</value></data>
+  <data name="MontageBottomRight" xml:space="preserve"><value>Внизу справа</value></data>
+  <data name="MontageTopLeft" xml:space="preserve"><value>Вверху слева</value></data>
+  <data name="MontageTopRight" xml:space="preserve"><value>Вверху справа</value></data>
+  <data name="MontageWhite" xml:space="preserve"><value>Белый</value></data>
+  <data name="MontageYellow" xml:space="preserve"><value>Жёлтый</value></data>
+  <data name="MontageRed" xml:space="preserve"><value>Красный</value></data>
+  <data name="MontageGreen" xml:space="preserve"><value>Зелёный</value></data>
+  <data name="MontageBlue" xml:space="preserve"><value>Голубой</value></data>
+  <data name="MontageBlack" xml:space="preserve"><value>Чёрный</value></data>
+  <data name="MontageEffectsAll" xml:space="preserve"><value>Повторить у всех кусков</value></data>
+  <data name="MontageReset" xml:space="preserve"><value>Сбросить</value></data>
+  <data name="MontageSpeedHint" xml:space="preserve"><value>Кусок будет идти {0}, а не {1}.</value></data>
+  <data name="MontageDoneEverywhere" xml:space="preserve"><value>Сделано у всех кусков</value></data>
+  <data name="MontageEnds" xml:space="preserve"><value>Начало и конец</value></data>
+  <data name="MontageEndsHint" xml:space="preserve"><value>Ролик появляется из чёрного и уходит в чёрное, звук нарастает и затихает.</value></data>
+  <data name="MontageFadeIn" xml:space="preserve"><value>Появление</value></data>
+  <data name="MontageFadeOut" xml:space="preserve"><value>Уход</value></data>
+  <data name="MontageFadeNone" xml:space="preserve"><value>нет</value></data>
+  <data name="MontageLoudness" xml:space="preserve"><value>Выровнять громкость</value></data>
+  <data name="MontageLoudnessHint" xml:space="preserve"><value>Приводит громкость к обычной для видеосервисов: −16 LUFS. Слышно только в готовом файле.</value></data>
+  <data name="MontageWatermark" xml:space="preserve"><value>Картинка поверх видео</value></data>
+  <data name="MontageNoWatermark" xml:space="preserve"><value>Например, логотип</value></data>
+  <data name="MontagePick" xml:space="preserve"><value>Выбрать картинку</value></data>
+  <data name="MontagePictures" xml:space="preserve"><value>Картинки</value></data>
+  <data name="MontageLeave" xml:space="preserve"><value>Монтаж ещё не отправлен в очередь и не сохранится.</value></data>
+  <data name="MontageLeaveOk" xml:space="preserve"><value>Закрыть без сохранения</value></data>
+  <data name="MontageJoint" xml:space="preserve"><value>Переход</value></data>
+  <data name="MontageJointTitle" xml:space="preserve"><value>Между куском {0} и {1}</value></data>
+  <data name="MontageTransitionHint" xml:space="preserve"><value>Наведите мышь – переход оживёт. Щелчок поставит его и сразу покажет в плеере.</value></data>
+  <data name="MontageTransitionNone" xml:space="preserve"><value>Переход ставится между двумя кусками. Разрежьте видео или добавьте ещё одно.</value></data>
+  <data name="MontageJointWatch" xml:space="preserve"><value>Посмотреть</value></data>
+  <data name="MontageCompare" xml:space="preserve"><value>Сравнить до и после</value></data>
+  <data name="MontageCompareTip" xml:space="preserve"><value>Слева в плеере видео без эффектов, справа с ними</value></data>
+  <data name="MontageBefore" xml:space="preserve"><value>До</value></data>
+  <data name="MontageAfter" xml:space="preserve"><value>После</value></data>
 </root>

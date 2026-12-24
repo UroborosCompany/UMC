@@ -152,7 +152,7 @@ public static class FfmpegCommand
         : [];
 
     /// <param name="n">Номер дорожки в результате.</param>
-    private static IEnumerable<string> TrackArguments(
+    internal static IEnumerable<string> TrackArguments(
         TrackPlan plan,
         MediaTrack source,
         int n,
@@ -296,9 +296,9 @@ public static class FfmpegCommand
     }
 
     /// <summary>Экранирует путь дважды: для списка параметров фильтра и для всей строки фильтров.</summary>
-    internal static string EscapeForFilter(string path)
+    internal static string EscapeForFilter(string path, bool isPath = true)
     {
-        var value = OperatingSystem.IsWindows() ? path.Replace('\\', '/') : path;
+        var value = isPath && OperatingSystem.IsWindows() ? path.Replace('\\', '/') : path;
         return Escape(Escape(value, @"\':"), @"\'[],;");
 
         static string Escape(string text, string special) =>
@@ -356,7 +356,7 @@ public static class FfmpegCommand
         return args;
     }
 
-    private static string FormatName(Container container) => container switch
+    internal static string FormatName(Container container) => container switch
     {
         Container.Mp4 => "mp4",
         Container.Mkv => "matroska",

@@ -3,6 +3,7 @@
 
 using UMC.Core.FFmpeg;
 using UMC.Core.Media;
+using UMC.Core.Montages;
 
 namespace UMC.Core.Playback;
 
@@ -20,9 +21,7 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
     private readonly Func<IAudioOutput?> _openSound = openSound ?? DefaultSound;
     private readonly TimeProvider _time = time ?? TimeProvider.System;
     private long _started;
-    private MediaInfo? _media;
-    private MediaTrack? _video;
-    private MediaTrack? _audio;
+    private PlaybackSource? _source;
     private FrameStream? _frames;
     private SoundStream? _sound;
     private (int Width, int Height) _view = (640, 360);
@@ -34,12 +33,16 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
     private double _volume = 0.7;
     private double _speed = 1;
 
-    public MediaInfo? Media => _media;
+    /// <summary>Открытый файл; null, если открыт ролик из кусков или ничего.</summary>
+    public MediaInfo? Media { get; private set; }
+
+    /// <summary>Есть что показывать.</summary>
+    public bool IsOpen => _source is not null;
 
     /// <summary>Дорожка, которая звучит; null, если звука нет.</summary>
-    public MediaTrack? Audio => _audio;
+    public MediaTrack? Audio => (_source as FileSource)?.Audio;
 
-    public TimeSpan Duration => _media?.Duration ?? TimeSpan.Zero;
+    public TimeSpan Duration => _source?.Duration ?? TimeSpan.Zero;
     public bool IsPlaying { get; private set; }
 
     /// <summary>Нужны вызовы <see cref="Tick"/>: видео идёт или кадр ещё не готов.</summary>
@@ -99,22 +102,39 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
     public void Open(MediaInfo media, TimeSpan from = default)
     {
         Close();
-        _media = media;
-        _video = media.Tracks.FirstOrDefault(t => t.Kind == TrackKind.Video);
-        var sounds = media.Tracks.Where(t => t.Kind == TrackKind.Audio).ToList();
-        _audio = sounds.Find(t => t.IsDefault) ?? sounds.FirstOrDefault();
+        Media = media;
+        _source = new FileSource(media);
         Seek(from);
+    }
+
+    /// <summary>Открывает ролик из кусков. Если он уже открыт, показывает его после правки: прежний кадр остаётся, пока не готов новый.</summary>
+    /// <param name="isCompared">Показать слева кадр без эффектов.</param>
+    public void Open(Montage montage, MontageFormat format, TimeSpan position, bool isCompared = false)
+    {
+        if (montage.Clips.Count == 0)
+        {
+            Close();
+            return;
+        }
+
+        if (_source is FileSource)
+        {
+            Close();
+        }
+
+        _source = new MontageSource(montage, format, isCompared);
+        Seek(position);
     }
 
     /// <summary>Меняет дорожку, которая звучит. Дорожка может лежать и в другом файле.</summary>
     public void Listen(MediaTrack? track)
     {
-        if (track == _audio)
+        if (_source is not FileSource file || track == file.Audio)
         {
             return;
         }
 
-        _audio = track;
+        file.Audio = track;
         Hold(Position);
         StopSound();
         if (IsPlaying)
@@ -127,8 +147,8 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
     {
         Release();
         IsPlaying = false;
-        _media = null;
-        _video = _audio = null;
+        Media = null;
+        _source = null;
         Frame = null;
         Hold(TimeSpan.Zero);
     }
@@ -149,7 +169,7 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
         _view = (Math.Max(16, width), Math.Max(16, height));
         // Если файл уже отпустили, размер помнит последний кадр.
         var size = _frames is { } frames ? (frames.Width, frames.Height) : Frame is { } frame ? (frame.Width, frame.Height) : default;
-        if (_media is not null && _video is not null && size != default && size != FrameSize())
+        if (_source is { HasVideo: true } && size != default && size != FrameSize())
         {
             StartFrames(Position);
         }
@@ -157,7 +177,7 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
 
     public void Play()
     {
-        if (_media is null || IsPlaying)
+        if (_source is null || IsPlaying)
         {
             return;
         }
@@ -193,7 +213,7 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
 
     public void Seek(TimeSpan position)
     {
-        if (_media is null)
+        if (_source is null)
         {
             return;
         }
@@ -220,7 +240,7 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
     /// <returns>true, если появился новый <see cref="Frame"/>.</returns>
     public bool Tick()
     {
-        if (_media is null)
+        if (_source is null)
         {
             return false;
         }
@@ -318,16 +338,16 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
         _frames?.Dispose();
         _frames = null;
         _needsFrame = _seekAgain = false;
-        if (_video is null)
+        if (_source is not { HasVideo: true })
         {
             return;
         }
 
         // В самом конце файла кадров нет, поэтому берём последний.
-        var last = Duration - TimeSpan.FromSeconds(1 / Math.Max(1, _video.FrameRate ?? 25)) * 1.5;
+        var last = Duration - TimeSpan.FromSeconds(1 / _source.FrameRate) * 1.5;
         from = from > last ? (last > TimeSpan.Zero ? last : TimeSpan.Zero) : from;
         var (width, height) = FrameSize();
-        _frames = new FrameStream(tools, _media!, _video, from, width, height);
+        _frames = new FrameStream(tools, _source, from, width, height);
         _shown = from;
         _needsFrame = true;
     }
@@ -335,9 +355,9 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
     private void StartSound()
     {
         StopSound();
-        if (_audio is not null && _openSound() is { } output)
+        if (_source is { HasAudio: true } && _openSound() is { } output)
         {
-            _sound = new SoundStream(tools, _media!, _audio, _anchor, _speed, _volume, output);
+            _sound = new SoundStream(tools, _source, _anchor, _speed, _volume, output);
         }
     }
 
@@ -350,8 +370,7 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
     /// <summary>Наибольший размер с пропорциями видео, который помещается в отведённое место.</summary>
     private (int Width, int Height) FrameSize()
     {
-        var height = (double)(_video!.Height ?? 360);
-        var width = (_video.Width ?? 640) * _video.PixelRatio;
+        var (width, height) = _source!.Size;
         var scale = Math.Min(1, Math.Min(_view.Width / width, _view.Height / height));
         return (Even(width * scale), Even(height * scale));
 

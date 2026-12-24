@@ -2,11 +2,8 @@
 // Copyright (C) 2026 UroborosCompany
 
 using System.Collections.Concurrent;
-using System.Globalization;
 using System.Threading.Channels;
-using UMC.Core.Conversion;
 using UMC.Core.FFmpeg;
-using UMC.Core.Media;
 
 namespace UMC.Core.Playback;
 
@@ -18,21 +15,17 @@ internal sealed class FrameStream : IDisposable
 {
     private const int Capacity = 8;
 
-    // Плавнее экран не покажет.
-    private const double MaxFrameRate = 60;
-
     private readonly CancellationTokenSource _cancellation = new();
     private readonly Channel<VideoFrame> _frames = Channel.CreateBounded<VideoFrame>(Capacity);
     private readonly ConcurrentBag<byte[]> _spare = [];
     private readonly Task _reading;
     private volatile bool _hasEnded;
 
-    public FrameStream(FfmpegTools tools, MediaInfo media, MediaTrack track, TimeSpan from, int width, int height)
+    public FrameStream(FfmpegTools tools, PlaybackSource source, TimeSpan from, int width, int height)
     {
         Width = width;
         Height = height;
-        var rate = Math.Clamp(track.FrameRate ?? 25, 1, MaxFrameRate);
-        _reading = Task.Run(() => ReadAsync(tools, media, track, from, rate));
+        _reading = Task.Run(() => ReadAsync(tools, source.Frames(from, width, height), source.FrameRate));
     }
 
     public int Width { get; }
@@ -77,33 +70,11 @@ internal sealed class FrameStream : IDisposable
         _ = _reading.Wait(TimeSpan.FromSeconds(2));
     }
 
-    private async Task ReadAsync(FfmpegTools tools, MediaInfo media, MediaTrack track, TimeSpan from, double rate)
+    private async Task ReadAsync(FfmpegTools tools, IEnumerable<PlaybackRun> runs, double rate)
     {
         try
         {
-            // Большие кадры быстрее распаковывает видеокарта, у маленьких дольше её запуск.
-            var isLarge = (track.Width ?? 0) * (double)(track.Height ?? 0) * rate > 1920.0 * 1088 * 31;
-            var filter = $"fps={Number(rate)}:start_time=0,scale={Width}:{Height}:flags=bilinear,setsar=1";
-            if (track.IsInterlaced)
-            {
-                filter = "bwdif=mode=send_frame:deint=interlaced," + filter;
-            }
-
-            if (track.IsHdr)
-            {
-                filter += "," + FfmpegCommand.HdrToSdr;
-            }
-
-            await ExternalProcess.ReadStreamAsync(
-                tools.Ffmpeg,
-                [
-                    "-hide_banner", "-nostdin", "-v", "error",
-                    .. isLarge ? (string[])["-hwaccel", "auto"] : [],
-                    "-ss", Number(from.TotalSeconds), "-i", FfmpegTools.FileUrl(media.Path),
-                    "-map", $"0:{track.Index}", "-vf", filter, "-pix_fmt", "bgra", "-f", "rawvideo", "pipe:1",
-                ],
-                stream => FillAsync(stream, from, rate),
-                _cancellation.Token).ConfigureAwait(false);
+            await PlaybackRuns.ReadAsync(tools, runs, (run, stream) => FillAsync(stream, run.Start, rate), _cancellation.Token).ConfigureAwait(false);
         }
         catch (Exception e) when (e is OperationCanceledException or IOException or System.ComponentModel.Win32Exception)
         {
@@ -130,6 +101,4 @@ internal sealed class FrameStream : IDisposable
             await _frames.Writer.WriteAsync(frame, _cancellation.Token).ConfigureAwait(false);
         }
     }
-
-    private static string Number(double value) => value.ToString("0.######", CultureInfo.InvariantCulture);
 }

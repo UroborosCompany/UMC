@@ -27,6 +27,7 @@ public abstract class WindowTests : IDisposable
     {
         // Окно могли не закрыть, а открытый плеер держит видео, и Windows его не удалит.
         _main?.Converter.Player.Dispose();
+        _main?.Montage.Dispose();
         _main?.Subtitles.Player.Dispose();
         SampleMedia.Delete(Folder);
     }

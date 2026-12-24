@@ -11,13 +11,15 @@ namespace UMC.Core.Subtitles;
 public sealed class SubtitleExtractor(FfmpegTools tools)
 {
     /// <param name="progress">Прочитанная доля файла: дорожка разбросана по нему всему, поэтому большой фильм читается не сразу.</param>
+    /// <param name="range">Какую часть прочитать; время строк считается от её начала. null — всю.</param>
     /// <exception cref="SubtitleException">Дорожка состоит из картинок, или в ней нет текста.</exception>
     /// <exception cref="ConversionException">FFmpeg не смог прочитать файл.</exception>
     public async Task<SubtitleContent> ExtractAsync(
         MediaInfo media,
         MediaTrack track,
         IProgress<double>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        (TimeSpan From, TimeSpan Length)? range = null)
     {
         if (!track.IsTextSubtitle)
         {
@@ -43,6 +45,7 @@ public sealed class SubtitleExtractor(FfmpegTools tools)
                 tools.Ffmpeg,
                 [
                     "-hide_banner", "-nostdin", "-y", "-v", "error", "-nostats", "-progress", "pipe:1",
+                    .. range is { } part ? (string[])["-ss", Seconds(part.From), "-t", Seconds(part.Length)] : [],
                     "-i", FfmpegTools.FileUrl(media.Path),
                     "-map", $"0:{track.Index}", "-c", codec, "-f", format, FfmpegTools.FileUrl(temporary),
                 ],
@@ -66,4 +69,6 @@ public sealed class SubtitleExtractor(FfmpegTools tools)
             File.Delete(temporary);
         }
     }
+
+    private static string Seconds(TimeSpan time) => time.TotalSeconds.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture);
 }

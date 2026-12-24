@@ -49,6 +49,11 @@ public sealed partial class MediaConverter(FfmpegTools tools, TemporaryFiles? fi
         PauseSwitch? pause,
         CancellationToken cancellationToken)
     {
+        if (job.Montage is not null)
+        {
+            return await AssembleAsync(job, job.Montage, output, progress, fellBack, pause, cancellationToken).ConfigureAwait(false);
+        }
+
         // Пишем рядом с результатом: на том же диске переименование мгновенное.
         // Имя своё и короткое: вместе с добавкой длинное имя результата не поместилось бы в 255 знаков.
         var mark = $"UMC-{Guid.NewGuid().ToString("N")[..8]}";
@@ -210,12 +215,12 @@ public sealed partial class MediaConverter(FfmpegTools tools, TemporaryFiles? fi
 
     private static void CheckPaths(ConversionJob job, string output)
     {
-        if (!job.Source.Files.All(File.Exists))
+        if (!job.Files.All(File.Exists))
         {
             throw new ConversionException(ConversionError.InputNotFound);
         }
 
-        if (job.Source.Files.Any(f => string.Equals(Path.GetFullPath(f), output, StringComparison.OrdinalIgnoreCase)))
+        if (job.Files.Any(f => string.Equals(Path.GetFullPath(f), output, StringComparison.OrdinalIgnoreCase)))
         {
             throw new ConversionException(ConversionError.OutputIsInput);
         }

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 UroborosCompany
 
 using UMC.Core.Media;
+using UMC.Core.Montages;
 
 namespace UMC.Core.Conversion;
 
@@ -175,6 +176,14 @@ public sealed record SubtitleFile(int SourceIndex, string Path);
 public sealed record ConversionJob
 {
     public required MediaInfo Source { get; init; }
+
+    /// <inheritdoc cref="ConversionPlan.Montage"/>
+    public Montage? Montage { get; init; }
+
+    /// <inheritdoc cref="ConversionPlan.IsMontageCopied"/>
+    public bool IsMontageCopied { get; init; }
+
+    public IEnumerable<string> Files => Montage?.Files ?? Source.Files;
     public required string OutputPath { get; init; }
     public required Container Container { get; init; }
 

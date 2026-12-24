@@ -3,6 +3,7 @@
 
 using UMC.Core.FFmpeg;
 using UMC.Core.Media;
+using UMC.Core.Montages;
 
 namespace UMC.Core.Conversion;
 
@@ -74,6 +75,15 @@ public sealed record ConversionPlan(
     /// </summary>
     public IReadOnlyList<VideoDevice> Devices { get; init; } = [];
 
+    /// <summary>Из каких кусков собрать файл; null — обычное преобразование. <see cref="Source"/> тогда описывает готовый ролик.</summary>
+    public Montage? Montage { get; init; }
+
+    /// <summary>Куски копируются без потерь: начало каждого сдвинется к ключевому кадру.</summary>
+    public bool IsMontageCopied { get; init; }
+
+    /// <summary>Все файлы, из которых читает задача.</summary>
+    public IEnumerable<string> Files => Montage?.Files ?? Source.Files;
+
     /// <summary>Есть что записать, и нет дорожек, которые этому мешают.</summary>
     public bool CanStart =>
         Tracks.All(t => t.Decision != TrackDecision.Impossible)
@@ -118,6 +128,8 @@ public sealed record ConversionPlan(
         return new ConversionJob
         {
             Source = Source,
+            Montage = Montage,
+            IsMontageCopied = IsMontageCopied,
             OutputPath = outputPath,
             Container = Container,
             Tracks = [.. Tracks.Select(t => t.Plan).OfType<TrackPlan>()],

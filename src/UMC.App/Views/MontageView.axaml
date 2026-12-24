@@ -1,0 +1,418 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:UMC.App.Controls"
+             xmlns:res="using:UMC.App.Resources"
+             xmlns:v="using:UMC.App.Views"
+             xmlns:vm="using:UMC.App.ViewModels"
+             x:Class="UMC.App.Views.MontageView"
+             x:DataType="vm:MontageViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border#SayBox">
+      <Setter Property="Background" Value="{DynamicResource Soft}" />
+    </Style>
+    <Style Selector="Border#SayBox.warn">
+      <Setter Property="Background" Value="{DynamicResource WarnBg}" />
+    </Style>
+    <Style Selector="Border#SayBox.bad">
+      <Setter Property="Background" Value="{DynamicResource ErrBg}" />
+    </Style>
+    <Style Selector="Border#SayBox TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="Grid.fld">
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="ColumnSpacing" Value="10" />
+    </Style>
+    <Style Selector="Grid.fld > TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Grid.fld ComboBox">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ListBox#HowBox > ListBoxItem" x:DataType="vm:Choice">
+      <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+    </Style>
+    <Style Selector="ListBox#HowBox > ListBoxItem:disabled">
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="ListBox.parts > ListBoxItem">
+      <Setter Property="Padding" Value="1,0" />
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <!-- Миниатюры эффектов -->
+    <Style Selector="ListBox.tiles">
+      <!-- Иначе панель сама уезжает к выбранной миниатюре, а заголовок пропадает. -->
+      <Setter Property="AutoScrollToSelectedItem" Value="False" />
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="Margin" Value="-3,0" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="ItemTemplate">
+        <DataTemplate x:DataType="vm:TileChoice">
+          <StackPanel Spacing="3">
+            <Border Classes="shot" BorderThickness="2" CornerRadius="4" ClipToBounds="True">
+              <c:PreviewTile Sheet="{Binding Sheet}" Index="{Binding Index}" Rest="{Binding Rest}" IsMoving="{Binding $parent[ListBoxItem].IsPointerOver}" />
+            </Border>
+            <TextBlock Text="{Binding Text}" FontSize="12" LineHeight="16" TextAlignment="Center" TextWrapping="Wrap" />
+          </StackPanel>
+        </DataTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.tiles > ListBoxItem">
+      <Setter Property="Padding" Value="3,3,3,6" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ListBox.tiles > ListBoxItem:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Ctl}" />
+    </Style>
+    <Style Selector="ListBox.tiles > ListBoxItem:selected">
+      <Setter Property="Background" Value="{DynamicResource Sel}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ListBox.tiles > ListBoxItem Border.shot">
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.tiles > ListBoxItem:selected Border.shot">
+      <Setter Property="BorderBrush" Value="{DynamicResource Acc}" />
+    </Style>
+    <Style Selector="Border.half">
+      <Setter Property="Background" Value="#b0000000" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="Margin" Value="8" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.half > TextBlock">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <!-- Ползунок с подписью и числом в одной строке -->
+    <Style Selector="ContentControl.knob">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="vm:Knob">
+      <Grid ColumnDefinitions="106,*,52" ColumnSpacing="8" MinHeight="30" IsEnabled="{Binding IsEnabled}">
+        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" />
+        <Slider Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" SmallChange="{Binding Step}" LargeChange="{Binding Step}"
+                Value="{Binding Value}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label}" />
+        <TextBlock Grid.Column="2" Classes="small" FontSize="12.5" Text="{Binding Text}" VerticalAlignment="Center" TextAlignment="Right" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="cmd">
+      <StackPanel Orientation="Horizontal" Spacing="2">
+        <Button Classes="tb" Command="{Binding AddFilesCommand}">
+          <StackPanel><c:Icon Kind="AddFile" /><TextBlock Text="{x:Static res:Strings.AddFiles}" /></StackPanel>
+        </Button>
+        <Border Classes="sep" />
+        <Button Classes="tb" Command="{Binding CutCommand}" ToolTip.Tip="{x:Static res:Strings.MontageCutTip}">
+          <StackPanel><c:Icon Kind="Scissors" /><TextBlock Text="{x:Static res:Strings.MontageCut}" /></StackPanel>
+        </Button>
+        <Button Classes="tb" Command="{Binding DeleteCommand}" ToolTip.Tip="{x:Static res:Strings.MontageDeleteTip}">
+          <StackPanel><c:Icon Kind="Trash" /><TextBlock Text="{x:Static res:Strings.MontageDelete}" /></StackPanel>
+        </Button>
+        <Border Classes="sep" />
+        <Button Classes="tb" Command="{Binding UndoCommand}" ToolTip.Tip="{x:Static res:Strings.MontageUndoTip}" AutomationProperties.Name="{x:Static res:Strings.MontageUndoTip}">
+          <c:Icon Kind="Undo" />
+        </Button>
+        <Button Classes="tb" Command="{Binding RedoCommand}" ToolTip.Tip="{x:Static res:Strings.MontageRedoTip}" AutomationProperties.Name="{x:Static res:Strings.MontageRedoTip}">
+          <c:Icon Kind="Redo" />
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Classes="foot">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
+          <TextBlock Text="{Binding TotalText}" VerticalAlignment="Center" />
+          <Button Classes="btn" Command="{Binding AddToQueueCommand}" Content="{x:Static res:Strings.AddToQueue}" />
+          <Button Classes="btn pri" Command="{Binding StartCommand}" Content="{x:Static res:Strings.StartNow}" />
+        </StackPanel>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" HorizontalAlignment="Left" Margin="0,0,16,0">
+          <c:Icon Classes="dim" Kind="Folder" />
+          <TextBlock Grid.Column="1" Classes="cut" MaxWidth="360" Text="{Binding App.FolderText}" VerticalAlignment="Center" ToolTip.Tip="{Binding App.FolderText}" />
+          <Button Grid.Column="2" Classes="lnk" Command="{Binding App.ChangeFolderCommand}" Content="{x:Static res:Strings.Change}" />
+        </Grid>
+      </DockPanel>
+    </Border>
+
+    <Panel>
+      <!-- Видео ещё нет -->
+      <StackPanel IsVisible="{Binding !HasClips}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+        <Image Source="/Assets/logo.png" Width="132" Height="132" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <TextBlock Classes="b" Text="{x:Static res:Strings.EmptyTitle}" FontSize="19" LineHeight="NaN" HorizontalAlignment="Center" />
+        <TextBlock Classes="dim" Text="{Binding EmptyText}" HorizontalAlignment="Center" />
+        <Button Classes="btn pri" Command="{Binding AddFilesCommand}" Content="{x:Static res:Strings.AddFiles}" HorizontalAlignment="Center" />
+      </StackPanel>
+
+      <DockPanel IsVisible="{Binding HasClips}">
+        <!-- Дорожка -->
+        <Panel x:Name="Track" DockPanel.Dock="Bottom" Height="174">
+          <v:TimelineView AutomationProperties.Name="{x:Static res:Strings.MontageTrack}" />
+          <ScrollBar Orientation="Horizontal" VerticalAlignment="Bottom" AllowAutoHide="False" Height="12" Minimum="0" Maximum="{Binding Timeline.Hidden}"
+                     ViewportSize="{Binding Timeline.Seen}" SmallChange="1" LargeChange="{Binding Timeline.Seen}" Value="{Binding Timeline.Start}" IsVisible="{Binding Timeline.IsScrolled}" />
+        </Panel>
+
+        <Grid x:Name="Work" ColumnDefinitions="*,352">
+          <DockPanel>
+            <Border x:Name="SayBox" DockPanel.Dock="Bottom" c:Look.Tone="{Binding SayTone}" Padding="14,8" MinHeight="48">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <c:Icon Kind="{Binding SayIcon}" />
+                <TextBlock Grid.Column="1" Margin="10,0,0,0" c:Rich.Text="{Binding Say}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Classes="lnk" Margin="10,0,0,0" Command="{Binding SnapCommand}" Content="{x:Static res:Strings.MontageSnap}"
+                        ToolTip.Tip="{x:Static res:Strings.MontageSnapTip}" IsVisible="{Binding CanSnap}" />
+              </Grid>
+            </Border>
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource Panel}">
+              <Grid x:Name="PlayerRow" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,84,Auto,Auto,84" ColumnSpacing="6" Margin="10,5">
+                <Button Classes="ib" Command="{Binding Player.PlayCommand}" ToolTip.Tip="{x:Static res:Strings.SubPlayTip}" AutomationProperties.Name="{x:Static res:Strings.SubPlayTip}"><c:Icon Classes="s" Kind="{Binding Player.PlayIcon}" /></Button>
+                <Button Classes="ib" Grid.Column="1" Command="{Binding Player.StopCommand}" ToolTip.Tip="{x:Static res:Strings.SubStop}" AutomationProperties.Name="{x:Static res:Strings.SubStop}"><c:Icon Classes="s" Kind="Stop" /></Button>
+                <Button Classes="ib" Grid.Column="2" Command="{Binding StepBackCommand}" ToolTip.Tip="{x:Static res:Strings.MontageBackTip}" AutomationProperties.Name="{x:Static res:Strings.MontageBackTip}"><c:Icon Classes="s" Kind="Left" /></Button>
+                <Button Classes="ib" Grid.Column="3" Command="{Binding StepForwardCommand}" ToolTip.Tip="{x:Static res:Strings.MontageForwardTip}" AutomationProperties.Name="{x:Static res:Strings.MontageForwardTip}"><c:Icon Classes="s" Kind="Right" /></Button>
+                <Button Classes="ib" Grid.Column="4" Command="{Binding Player.ToggleFullScreenCommand}" ToolTip.Tip="{x:Static res:Strings.SubFullTip}" AutomationProperties.Name="{x:Static res:Strings.SubFullTip}"><c:Icon Classes="s" Kind="FullScreen" /></Button>
+                <TextBlock Grid.Column="5" Classes="b cut" FontSize="13" LineHeight="18" Text="{Binding Player.PositionText}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                <c:Icon Grid.Column="6" Classes="s" Kind="Volume" />
+                <Slider Grid.Column="7" Maximum="100" Value="{Binding Player.Volume}" SmallChange="5" LargeChange="10"
+                        ToolTip.Tip="{x:Static res:Strings.SubVolume}" AutomationProperties.Name="{x:Static res:Strings.SubVolume}" />
+                <Border Grid.Column="8" Classes="sep" />
+                <TextBlock x:Name="ZoomLabel" Grid.Column="9" Classes="dim" Text="{x:Static res:Strings.MontageScale}" VerticalAlignment="Center" />
+                <Slider Grid.Column="10" Maximum="100" Value="{Binding Timeline.Zoom}" SmallChange="5" LargeChange="10"
+                        ToolTip.Tip="{x:Static res:Strings.MontageScaleTip}" AutomationProperties.Name="{x:Static res:Strings.MontageScale}" />
+              </Grid>
+            </Border>
+            <Panel Background="Black">
+              <c:VideoScreen Player="{Binding Player}" IsActive="{Binding Player.IsInWindow}" PointerPressed="OnVideoPressed" />
+              <Grid ColumnDefinitions="*,*" IsVisible="{Binding IsCompareSeen}" IsHitTestVisible="False">
+                <Border Classes="half" HorizontalAlignment="Right"><TextBlock Text="{x:Static res:Strings.MontageBefore}" /></Border>
+                <Border Classes="half" Grid.Column="1" HorizontalAlignment="Left"><TextBlock Text="{x:Static res:Strings.MontageAfter}" /></Border>
+              </Grid>
+            </Panel>
+          </DockPanel>
+
+          <!-- Настройки -->
+          <Border Grid.Column="1" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+            <DockPanel>
+              <ListBox x:Name="TabBox" DockPanel.Dock="Top" Classes="tabs" Margin="14,8,14,0" ItemsSource="{Binding Tab.Choices}" SelectedItem="{Binding Tab.Selected}">
+                <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" /></DataTemplate></ListBox.ItemTemplate>
+              </ListBox>
+              <ScrollViewer>
+                <Panel Margin="14,12,14,14">
+                  <!-- Резка -->
+                  <StackPanel IsVisible="{Binding IsCutTab}" Spacing="18">
+                    <StackPanel>
+                      <TextBlock Classes="h2" Text="{Binding ClipTitle}" />
+                      <TextBlock Classes="small cut" Text="{Binding ClipInfo}" ToolTip.Tip="{Binding ClipInfo}" Margin="0,2,0,6" />
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="8">
+                        <TextBlock Text="{x:Static res:Strings.MontageStart}" VerticalAlignment="Center" />
+                        <TextBox x:Name="StartBox" Padding="8,5" Grid.Column="1" Text="{Binding StartText, Mode=OneWay}" AutomationProperties.Name="{x:Static res:Strings.MontageStart}" />
+                        <Button Grid.Column="2" Classes="btn" Command="{Binding StartHereCommand}" Content="{x:Static res:Strings.MontageStartHere}" ToolTip.Tip="{x:Static res:Strings.MontageStartHereTip}" HorizontalAlignment="Stretch" />
+                        <TextBlock Grid.Row="1" Text="{x:Static res:Strings.MontageEnd}" VerticalAlignment="Center" />
+                        <TextBox x:Name="EndBox" Padding="8,5" Grid.Row="1" Grid.Column="1" Text="{Binding EndText, Mode=OneWay}" AutomationProperties.Name="{x:Static res:Strings.MontageEnd}" />
+                        <Button Grid.Row="1" Grid.Column="2" Classes="btn" Command="{Binding EndHereCommand}" Content="{x:Static res:Strings.MontageEndHere}" ToolTip.Tip="{x:Static res:Strings.MontageEndHereTip}" HorizontalAlignment="Stretch" />
+                      </Grid>
+                      <UniformGrid Rows="1" ColumnSpacing="6" Margin="0,8,0,0" IsVisible="{Binding HasSeveralClips}">
+                        <Button Classes="btn" HorizontalAlignment="Stretch" Command="{Binding MoveLeftCommand}" Content="{x:Static res:Strings.MontageLeft}" ToolTip.Tip="{x:Static res:Strings.MontageLeftTip}" />
+                        <Button Classes="btn" HorizontalAlignment="Stretch" Command="{Binding MoveRightCommand}" Content="{x:Static res:Strings.MontageRight}" ToolTip.Tip="{x:Static res:Strings.MontageRightTip}" />
+                      </UniformGrid>
+                    </StackPanel>
+
+                    <StackPanel>
+                      <TextBlock Classes="h2" Text="{x:Static res:Strings.MontageHow}" Margin="0,0,0,8" />
+                      <ListBox x:Name="HowBox" Classes="seg" ItemsSource="{Binding How.Choices}" SelectedItem="{Binding How.Selected}">
+                        <ListBox.ItemsPanel><ItemsPanelTemplate><c:Segments /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" /></DataTemplate></ListBox.ItemTemplate>
+                      </ListBox>
+                      <TextBlock Classes="hint" Text="{Binding HowHint}" Margin="0,7,0,0" />
+                    </StackPanel>
+
+                    <StackPanel>
+                      <TextBlock Classes="h2" Text="{x:Static res:Strings.MontageResult}" Margin="0,0,0,8" />
+                      <ListBox Classes="seg" ItemsSource="{Binding Result.Choices}" SelectedItem="{Binding Result.Selected}" IsVisible="{Binding HasSeveralClips}" Margin="0,0,0,7">
+                        <ListBox.ItemsPanel><ItemsPanelTemplate><c:Segments /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" /></DataTemplate></ListBox.ItemTemplate>
+                      </ListBox>
+                      <TextBlock Classes="hint" Text="{Binding ResultHint}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="9">
+                      <Grid Classes="fld" ColumnDefinitions="112,*">
+                        <TextBlock Text="{x:Static res:Strings.Format}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Format.Choices}" SelectedItem="{Binding Format.Selected}" />
+                      </Grid>
+                      <StackPanel Spacing="9" IsVisible="{Binding IsEncoded}">
+                        <Grid Classes="fld" ColumnDefinitions="112,*">
+                          <TextBlock Text="{x:Static res:Strings.Quality}" />
+                          <StackPanel Grid.Column="1" Spacing="1">
+                            <Slider Minimum="0" Maximum="18" SmallChange="1" LargeChange="3" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding Quality}" AutomationProperties.Name="{x:Static res:Strings.Quality}" />
+                            <TextBlock Classes="small" FontSize="12.5" Text="{Binding QualityText}" />
+                          </StackPanel>
+                        </Grid>
+                        <Grid Classes="fld" ColumnDefinitions="112,*">
+                          <TextBlock Text="{x:Static res:Strings.FrameSize}" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding Lines.Choices}" SelectedItem="{Binding Lines.Selected}" />
+                        </Grid>
+                        <Grid Classes="fld" ColumnDefinitions="112,*">
+                          <TextBlock Text="{x:Static res:Strings.MontageShape}" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding Shape.Choices}" SelectedItem="{Binding Shape.Selected}" />
+                        </Grid>
+                        <Grid Classes="fld" ColumnDefinitions="112,*">
+                          <TextBlock Text="{x:Static res:Strings.MontageFit}" ToolTip.Tip="{x:Static res:Strings.MontageFitTip}" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding Fit.Choices}" SelectedItem="{Binding Fit.Selected}" ToolTip.Tip="{x:Static res:Strings.MontageFitTip}" />
+                        </Grid>
+                        <Grid Classes="fld" ColumnDefinitions="112,*">
+                          <TextBlock Text="{x:Static res:Strings.FrameRate}" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding FrameRate.Choices}" SelectedItem="{Binding FrameRate.Selected}" />
+                        </Grid>
+                      </StackPanel>
+                      <Grid Classes="fld" ColumnDefinitions="112,*">
+                        <TextBlock Text="{x:Static res:Strings.KindAudio}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Audio.Choices}" SelectedItem="{Binding Audio.Selected}" />
+                      </Grid>
+                      <Grid Classes="fld" ColumnDefinitions="112,*">
+                        <TextBlock Text="{x:Static res:Strings.KindSubtitles}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Subtitles.Choices}" SelectedItem="{Binding Subtitles.Selected}" />
+                      </Grid>
+                    </StackPanel>
+                  </StackPanel>
+
+                  <!-- Эффекты куска -->
+                  <StackPanel IsVisible="{Binding IsEffectsTab}" Spacing="14">
+                    <ListBox Classes="seg parts" ItemsSource="{Binding Part.Choices}" SelectedItem="{Binding Part.Selected}">
+                      <ListBox.ItemsPanel><ItemsPanelTemplate><c:Segments /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice">
+                          <!-- Точка стоит над текстом и не занимает его место. -->
+                          <Panel Height="28">
+                            <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                            <Ellipse Width="5" Height="5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,0,0" IsVisible="{Binding IsMarked}"
+                                     Fill="{Binding $parent[ListBoxItem].Foreground}" />
+                          </Panel>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Переход между кусками -->
+                    <StackPanel IsVisible="{Binding IsTransitionPart}" Spacing="8">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Classes="h2" Text="{Binding JointTitle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <Button Grid.Column="1" Classes="btn" Command="{Binding WatchJointCommand}" IsVisible="{Binding CanChangeTransition}">
+                          <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Classes="s" Kind="Play" /><TextBlock Text="{x:Static res:Strings.MontageJointWatch}" /></StackPanel>
+                        </Button>
+                      </Grid>
+                      <TextBlock Classes="hint" Text="{Binding TransitionHint}" />
+                      <StackPanel IsVisible="{Binding HasTransition}">
+                        <ContentControl Classes="knob" Content="{Binding TransitionLength}" />
+                        <Button Classes="lnk" HorizontalAlignment="Left" Command="{Binding TransitionEverywhereCommand}" Content="{x:Static res:Strings.MontageTransitionAll}" />
+                      </StackPanel>
+                      <ListBox x:Name="TransitionBox" Classes="tiles" ItemsSource="{Binding Transition.Choices}" SelectedItem="{Binding Transition.Selected}" IsVisible="{Binding CanChangeTransition}"
+                               AutomationProperties.Name="{x:Static res:Strings.MontageJoint}" />
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding !IsTransitionPart}">
+                      <TextBlock Classes="h2" Text="{Binding ClipTitle}" />
+                      <TextBlock Classes="small cut" Text="{Binding ClipInfo}" ToolTip.Tip="{Binding ClipInfo}" Margin="0,2,0,0" />
+                    </StackPanel>
+
+                    <!-- Картинка -->
+                    <StackPanel IsVisible="{Binding IsPicturePart}" Spacing="10">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" ToolTip.Tip="{x:Static res:Strings.MontageCompareTip}" Background="Transparent">
+                        <TextBlock Text="{x:Static res:Strings.MontageCompare}" FontSize="13" VerticalAlignment="Center" />
+                        <CheckBox Grid.Column="1" x:Name="CompareBox" Theme="{StaticResource Switch}" IsChecked="{Binding IsCompared}" IsEnabled="{Binding CanCompare}"
+                                  AutomationProperties.Name="{x:Static res:Strings.MontageCompare}" />
+                      </Grid>
+                      <ListBox x:Name="StyleBox" Classes="tiles" ItemsSource="{Binding Style.Choices}" SelectedItem="{Binding Style.Selected}" AutomationProperties.Name="{x:Static res:Strings.MontageStyle}" />
+                      <StackPanel>
+                        <ItemsControl ItemsSource="{Binding PictureKnobs}" />
+                        <Grid Classes="fld" ColumnDefinitions="106,*" Margin="0,6,0,0">
+                          <TextBlock Text="{x:Static res:Strings.MontageTurn}" FontSize="13" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding Turn.Choices}" SelectedItem="{Binding Turn.Selected}" />
+                        </Grid>
+                        <Grid Classes="fld" ColumnDefinitions="106,*" Margin="0,4,0,0">
+                          <TextBlock Text="{x:Static res:Strings.MontageMirror}" FontSize="13" />
+                          <CheckBox Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding IsMirrored}" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.MontageMirror}" />
+                        </Grid>
+                      </StackPanel>
+                    </StackPanel>
+
+                    <!-- Надпись -->
+                    <StackPanel IsVisible="{Binding IsCaptionPart}">
+                      <TextBox x:Name="CaptionBox" Text="{Binding CaptionText}" AcceptsReturn="True" NewLine="&#10;" IsUndoEnabled="False" TextWrapping="Wrap" MinHeight="52" MaxHeight="110"
+                               PlaceholderText="{x:Static res:Strings.MontageCaptionHint}" AutomationProperties.Name="{x:Static res:Strings.MontageCaption}" />
+                      <StackPanel IsVisible="{Binding HasCaption}" Margin="0,6,0,0" Spacing="6">
+                        <Grid Classes="fld" ColumnDefinitions="106,*">
+                          <TextBlock Text="{x:Static res:Strings.MontagePlace}" FontSize="13" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding CaptionPlaces.Choices}" SelectedItem="{Binding CaptionPlaces.Selected}" />
+                        </Grid>
+                        <Grid Classes="fld" ColumnDefinitions="106,*">
+                          <TextBlock Text="{x:Static res:Strings.MontageColor}" FontSize="13" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding CaptionColor.Choices}" SelectedItem="{Binding CaptionColor.Selected}" />
+                        </Grid>
+                        <ContentControl Classes="knob" Content="{Binding CaptionSize}" />
+                      </StackPanel>
+                    </StackPanel>
+
+                    <!-- Скорость и громкость -->
+                    <StackPanel IsVisible="{Binding IsSpeedPart}">
+                      <Grid Classes="fld" ColumnDefinitions="106,*">
+                        <TextBlock Text="{x:Static res:Strings.SubSpeed}" FontSize="13" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Speed.Choices}" SelectedItem="{Binding Speed.Selected}" />
+                      </Grid>
+                      <TextBlock Classes="hint" Text="{Binding SpeedHint}" IsVisible="{Binding IsSpeedChanged}" Margin="0,4,0,2" />
+                      <ContentControl Classes="knob" Content="{Binding Volume}" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <WrapPanel ItemSpacing="16" LineSpacing="6" IsVisible="{Binding !IsTransitionPart}">
+                      <Button Classes="lnk" Command="{Binding EffectsEverywhereCommand}" Content="{x:Static res:Strings.MontageEffectsAll}" IsVisible="{Binding HasSeveralClips}" />
+                      <Button Classes="lnk" Command="{Binding ResetEffectsCommand}" Content="{x:Static res:Strings.MontageReset}" IsVisible="{Binding IsPartChanged}" />
+                    </WrapPanel>
+                  </StackPanel>
+
+                  <!-- Весь ролик -->
+                  <StackPanel IsVisible="{Binding IsWholeTab}" Spacing="18">
+                    <StackPanel>
+                      <TextBlock Classes="h2" Text="{x:Static res:Strings.MontageEnds}" Margin="0,0,0,6" />
+                      <ContentControl Classes="knob" Content="{Binding FadeIn}" />
+                      <ContentControl Classes="knob" Content="{Binding FadeOut}" />
+                      <TextBlock Classes="hint" Text="{x:Static res:Strings.MontageEndsHint}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="h2" Text="{x:Static res:Strings.KindAudio}" Margin="0,0,0,6" />
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <TextBlock Text="{x:Static res:Strings.MontageLoudness}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <CheckBox Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding IsLoudnessEven}" AutomationProperties.Name="{x:Static res:Strings.MontageLoudness}" />
+                      </Grid>
+                      <TextBlock Classes="hint" Text="{x:Static res:Strings.MontageLoudnessHint}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="h2" Text="{x:Static res:Strings.MontageWatermark}" Margin="0,0,0,2" />
+                      <TextBlock Classes="small cut" Text="{Binding WatermarkName}" ToolTip.Tip="{Binding WatermarkName}" Margin="0,0,0,6" />
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Button Classes="btn" Command="{Binding PickWatermarkCommand}" Content="{x:Static res:Strings.MontagePick}" />
+                        <Button Classes="btn" Command="{Binding RemoveWatermarkCommand}" Content="{x:Static res:Strings.Remove}" IsVisible="{Binding HasWatermark}" />
+                      </StackPanel>
+                      <StackPanel IsVisible="{Binding HasWatermark}" Margin="0,8,0,0">
+                        <Grid Classes="fld" ColumnDefinitions="106,*">
+                          <TextBlock Text="{x:Static res:Strings.MontagePlace}" FontSize="13" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding WatermarkPlace.Choices}" SelectedItem="{Binding WatermarkPlace.Selected}" />
+                        </Grid>
+                        <ContentControl Classes="knob" Content="{Binding WatermarkSize}" />
+                        <ContentControl Classes="knob" Content="{Binding WatermarkOpacity}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </StackPanel>
+                </Panel>
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
+        </Grid>
+      </DockPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

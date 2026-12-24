@@ -173,7 +173,6 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
             Refresh();
         };
         ShowDevices();
-        ShowFolder();
         Refresh();
     }
 
@@ -228,6 +227,8 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
 
     public PlayerViewModel Player { get; }
 
+    public AppServices App => _app;
+
     /// <summary>Кадр из фильма, пока просмотр не начали.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsPoster))]
@@ -278,9 +279,6 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
     public partial string SubtitlesHint { get; private set; } = "";
 
     [ObservableProperty]
-    public partial string FolderText { get; private set; } = "";
-
-    [ObservableProperty]
     public partial string TotalText { get; private set; } = "";
 
     [ObservableProperty]
@@ -321,39 +319,20 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            using var slots = new SemaphoreSlim(4);
-            var reading = files.Select(async path =>
-            {
-                await slots.WaitAsync();
-                try
-                {
-                    return await _app.Reader.ReadAsync(path);
-                }
-                catch (Exception e) when (e is MediaReadException or IOException or UnauthorizedAccessException or Win32Exception)
-                {
-                    return null;
-                }
-                finally
-                {
-                    slots.Release();
-                }
-            }).ToList();
-
             FileViewModel? first = null;
             var broken = new List<string>();
-            for (var i = 0; i < files.Count; i++)
+            await foreach (var (path, media) in _app.ReadFilesAsync(files))
             {
-                if (await reading[i] is { } media)
+                if (media is null)
                 {
-                    var file = new FileViewModel(media, this);
-                    Plan(file, 0);
-                    Files.Add(file);
-                    first ??= file;
+                    broken.Add(Path.GetFileName(path));
+                    continue;
                 }
-                else
-                {
-                    broken.Add(Path.GetFileName(files[i]));
-                }
+
+                var file = new FileViewModel(media, this);
+                Plan(file, 0);
+                Files.Add(file);
+                first ??= file;
             }
 
             if (first is not null)
@@ -365,8 +344,7 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
 
             if (broken.Count > 0)
             {
-                var names = broken.Count == 1 ? broken[0] : Texts.Fill(Strings.ExistsMore, broken[0], broken.Count - 1);
-                _app.Show(Texts.Fill(Strings.CannotRead, names));
+                _app.Show(Texts.Fill(Strings.CannotRead, Texts.Names(broken)));
             }
             else if (paths.Any(Directory.Exists))
             {
@@ -382,7 +360,7 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
         }
     }
 
-    private static IEnumerable<string> MediaIn(string folder) => Directory
+    internal static IEnumerable<string> MediaIn(string folder) => Directory
         .EnumerateFiles(folder, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
         .Where(f => MediaExtensions.Contains(Path.GetExtension(f)))
         .Order(StringComparer.CurrentCultureIgnoreCase);
@@ -390,17 +368,7 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task AddFiles()
     {
-        var files = await _app.Storage!.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = Strings.AddFiles,
-            AllowMultiple = true,
-            FileTypeFilter =
-            [
-                new FilePickerFileType(Strings.FilterVideo) { Patterns = [.. MediaExtensions.Select(e => "*" + e)] },
-                new FilePickerFileType(Strings.FilterAll) { Patterns = ["*"] },
-            ],
-        });
-        if (files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() is { Count: > 0 } paths)
+        if (await _app.PickFilesAsync(Strings.AddFiles, Strings.FilterVideo, MediaExtensions) is { Count: > 0 } paths)
         {
             await AddAsync(paths);
         }
@@ -409,7 +377,7 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task AddFolder()
     {
-        if (await PickFolderAsync(Strings.AddFolder) is { } folder)
+        if (await _app.PickFolderAsync(Strings.AddFolder) is { } folder)
         {
             await AddAsync([folder]);
         }
@@ -517,32 +485,6 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void OpenEditor(TrackViewModel track) => TrackOpened?.Invoke(Selected!.Media, track.Source);
 
-    [RelayCommand]
-    private async Task ChangeFolder()
-    {
-        var folders = new[] { _app.Settings.OutputFolder, Environment.GetFolderPath(Environment.SpecialFolder.MyVideos) }
-            .Where(f => !string.IsNullOrEmpty(f)).Distinct();
-        var dialog = new DialogViewModel(Strings.OutputFolder)
-        {
-            Options = new Picker(
-                [new Choice(null, Strings.NextToSource), .. folders.Select(f => new Choice(f, f!))],
-                _app.Settings.OutputFolder),
-        };
-        dialog.With("other", Strings.OtherFolder).With("cancel", Strings.Cancel).With("ok", Strings.Choose, isPrimary: true);
-        var folder = await _app.AskAsync(dialog) switch
-        {
-            "ok" => (string?)dialog.Options.Value,
-            "other" => await PickFolderAsync(Strings.OutputFolder) ?? _app.Settings.OutputFolder,
-            _ => _app.Settings.OutputFolder,
-        };
-        if (folder != _app.Settings.OutputFolder)
-        {
-            _app.Settings.OutputFolder = folder;
-            _app.SaveSettings();
-            ShowFolder();
-        }
-    }
-
     [RelayCommand(CanExecute = nameof(CanQueue))]
     private async Task AddToQueue()
     {
@@ -574,80 +516,26 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
         // До конца проверки видеокарт планы рассчитаны на процессор.
         await _app.Checked;
 
-        var files = Files.Where(f => !f.IsQueued && f.Plan.CanStart).ToList();
-        var names = _app.NamesForQueue(Files.SelectMany(f => f.Media.Files));
-        string Wanted(FileViewModel file) =>
-            OutputNames.Wanted(file.Media.Path, _app.Settings.OutputFolder, ContainerRules.Extension(file.Plan.Container));
-
-        var rule = _app.Settings.IfExists;
-        var skipped = new List<FileViewModel>();
-        var existing = files.Where(f => names.WouldReplace(Wanted(f))).ToList();
-        if (rule == ExistingFile.Ask && existing.Count > 0)
-        {
-            switch (await _app.AskAboutExistingAsync(Path.GetFileName(Wanted(existing[0])), existing.Count))
-            {
-                case null:
-                    return null;
-                case "skip":
-                    skipped = existing;
-                    break;
-                case "replace":
-                    rule = ExistingFile.Replace;
-                    break;
-            }
-        }
-
-        var replace = rule == ExistingFile.Replace;
-        var ready = files.Except(skipped).Where(Files.Contains)
-            .Select(f => (File: f, Path: names.Take(Wanted(f), replace, p => f.Plan.SubtitleFilesFor(p).Select(s => s.Path)))).ToList();
-        if (!await CheckSpaceAsync(ready))
+        var files = Files.Where(f => !f.IsQueued && f.Plan.CanStart)
+            .Select(f => (File: f, Order: new NewJob(
+                f.Plan,
+                OutputNames.Wanted(f.Media.Path, _app.Settings.OutputFolder, ContainerRules.Extension(f.Plan.Container)),
+                f.Name,
+                f.Estimate.Size,
+                f.Image)))
+            .ToList();
+        if (!await _queue.AddAsync([.. files.Select(f => f.Order)], Files.SelectMany(f => f.Media.Files)))
         {
             return null;
         }
 
-        var added = new List<QueueItem>();
-        foreach (var (file, path) in ready)
+        foreach (var (file, order) in files)
         {
-            var item = _app.Queue.Add(file.Plan, path, replace);
-            _queue.SetImage(item, file.Image);
-            file.IsQueued = true;
-            added.Add(item);
+            file.IsQueued |= order.Item is not null;
         }
 
         Refresh();
-        return added;
-    }
-
-    /// <summary>Предупреждает, если готовые файлы не поместятся на диск: лучше узнать об этом до многочасовой работы.</summary>
-    /// <returns>false, если пользователь передумал.</returns>
-    private async Task<bool> CheckSpaceAsync(IReadOnlyList<(FileViewModel File, string Path)> ready)
-    {
-        foreach (var group in ready.GroupBy(r => Path.GetDirectoryName(r.Path)!)
-            .Select(g => (Drive: _app.FindSpace(g.Key), Files: g.ToList()))
-            .Where(g => g.Drive is not null)
-            .GroupBy(g => g.Drive!.Name, g => g))
-        {
-            var drive = group.First().Drive!;
-            var files = group.SelectMany(g => g.Files).ToList();
-            var total = files.Sum(f => f.File.Estimate.Size);
-            var large = files.FirstOrDefault(f => f.File.Estimate.Size > drive.LargestFile);
-            var text = large.File is not null
-                ? Texts.Fill(Strings.SpaceFat32, drive.Name, large.File.Name, Texts.Size(large.File.Estimate.Size))
-                : total > drive.Free ? Texts.Fill(Strings.SpaceShort, drive.Name, Texts.Size(drive.Free), Texts.Size(total)) : null;
-            if (text is not null && await _app.AskAsync(new DialogViewModel(Strings.SpaceTitle) { Message = text }
-                .With("go", Strings.SpaceAnyway).With("cancel", Strings.Cancel, isPrimary: true)) != "go")
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private async Task<string?> PickFolderAsync(string title)
-    {
-        var folders = await _app.Storage!.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title });
-        return folders.Count == 0 ? null : folders[0].TryGetLocalPath();
+        return [.. files.Select(f => f.Order.Item).OfType<QueueItem>()];
     }
 
     private async Task ChooseBitrateAsync(object? value)
@@ -807,7 +695,7 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
         SubtitlesHint = s.Subtitles == SubtitleHandling.Burn && !isLossless ? Strings.SubtitlesBurnHint : Strings.SubtitlesHint;
     }
 
-    private static string QualityName(int quality) => quality switch
+    internal static string QualityName(int quality) => quality switch
     {
         <= 18 => Strings.QualityHigh,
         <= 23 => Strings.QualityGood,
@@ -906,8 +794,6 @@ public sealed partial class ConverterViewModel : ObservableObject, IDisposable
             Device.Choices.Add(choice);
         }
     }
-
-    public void ShowFolder() => FolderText = _app.Settings.OutputFolder ?? Strings.NextToSource;
 
     private async Task LoadImagesAsync()
     {

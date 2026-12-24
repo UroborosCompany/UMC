@@ -26,7 +26,7 @@ public sealed partial class MediaReader(FfmpegTools tools)
         var json = new StringBuilder();
         var result = await ExternalProcess.RunAsync(
             tools.Ffprobe,
-            ["-v", "error", "-of", "json", "-show_format", "-show_streams", FfmpegTools.FileUrl(path)],
+            ["-v", "error", "-of", "json", "-show_format", "-show_streams", "-show_data_hash", "md5", FfmpegTools.FileUrl(path)],
             line => json.AppendLine(line),
             cancellationToken).ConfigureAwait(false);
 
@@ -81,6 +81,7 @@ public sealed partial class MediaReader(FfmpegTools tools)
             Size = size,
             Format = Text(format, "format_name") ?? "",
             Duration = Seconds(format, "duration") ?? tracks.Max(t => t.Duration),
+            StartTime = Moment(format, "start_time"),
             BitRate = bitRate,
             Tracks = tracks,
         };
@@ -130,6 +131,10 @@ public sealed partial class MediaReader(FfmpegTools tools)
                 : null,
             BitDepth = isPicture ? BitDepth(Text(stream, "pix_fmt")) : null,
             IsInterlaced = Text(stream, "field_order") is "tt" or "bb" or "tb" or "bt",
+            Turn = isPicture ? Turn(stream) : 0,
+            ColorSpace = isPicture && Text(stream, "color_space") is not "unknown" and var color ? color : null,
+            ReorderedFrames = (int?)Integer(stream, "has_b_frames") ?? 0,
+            SetupHash = Text(stream, "extradata_hash"),
             // PQ (HDR10, Dolby Vision) и HLG.
             IsHdr = Text(stream, "color_transfer") is "smpte2084" or "arib-std-b67",
             Channels = (int?)Integer(stream, "channels"),
@@ -160,11 +165,14 @@ public sealed partial class MediaReader(FfmpegTools tools)
     }
 
     // Телефон пишет кадр лёжа и добавляет пометку «повернуть на 90°»; ffmpeg поворачивает его сам.
-    private static bool IsSideways(JsonElement stream)
+    private static bool IsSideways(JsonElement stream) => Turn(stream) % 180 != 0;
+
+    private static int Turn(JsonElement stream)
     {
         var sideData = Child(stream, "side_data_list");
         return sideData.ValueKind == JsonValueKind.Array
-            && sideData.EnumerateArray().Any(d => Integer(d, "rotation") is { } angle && angle % 180 != 0);
+            ? (int)(sideData.EnumerateArray().Select(d => Integer(d, "rotation")).FirstOrDefault(a => a is not null) ?? 0)
+            : 0;
     }
 
     private static JsonElement Child(JsonElement parent, string name) =>
@@ -190,6 +198,11 @@ public sealed partial class MediaReader(FfmpegTools tools)
         double.TryParse(Text(parent, name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && value > 0
             ? TimeSpan.FromSeconds(value)
             : null;
+
+    private static TimeSpan Moment(JsonElement parent, string name) =>
+        double.TryParse(Text(parent, name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            ? TimeSpan.FromSeconds(value)
+            : TimeSpan.Zero;
 
     // В MKV длительность дорожки записана тегом вида «00:24:10.123000000»; TimeSpan понимает до 7 знаков.
     private static TimeSpan? TagDuration(JsonElement tags)

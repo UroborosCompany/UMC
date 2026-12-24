@@ -62,6 +62,18 @@ public sealed record MediaTrack
 
     public bool IsHdr { get; init; }
 
+    /// <summary>Поворот, записанный в файле: на столько градусов плеер поворачивает кадр сам.</summary>
+    public int Turn { get; init; }
+
+    /// <summary>Как цвет переведён в яркость и цветность, например «bt709»; null, если в файле не записано.</summary>
+    public string? ColorSpace { get; init; }
+
+    /// <summary>На сколько кадров порядок хранения может отличаться от порядка показа.</summary>
+    public int ReorderedFrames { get; init; }
+
+    /// <summary>Отпечаток настроек кодировщика: дорожки с разными настройками склеить копированием нельзя.</summary>
+    public string? SetupHash { get; init; }
+
     public int? Channels { get; init; }
     public string? ChannelLayout { get; init; }
     public int? SampleRate { get; init; }
@@ -102,6 +114,9 @@ public sealed record MediaInfo
 
     public required long Size { get; init; }
     public TimeSpan? Duration { get; init; }
+
+    /// <summary>Время первого кадра по часам файла. У записей эфира и камер оно не равно нулю.</summary>
+    public TimeSpan StartTime { get; init; }
 
     /// <summary>Общий битрейт файла в битах в секунду.</summary>
     public long? BitRate { get; init; }

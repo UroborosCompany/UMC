@@ -88,6 +88,10 @@ public static class Texts
     /// <summary>«файл», «файла» или «файлов».</summary>
     public static string Files(int count) => Form(Strings.FilesForms, count);
 
+    /// <summary>«Фильм.mkv» или «Фильм.mkv и ещё 2».</summary>
+    public static string Names(IReadOnlyList<string> names) =>
+        names.Count == 1 ? names[0] : Fill(Strings.ExistsMore, names[0], names.Count - 1);
+
     /// <param name="all">Формы через черту: «строка|строки|строк».</param>
     public static string Form(string all, int count)
     {

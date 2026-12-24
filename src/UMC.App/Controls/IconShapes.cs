@@ -72,6 +72,9 @@ public enum IconKind
     Disk,
     Spinner,
     Minus,
+    Scissors,
+    Undo,
+    Redo,
 }
 
 internal enum StrokeKind
@@ -341,6 +344,18 @@ internal static class IconShapes
             [
                 (StrokeKind.Line, "M4.5 10h15a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1 -1.5 1.5h-15a1.5 1.5 0 0 1 -1.5 -1.5v-7.5a1.5 1.5 0 0 1 1.5 -1.5z"),
                 (StrokeKind.Line, "M6.5 17h7M12 2.5v9M8.5 8 12 11.5 15.5 8"),
+            ],
+            [IconKind.Scissors] =
+            [
+                (StrokeKind.Line, "M8.7 6.5a2.7 2.7 0 1 1-5.4 0a2.7 2.7 0 1 1 5.4 0zM8.7 17.5a2.7 2.7 0 1 1-5.4 0a2.7 2.7 0 1 1 5.4 0zM8.3 8L20 17.5M8.3 16L20 6.5"),
+            ],
+            [IconKind.Undo] =
+            [
+                (StrokeKind.Line, "M4 9.5h10a5.5 5.5 0 0 1 0 11H8M8 5L3.5 9.5L8 14"),
+            ],
+            [IconKind.Redo] =
+            [
+                (StrokeKind.Line, "M20 9.5H10a5.5 5.5 0 0 0 0 11h6M16 5l4.5 4.5L16 14"),
             ],
             [IconKind.Again] =
             [

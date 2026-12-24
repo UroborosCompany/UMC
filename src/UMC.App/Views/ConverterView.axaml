@@ -170,8 +170,8 @@
         </StackPanel>
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" HorizontalAlignment="Left" Margin="0,0,16,0">
           <c:Icon Classes="dim" Kind="Folder" />
-          <TextBlock Grid.Column="1" Classes="cut" MaxWidth="360" Text="{Binding FolderText}" VerticalAlignment="Center" ToolTip.Tip="{Binding FolderText}" />
-          <Button Grid.Column="2" Classes="lnk" Command="{Binding ChangeFolderCommand}" Content="{x:Static res:Strings.Change}" />
+          <TextBlock Grid.Column="1" Classes="cut" MaxWidth="360" Text="{Binding App.FolderText}" VerticalAlignment="Center" ToolTip.Tip="{Binding App.FolderText}" />
+          <Button Grid.Column="2" Classes="lnk" Command="{Binding App.ChangeFolderCommand}" Content="{x:Static res:Strings.Change}" />
         </Grid>
       </DockPanel>
     </Border>

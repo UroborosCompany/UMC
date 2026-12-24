@@ -95,34 +95,18 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Сочетания клавиш редактора субтитров работают, где бы ни был фокус.</summary>
+    /// <summary>Сочетания клавиш редактора субтитров и монтажа работают, где бы ни был фокус.</summary>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled || Model is not { IsSubtitles: true, App.Dialog: null, Subtitles: var subtitles })
+        if (e.Handled || Model is not { App.Dialog: null } model)
         {
             return;
         }
 
-        ICommand? command = (e.KeyModifiers, e.Key) switch
-        {
-            (KeyModifiers.Control, Key.N) => subtitles.NewCommand,
-            (KeyModifiers.Control, Key.O) => subtitles.OpenCommand,
-            (KeyModifiers.Control, Key.S) => subtitles.SaveCommand,
-            (KeyModifiers.Control | KeyModifiers.Shift, Key.S) => subtitles.SaveAsCommand,
-            (KeyModifiers.Control, Key.Z) => subtitles.UndoCommand,
-            (KeyModifiers.Control, Key.Y) or (KeyModifiers.Control | KeyModifiers.Shift, Key.Z) => subtitles.RedoCommand,
-            (KeyModifiers.Control, Key.F) => subtitles.FindCommand,
-            (KeyModifiers.Control | KeyModifiers.Shift, Key.F) => subtitles.FixCommand,
-            (KeyModifiers.Control, Key.H) => subtitles.ReplaceCommand,
-            (KeyModifiers.Control, Key.I) => subtitles.ItalicCommand,
-            (KeyModifiers.None, Key.Insert) when e.Source is not TextBox => subtitles.AddLineCommand,
-            (KeyModifiers.None, Key.Delete) when e.Source is not TextBox => subtitles.DeleteLineCommand,
-            (KeyModifiers.None, Key.Escape) when subtitles.Wave.Range is not null => subtitles.ClearRangeCommand,
-            (KeyModifiers.None, Key.F1) => subtitles.ShowKeysCommand,
-            (KeyModifiers.None, Key.F2) => subtitles.ToggleTextCommand,
-            _ => null,
-        };
+        var command = model.IsSubtitles ? SubtitlesKey(model.Subtitles, e)
+            : model.IsMontage ? MontageKey(model.Montage, e)
+            : null;
         if (command?.CanExecute(null) == true)
         {
             command.Execute(null);
@@ -130,19 +114,55 @@ public partial class MainWindow : Window
         }
     }
 
+    private static ICommand? MontageKey(MontageViewModel montage, KeyEventArgs e) => (e.KeyModifiers, e.Key) switch
+    {
+        (KeyModifiers.Control, Key.O) => montage.AddFilesCommand,
+        (KeyModifiers.Control, Key.Z) => montage.UndoCommand,
+        (KeyModifiers.Control, Key.Y) or (KeyModifiers.Control | KeyModifiers.Shift, Key.Z) => montage.RedoCommand,
+        // Буквы нужны и для набора надписи.
+        (KeyModifiers.None, _) when e.Source is TextBox => null,
+        (KeyModifiers.None, Key.S) => montage.CutCommand,
+        (KeyModifiers.None, Key.I) => montage.StartHereCommand,
+        (KeyModifiers.None, Key.O) => montage.EndHereCommand,
+        (KeyModifiers.None, Key.Delete) => montage.DeleteCommand,
+        (KeyModifiers.None, Key.Left) => montage.StepBackCommand,
+        (KeyModifiers.None, Key.Right) => montage.StepForwardCommand,
+        _ => null,
+    };
+
+    private static ICommand? SubtitlesKey(SubtitlesViewModel subtitles, KeyEventArgs e) => (e.KeyModifiers, e.Key) switch
+    {
+        (KeyModifiers.Control, Key.N) => subtitles.NewCommand,
+        (KeyModifiers.Control, Key.O) => subtitles.OpenCommand,
+        (KeyModifiers.Control, Key.S) => subtitles.SaveCommand,
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.S) => subtitles.SaveAsCommand,
+        (KeyModifiers.Control, Key.Z) => subtitles.UndoCommand,
+        (KeyModifiers.Control, Key.Y) or (KeyModifiers.Control | KeyModifiers.Shift, Key.Z) => subtitles.RedoCommand,
+        (KeyModifiers.Control, Key.F) => subtitles.FindCommand,
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.F) => subtitles.FixCommand,
+        (KeyModifiers.Control, Key.H) => subtitles.ReplaceCommand,
+        (KeyModifiers.Control, Key.I) => subtitles.ItalicCommand,
+        (KeyModifiers.None, Key.Insert) when e.Source is not TextBox => subtitles.AddLineCommand,
+        (KeyModifiers.None, Key.Delete) when e.Source is not TextBox => subtitles.DeleteLineCommand,
+        (KeyModifiers.None, Key.Escape) when subtitles.Wave.Range is not null => subtitles.ClearRangeCommand,
+        (KeyModifiers.None, Key.F1) => subtitles.ShowKeysCommand,
+        (KeyModifiers.None, Key.F2) => subtitles.ToggleTextCommand,
+        _ => null,
+    };
+
     /// <summary>
     /// Клавиши плеера важнее того, что под фокусом: пробел не должен снова нажимать кнопку, а F10 — открывать меню.
     /// </summary>
     private void OnPlayerKey(object? sender, KeyEventArgs e)
     {
-        if (Model is not { App.Dialog: null, Player: var player } model || !(model.IsSubtitles || model.IsConverter))
+        if (Model is not { App.Dialog: null, Player: var player } model || !(model.IsSubtitles || model.IsConverter || model.IsMontage))
         {
             return;
         }
 
-        // В конвертере пробел ещё и нажимает кнопки, и отмечает дорожки.
-        var isPlayerSpace = player.IsFullScreen || (e.Source is not (TextBox or ComboBox or ComboBoxItem or MenuItem)
-            && (model.IsSubtitles || e.Source is not Button));
+        // В конвертере пробел ещё и нажимает кнопки, и отмечает дорожки. В монтаже после щелчка по кнопке он снова включает видео.
+        var isPlayerSpace = player.IsFullScreen || (e.Source is not (TextBox or ComboBox or ComboBoxItem or MenuItem or CheckBox)
+            && (!model.IsConverter || e.Source is not Button));
         var subtitles = model.IsSubtitles ? model.Subtitles : null;
         ICommand? command = (e.KeyModifiers, e.Key) switch
         {

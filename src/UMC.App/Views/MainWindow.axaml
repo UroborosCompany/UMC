@@ -122,6 +122,16 @@
               </StackPanel>
             </Panel>
           </Button>
+          <Button DockPanel.Dock="Top" Classes="rail" Classes.current="{Binding IsMontage}"
+                  Command="{Binding GoCommand}" CommandParameter="{x:Static s:Section.Montage}">
+            <Panel>
+              <Border Classes="mark" />
+              <StackPanel VerticalAlignment="Center" Spacing="4">
+                <c:Icon Kind="Scissors" />
+                <TextBlock Text="{x:Static res:Strings.MontageTitle}" />
+              </StackPanel>
+            </Panel>
+          </Button>
           <Button DockPanel.Dock="Top" Classes="rail" Classes.current="{Binding IsQueue}"
                   Command="{Binding GoCommand}" CommandParameter="{x:Static s:Section.Queue}">
             <Panel>
@@ -184,6 +194,7 @@
             </Border>
             <Panel>
               <v:ConverterView DataContext="{Binding Converter}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsConverter}" />
+              <v:MontageView DataContext="{Binding Montage}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsMontage}" />
               <v:QueueView DataContext="{Binding Queue}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsQueue}" />
               <v:SettingsView DataContext="{Binding Settings}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsSettings}" />
               <v:SubtitlesView x:Name="Editor" DataContext="{Binding Subtitles}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsSubtitles}" />

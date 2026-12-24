@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using UMC.App.Resources;
 using UMC.App.Services;
 using UMC.Core.Media;
+using UMC.Core.Montages;
 using UMC.Core.Playback;
 
 namespace UMC.App.ViewModels;
@@ -48,7 +49,9 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
 
     public MediaInfo? Media => _player.Media;
     public MediaTrack? Audio => _player.Audio;
-    public bool HasMedia => Media is not null;
+
+    /// <summary>Открыто видео или ролик из кусков.</summary>
+    public bool HasMedia => _player.IsOpen;
     public bool HoldsFile => _player.HoldsFile;
     public string FileName => Media is { } media ? Path.GetFileName(media.Path) : "";
     public VideoFrame? Frame => _player.Frame;
@@ -131,6 +134,22 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         }
 
         FrameChanged?.Invoke();
+        Watch();
+    }
+
+    /// <summary>Показывает ролик из кусков, в том числе после каждой правки. Пустой закрывает плеер.</summary>
+    /// <param name="position">Место в ролике в секундах.</param>
+    /// <param name="isCompared">Показать слева кадр без эффектов.</param>
+    public void Open(Montage montage, MontageFormat format, double position, bool isCompared = false)
+    {
+        _player.Open(montage, format, TimeSpan.FromSeconds(Math.Max(0, position)), isCompared);
+        RefreshMedia();
+        SetPosition(_player.Position.TotalSeconds);
+        if (Frame is null)
+        {
+            FrameChanged?.Invoke();
+        }
+
         Watch();
     }
 

@@ -738,4 +738,161 @@
   <data name="UpdateNotDone" xml:space="preserve"><value>The update failed. The previous version is still here</value></data>
   <data name="UpdateAtStart" xml:space="preserve"><value>Check for updates at start</value></data>
   <data name="UpdateAtStartHint" xml:space="preserve"><value>The program will ask GitHub about a new version</value></data>
+  <data name="MontageTitle" xml:space="preserve"><value>Montage</value></data>
+  <data name="MontageEmpty" xml:space="preserve"><value>Trim one, join several.</value></data>
+  <data name="MontageAdded" xml:space="preserve"><value>Added to the end: {0}</value></data>
+  <data name="MontageNoVideo" xml:space="preserve"><value>{0}: there is no video to edit</value></data>
+  <data name="MontageTabCut" xml:space="preserve"><value>Trim</value></data>
+  <data name="MontageTabEffects" xml:space="preserve"><value>Effects</value></data>
+  <data name="MontageTabWhole" xml:space="preserve"><value>Whole video</value></data>
+  <data name="MontageCut" xml:space="preserve"><value>Cut</value></data>
+  <data name="MontageCutTip" xml:space="preserve"><value>Cut at the pointer (S)</value></data>
+  <data name="MontageCannotCut" xml:space="preserve"><value>Put the pointer inside a piece: there is nothing to cut at the very edge</value></data>
+  <data name="MontageDelete" xml:space="preserve"><value>Delete piece</value></data>
+  <data name="MontageDeleteTip" xml:space="preserve"><value>Delete the selected piece (Del)</value></data>
+  <data name="MontageUndoTip" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
+  <data name="MontageRedoTip" xml:space="preserve"><value>Redo (Ctrl+Y)</value></data>
+  <data name="MontageTrack" xml:space="preserve"><value>Track with video pieces</value></data>
+  <data name="MontageScale" xml:space="preserve"><value>Zoom</value></data>
+  <data name="MontageScaleTip" xml:space="preserve"><value>Track zoom (Ctrl and mouse wheel)</value></data>
+  <data name="MontageBackTip" xml:space="preserve"><value>One frame back (←)</value></data>
+  <data name="MontageForwardTip" xml:space="preserve"><value>One frame forward (→)</value></data>
+  <data name="MontageClipTitle" xml:space="preserve"><value>Piece {0} of {1}</value></data>
+  <data name="MontageClipForms" xml:space="preserve"><value>piece|pieces</value></data>
+  <data name="MontageAbout" xml:space="preserve"><value>about {0}</value></data>
+  <data name="MontageStart" xml:space="preserve"><value>Start</value></data>
+  <data name="MontageEnd" xml:space="preserve"><value>End</value></data>
+  <data name="MontageStartHere" xml:space="preserve"><value>From here</value></data>
+  <data name="MontageStartHereTip" xml:space="preserve"><value>Start the piece at the pointer (I)</value></data>
+  <data name="MontageEndHere" xml:space="preserve"><value>To here</value></data>
+  <data name="MontageEndHereTip" xml:space="preserve"><value>End the piece at the pointer (O)</value></data>
+  <data name="MontageLeft" xml:space="preserve"><value>Earlier</value></data>
+  <data name="MontageLeftTip" xml:space="preserve"><value>Swap with the previous piece</value></data>
+  <data name="MontageRight" xml:space="preserve"><value>Later</value></data>
+  <data name="MontageRightTip" xml:space="preserve"><value>Swap with the next piece</value></data>
+  <data name="MontageHow" xml:space="preserve"><value>How to cut</value></data>
+  <data name="MontageCopy" xml:space="preserve"><value>Lossless</value></data>
+  <data name="MontageExact" xml:space="preserve"><value>Exact</value></data>
+  <data name="MontageCopyHint" xml:space="preserve"><value>The video is copied. A piece can start only at a key frame: they are marked with dashed lines.</value></data>
+  <data name="MontageExactHint" xml:space="preserve"><value>Cuts at the exact frame. The video is encoded again.</value></data>
+  <data name="MontageCannotCopy" xml:space="preserve"><value>Lossless is not possible: {0}. The video is encoded again.</value></data>
+  <data name="MontageWhyEffects" xml:space="preserve"><value>effects, transitions or speed are used</value></data>
+  <data name="MontageWhyCodec" xml:space="preserve"><value>the videos have different codecs</value></data>
+  <data name="MontageWhySize" xml:space="preserve"><value>the videos have different frame sizes</value></data>
+  <data name="MontageWhyRate" xml:space="preserve"><value>the videos have different frame rates</value></data>
+  <data name="MontageWhyPicture" xml:space="preserve"><value>the videos were recorded with different settings</value></data>
+  <data name="MontageWhyAudio" xml:space="preserve"><value>the videos have different audio</value></data>
+  <data name="MontageWhyFormat" xml:space="preserve"><value>{0} does not accept this video or audio</value></data>
+  <data name="MontageResult" xml:space="preserve"><value>Result</value></data>
+  <data name="MontageOneFile" xml:space="preserve"><value>One file</value></data>
+  <data name="MontageManyFiles" xml:space="preserve"><value>Each piece separately</value></data>
+  <data name="MontageSuffix" xml:space="preserve"><value>montage</value></data>
+  <data name="MontageNames" xml:space="preserve"><value>{0} … {1}</value></data>
+  <data name="MontageAsFirst" xml:space="preserve"><value>Same as the first</value></data>
+  <data name="MontageLikeFirst" xml:space="preserve"><value>Same as the first: {0}</value></data>
+  <data name="MontageLikeSource" xml:space="preserve"><value>Same as source: {0}</value></data>
+  <data name="MontageShape" xml:space="preserve"><value>Frame shape</value></data>
+  <data name="MontageFit" xml:space="preserve"><value>Other shapes</value></data>
+  <data name="MontageFitTip" xml:space="preserve"><value>What to do with a video whose shape differs from the result</value></data>
+  <data name="MontageFitBars" xml:space="preserve"><value>Black bars</value></data>
+  <data name="MontageFitFill" xml:space="preserve"><value>Crop the edges</value></data>
+  <data name="MontageFitBlur" xml:space="preserve"><value>Blurred bars</value></data>
+  <data name="MontageAudioAll" xml:space="preserve"><value>All tracks</value></data>
+  <data name="MontageAudioMain" xml:space="preserve"><value>Main track only</value></data>
+  <data name="MontageAudioNone" xml:space="preserve"><value>No audio</value></data>
+  <data name="MontageSubtitlesKeep" xml:space="preserve"><value>Keep</value></data>
+  <data name="MontageSubtitlesDrop" xml:space="preserve"><value>Leave out</value></data>
+  <data name="MontageSayShift" xml:space="preserve"><value>**The video is copied as is.** The start of {0} will move back by {1} s at most. Ready in about {2}.</value></data>
+  <data name="MontageShiftForms" xml:space="preserve"><value>the piece|the pieces</value></data>
+  <data name="MontageSayExact" xml:space="preserve"><value>**The video is encoded again.** The pieces start and end exactly, ready in about {0}.</value></data>
+  <data name="MontageSayForced" xml:space="preserve"><value>**The video is encoded again: {0}.** Ready in about {1}.</value></data>
+  <data name="MontageSayMixed" xml:space="preserve"><value>**{0} of {1} are encoded again.** The other pieces are copied as is, ready in about {2}.</value></data>
+  <data name="MontageSnap" xml:space="preserve"><value>Move now</value></data>
+  <data name="MontageSnapTip" xml:space="preserve"><value>Put the starts where they will be in the finished file</value></data>
+  <data name="MontageLength" xml:space="preserve"><value>Length</value></data>
+  <data name="MontageTransitionSeparate" xml:space="preserve"><value>Each piece is saved separately, so there are no transitions.</value></data>
+  <data name="MontageTransitionAll" xml:space="preserve"><value>Use between all pieces</value></data>
+  <data name="TransitionCut" xml:space="preserve"><value>No transition</value></data>
+  <data name="TransitionFade" xml:space="preserve"><value>Crossfade</value></data>
+  <data name="TransitionBlack" xml:space="preserve"><value>Through black</value></data>
+  <data name="TransitionWhite" xml:space="preserve"><value>Through white</value></data>
+  <data name="TransitionDissolve" xml:space="preserve"><value>Dissolve</value></data>
+  <data name="TransitionWipeLeft" xml:space="preserve"><value>Wipe left</value></data>
+  <data name="TransitionWipeRight" xml:space="preserve"><value>Wipe right</value></data>
+  <data name="TransitionSlideLeft" xml:space="preserve"><value>Slide left</value></data>
+  <data name="TransitionSlideRight" xml:space="preserve"><value>Slide right</value></data>
+  <data name="TransitionSlideUp" xml:space="preserve"><value>Slide up</value></data>
+  <data name="TransitionCircleOpen" xml:space="preserve"><value>Circle opens</value></data>
+  <data name="TransitionCircleClose" xml:space="preserve"><value>Circle closes</value></data>
+  <data name="TransitionZoom" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="TransitionPixelize" xml:space="preserve"><value>Pixels</value></data>
+  <data name="TransitionRadial" xml:space="preserve"><value>Clock wipe</value></data>
+  <data name="TransitionBlur" xml:space="preserve"><value>Blur</value></data>
+  <data name="MontagePicture" xml:space="preserve"><value>Picture</value></data>
+  <data name="MontageZoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="MontageBrightness" xml:space="preserve"><value>Brightness</value></data>
+  <data name="MontageContrast" xml:space="preserve"><value>Contrast</value></data>
+  <data name="MontageSaturation" xml:space="preserve"><value>Saturation</value></data>
+  <data name="MontageSharpness" xml:space="preserve"><value>Sharpness</value></data>
+  <data name="MontageDenoise" xml:space="preserve"><value>Noise removal</value></data>
+  <data name="MontageTurn" xml:space="preserve"><value>Rotate</value></data>
+  <data name="MontageTurnNone" xml:space="preserve"><value>Do not rotate</value></data>
+  <data name="MontageTurnRight" xml:space="preserve"><value>90° right</value></data>
+  <data name="MontageTurnOver" xml:space="preserve"><value>180°</value></data>
+  <data name="MontageTurnLeft" xml:space="preserve"><value>90° left</value></data>
+  <data name="MontageMirror" xml:space="preserve"><value>Mirror</value></data>
+  <data name="MontageStyle" xml:space="preserve"><value>Style</value></data>
+  <data name="MontageStyleNone" xml:space="preserve"><value>None</value></data>
+  <data name="MontageStyleGray" xml:space="preserve"><value>Black and white</value></data>
+  <data name="MontageStyleSepia" xml:space="preserve"><value>Sepia</value></data>
+  <data name="MontageStyleWarm" xml:space="preserve"><value>Warmer</value></data>
+  <data name="MontageStyleCold" xml:space="preserve"><value>Colder</value></data>
+  <data name="MontageStyleVivid" xml:space="preserve"><value>Vivid</value></data>
+  <data name="MontageStyleFilm" xml:space="preserve"><value>Film</value></data>
+  <data name="MontageStyleVignette" xml:space="preserve"><value>Dark edges</value></data>
+  <data name="MontageCaption" xml:space="preserve"><value>Caption</value></data>
+  <data name="MontageCaptionHint" xml:space="preserve"><value>Text over the video</value></data>
+  <data name="MontagePlace" xml:space="preserve"><value>Place</value></data>
+  <data name="MontageColor" xml:space="preserve"><value>Colour</value></data>
+  <data name="MontageSize" xml:space="preserve"><value>Size</value></data>
+  <data name="MontageOpacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="MontageBottom" xml:space="preserve"><value>Bottom</value></data>
+  <data name="MontageCenter" xml:space="preserve"><value>Centre</value></data>
+  <data name="MontageTop" xml:space="preserve"><value>Top</value></data>
+  <data name="MontageBottomLeft" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="MontageBottomRight" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="MontageTopLeft" xml:space="preserve"><value>Top left</value></data>
+  <data name="MontageTopRight" xml:space="preserve"><value>Top right</value></data>
+  <data name="MontageWhite" xml:space="preserve"><value>White</value></data>
+  <data name="MontageYellow" xml:space="preserve"><value>Yellow</value></data>
+  <data name="MontageRed" xml:space="preserve"><value>Red</value></data>
+  <data name="MontageGreen" xml:space="preserve"><value>Green</value></data>
+  <data name="MontageBlue" xml:space="preserve"><value>Light blue</value></data>
+  <data name="MontageBlack" xml:space="preserve"><value>Black</value></data>
+  <data name="MontageEffectsAll" xml:space="preserve"><value>Use for all pieces</value></data>
+  <data name="MontageReset" xml:space="preserve"><value>Reset</value></data>
+  <data name="MontageSpeedHint" xml:space="preserve"><value>The piece will take {0} instead of {1}.</value></data>
+  <data name="MontageDoneEverywhere" xml:space="preserve"><value>Done for all pieces</value></data>
+  <data name="MontageEnds" xml:space="preserve"><value>Start and end</value></data>
+  <data name="MontageEndsHint" xml:space="preserve"><value>The video fades in from black and out to black, and so does the sound.</value></data>
+  <data name="MontageFadeIn" xml:space="preserve"><value>Fade in</value></data>
+  <data name="MontageFadeOut" xml:space="preserve"><value>Fade out</value></data>
+  <data name="MontageFadeNone" xml:space="preserve"><value>none</value></data>
+  <data name="MontageLoudness" xml:space="preserve"><value>Even out loudness</value></data>
+  <data name="MontageLoudnessHint" xml:space="preserve"><value>Brings the loudness to the usual level of video services: −16 LUFS. Heard only in the finished file.</value></data>
+  <data name="MontageWatermark" xml:space="preserve"><value>Picture over the video</value></data>
+  <data name="MontageNoWatermark" xml:space="preserve"><value>A logo, for example</value></data>
+  <data name="MontagePick" xml:space="preserve"><value>Choose a picture</value></data>
+  <data name="MontagePictures" xml:space="preserve"><value>Pictures</value></data>
+  <data name="MontageLeave" xml:space="preserve"><value>The montage has not been sent to the queue and will be lost.</value></data>
+  <data name="MontageLeaveOk" xml:space="preserve"><value>Close without saving</value></data>
+  <data name="MontageJoint" xml:space="preserve"><value>Transition</value></data>
+  <data name="MontageJointTitle" xml:space="preserve"><value>Between pieces {0} and {1}</value></data>
+  <data name="MontageTransitionHint" xml:space="preserve"><value>Point at a picture to see the transition move. Click to use it and watch it in the player.</value></data>
+  <data name="MontageTransitionNone" xml:space="preserve"><value>A transition goes between two pieces. Cut the video or add another one.</value></data>
+  <data name="MontageJointWatch" xml:space="preserve"><value>Watch</value></data>
+  <data name="MontageCompare" xml:space="preserve"><value>Compare before and after</value></data>
+  <data name="MontageCompareTip" xml:space="preserve"><value>The left side of the player shows the video without effects, the right side with them</value></data>
+  <data name="MontageBefore" xml:space="preserve"><value>Before</value></data>
+  <data name="MontageAfter" xml:space="preserve"><value>After</value></data>
 </root>

@@ -50,6 +50,16 @@ public sealed partial class MeterViewModel(VideoDevice device) : ObservableObjec
     }
 }
 
+/// <summary>Задача, которую просят поставить в очередь.</summary>
+/// <param name="Wanted">Желаемое имя готового файла.</param>
+/// <param name="Name">Как назвать задачу в вопросе о свободном месте.</param>
+/// <param name="Size">Примерный размер готового файла.</param>
+public sealed record NewJob(ConversionPlan Plan, string Wanted, string Name, long Size, Bitmap? Image)
+{
+    /// <summary>Место в очереди; null, если пользователь решил пропустить этот файл.</summary>
+    public QueueItem? Item { get; set; }
+}
+
 public sealed partial class QueueViewModel : ObservableObject, IDisposable
 {
     private static readonly TimeSpan FrameEvery = TimeSpan.FromSeconds(6);
@@ -193,6 +203,70 @@ public sealed partial class QueueViewModel : ObservableObject, IDisposable
 
     public string PauseText => !IsPaused ? Strings.Pause : _jobs.Any(j => j.IsRunning) ? Strings.Resume : Strings.StartQueue;
     public IconKind PauseIcon => IsPaused ? IconKind.Play : IconKind.Pause;
+
+    /// <summary>Ставит задачи в очередь. Если такие файлы уже есть или на диске мало места, сначала спрашивает.</summary>
+    /// <param name="sources">Другие файлы, которые нельзя заменять.</param>
+    /// <returns>false, если пользователь передумал.</returns>
+    public async Task<bool> AddAsync(IReadOnlyList<NewJob> jobs, IEnumerable<string> sources)
+    {
+        var names = _app.NamesForQueue(sources);
+        var rule = _app.Settings.IfExists;
+        var existing = jobs.Where(j => names.WouldReplace(j.Wanted)).ToList();
+        if (rule == ExistingFile.Ask && existing.Count > 0)
+        {
+            switch (await _app.AskAboutExistingAsync(Path.GetFileName(existing[0].Wanted), existing.Count))
+            {
+                case null:
+                    return false;
+                case "skip":
+                    jobs = [.. jobs.Except(existing)];
+                    break;
+                case "replace":
+                    rule = ExistingFile.Replace;
+                    break;
+            }
+        }
+
+        var replace = rule == ExistingFile.Replace;
+        var ready = jobs.Select(j => (Job: j, Path: names.Take(j.Wanted, replace, p => j.Plan.SubtitleFilesFor(p).Select(s => s.Path)))).ToList();
+        if (!await CheckSpaceAsync(ready))
+        {
+            return false;
+        }
+
+        foreach (var (job, path) in ready)
+        {
+            job.Item = _queue.Add(job.Plan, path, replace);
+            Find(job.Item).Image = job.Image;
+        }
+
+        return true;
+    }
+
+    /// <summary>Предупреждает, если готовые файлы не поместятся на диск: лучше узнать об этом до многочасовой работы.</summary>
+    /// <returns>false, если пользователь передумал.</returns>
+    private async Task<bool> CheckSpaceAsync(IReadOnlyList<(NewJob Job, string Path)> ready)
+    {
+        foreach (var group in ready.GroupBy(r => Path.GetDirectoryName(r.Path)!)
+            .Select(g => (Drive: _app.FindSpace(g.Key), Jobs: g.Select(r => r.Job).ToList()))
+            .Where(g => g.Drive is not null)
+            .GroupBy(g => g.Drive!.Name, g => g))
+        {
+            var drive = group.First().Drive!;
+            var jobs = group.SelectMany(g => g.Jobs).ToList();
+            var total = jobs.Sum(j => j.Size);
+            var text = jobs.Find(j => j.Size > drive.LargestFile) is { } large
+                ? Texts.Fill(Strings.SpaceFat32, drive.Name, large.Name, Texts.Size(large.Size))
+                : total > drive.Free ? Texts.Fill(Strings.SpaceShort, drive.Name, Texts.Size(drive.Free), Texts.Size(total)) : null;
+            if (text is not null && await _app.AskAsync(new DialogViewModel(Strings.SpaceTitle) { Message = text }
+                .With("go", Strings.SpaceAnyway).With("cancel", Strings.Cancel, isPrimary: true)) != "go")
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     public void SetImage(QueueItem item, Bitmap? image) => Find(item).Image = image;
 
@@ -360,7 +434,8 @@ public sealed partial class QueueViewModel : ObservableObject, IDisposable
         }
 
         job.Update();
-        if (item.State == QueueItemState.Done && item.Plan.Tracks.FirstOrDefault(t => t.Plan is EncodeVideo) is { } track)
+        // Монтаж не в счёт: эффекты и переходы замедляют кодирование.
+        if (item is { State: QueueItemState.Done, Plan.Montage: null } && item.Plan.Tracks.FirstOrDefault(t => t.Plan is EncodeVideo) is { } track)
         {
             // Настоящая скорость этого компьютера сделает следующие оценки точнее.
             var video = (EncodeVideo)track.Plan!;
@@ -487,7 +562,15 @@ public sealed partial class QueueViewModel : ObservableObject, IDisposable
 
         _isGrabbing = true;
         var job = running[_nextFrame++ % running.Count];
-        if (await _app.FrameAsync(job.Item.Plan.Source, job.Item.Progress!.Position, 480) is { } frame)
+        var (media, position) = (job.Item.Plan.Source, job.Item.Progress!.Position);
+        if (job.Item.Plan.Montage is { } montage)
+        {
+            // Ролик ещё не готов: показываем то место исходного видео, до которого дошла работа.
+            (var clip, position) = montage.At(position);
+            media = montage.Clips[clip].Source;
+        }
+
+        if (await _app.FrameAsync(media, position, 480) is { } frame)
         {
             job.Image = frame;
         }

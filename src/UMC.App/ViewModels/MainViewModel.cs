@@ -20,9 +20,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         App = app;
         Queue = new QueueViewModel(app);
         Converter = new ConverterViewModel(app, Queue);
+        Montage = new MontageViewModel(app, Queue);
         Settings = new SettingsViewModel(app, Converter, applyTheme);
         Subtitles = new SubtitlesViewModel(app, Queue);
-        Update = new UpdateViewModel(app, () => app.Dialog is not null || Subtitles.IsChanged || Queue.HasUnfinished || Converter.Files.Count > 0);
+        Update = new UpdateViewModel(app, () => app.Dialog is not null || Subtitles.IsChanged || Montage.HasClips || Queue.HasUnfinished || Converter.Files.Count > 0);
         Settings.Update = Update;
         Converter.TrackOpened += (media, track) =>
         {
@@ -45,6 +46,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             }
         };
         Converter.Player.PropertyChanged += OnPlayerChanged;
+        Montage.Player.PropertyChanged += OnPlayerChanged;
         Subtitles.Player.PropertyChanged += OnPlayerChanged;
         Queue.Ended += job =>
         {
@@ -61,23 +63,25 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public AppServices App { get; }
     public ConverterViewModel Converter { get; }
+    public MontageViewModel Montage { get; }
     public QueueViewModel Queue { get; }
     public SettingsViewModel Settings { get; }
     public SubtitlesViewModel Subtitles { get; }
     public UpdateViewModel Update { get; }
 
     /// <summary>Плеер раздела, который сейчас открыт.</summary>
-    public PlayerViewModel Player => IsSubtitles ? Subtitles.Player : Converter.Player;
+    public PlayerViewModel Player => IsSubtitles ? Subtitles.Player : IsMontage ? Montage.Player : Converter.Player;
 
     public bool IsFullScreen => Player.IsFullScreen;
 
     public string Title => IsSubtitles ? $"{Subtitles.Title} – {AppInfo.Name}" : AppInfo.Name;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsConverter), nameof(IsQueue), nameof(IsSubtitles), nameof(IsSettings), nameof(Title), nameof(Player))]
+    [NotifyPropertyChangedFor(nameof(IsConverter), nameof(IsMontage), nameof(IsQueue), nameof(IsSubtitles), nameof(IsSettings), nameof(Title), nameof(Player))]
     public partial Section Section { get; set; }
 
     public bool IsConverter => Section == Section.Converter;
+    public bool IsMontage => Section == Section.Montage;
     public bool IsQueue => Section == Section.Queue;
     public bool IsSubtitles => Section == Section.Subtitles;
     public bool IsSettings => Section == Section.Settings;
@@ -99,6 +103,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             Converter.Player.Release();
         }
 
+        if (value != Section.Montage)
+        {
+            Montage.Player.Release();
+        }
+
         Player.RefreshVolume();
     }
 
@@ -111,7 +120,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Раскладывает брошенные в окно файлы: субтитры — в редактор, остальное — в конвертер.
+    /// Раскладывает брошенные в окно файлы: субтитры — в редактор, остальное — в конвертер или в монтаж, если он открыт.
     /// Одно видео, брошенное на редактор, откроется в его плеере.
     /// </summary>
     public async Task DropAsync(IReadOnlyList<string> paths)
@@ -123,9 +132,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         var subtitles = paths.All(p => File.Exists(p) && IsSubtitleFile(p));
-        Section = subtitles ? Section.Subtitles : Section.Converter;
+        Section = subtitles ? Section.Subtitles : IsMontage ? Section.Montage : Section.Converter;
         await (subtitles switch
         {
+            false when IsMontage => Montage.AddAsync(paths),
             false => Converter.AddAsync(paths),
             true when paths.Count == 1 => Subtitles.OpenAsync(paths[0]),
             true => Subtitles.ConvertAsync(paths),
@@ -153,7 +163,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         await checking;
     }
 
-    /// <summary>Спрашивает о несохранённых субтитрах и о работающей очереди, затем останавливает её.</summary>
+    /// <summary>Спрашивает о несохранённых субтитрах, о монтаже и о работающей очереди, затем останавливает её.</summary>
     /// <returns>false, если пользователь передумал закрывать программу.</returns>
     public async Task<bool> LeaveAsync()
     {
@@ -183,6 +193,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             }
         }
 
+        if (Montage.IsChanged)
+        {
+            Section = Section.Montage;
+            var answer = await App.AskAsync(new DialogViewModel(Strings.ExitTitle) { Message = Strings.MontageLeave }
+                .With("cancel", Strings.Cancel).With("ok", Strings.MontageLeaveOk, isPrimary: true));
+            if (answer != "ok")
+            {
+                return false;
+            }
+        }
+
         if (App.Queue.Items.Any(i => i.State == QueueItemState.Running))
         {
             var answer = await App.AskAsync(new DialogViewModel(Strings.ExitTitle) { Message = Strings.ExitText }
@@ -201,6 +222,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         // Громкость и размеры панелей меняются часто, поэтому записываются один раз.
         App.SaveSettings();
         Converter.Dispose();
+        Montage.Dispose();
         Subtitles.Dispose();
         Queue.Dispose();
     }

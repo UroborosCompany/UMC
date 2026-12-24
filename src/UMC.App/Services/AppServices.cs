@@ -22,6 +22,7 @@ namespace UMC.App.Services;
 public enum Section
 {
     Converter,
+    Montage,
     Queue,
     Subtitles,
     Settings,
@@ -216,9 +217,85 @@ public sealed partial class AppServices : ObservableObject
         var others = Queue.Items.Where(i => i.State is QueueItemState.Waiting or QueueItemState.Running).ToList();
         return new OutputNames(
         [
-            .. sources, .. others.SelectMany(i => i.Plan.Source.Files), .. others.Select(i => i.OutputPath),
+            .. sources, .. others.SelectMany(i => i.Plan.Files), .. others.Select(i => i.OutputPath),
             .. others.SelectMany(i => i.Plan.SubtitleFilesFor(i.OutputPath)).Select(s => s.Path),
         ]);
+    }
+
+    /// <summary>Читает файлы по нескольку сразу и отдаёт в том же порядке. Вместо того, что не открылось, – null.</summary>
+    public async IAsyncEnumerable<(string Path, MediaInfo? Media)> ReadFilesAsync(IReadOnlyList<string> files)
+    {
+        using var slots = new SemaphoreSlim(4);
+        var reading = files.Select(async path =>
+        {
+            await slots.WaitAsync();
+            try
+            {
+                return await Reader.ReadAsync(path);
+            }
+            catch (Exception e) when (e is MediaReadException or IOException or UnauthorizedAccessException or Win32Exception)
+            {
+                return null;
+            }
+            finally
+            {
+                slots.Release();
+            }
+        }).ToList();
+        for (var i = 0; i < files.Count; i++)
+        {
+            yield return (files[i], await reading[i]);
+        }
+    }
+
+    /// <summary>Окно выбора файлов.</summary>
+    /// <param name="filter">Как назвать нужные файлы.</param>
+    public async Task<IReadOnlyList<string>> PickFilesAsync(string title, string filter, IEnumerable<string> extensions, bool several = true)
+    {
+        var files = await Storage!.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = title,
+            AllowMultiple = several,
+            FileTypeFilter =
+            [
+                new FilePickerFileType(filter) { Patterns = [.. extensions.Select(e => "*" + e)] },
+                new FilePickerFileType(Strings.FilterAll) { Patterns = ["*"] },
+            ],
+        });
+        return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
+    }
+
+    public async Task<string?> PickFolderAsync(string title)
+    {
+        var folders = await Storage!.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title });
+        return folders.Count == 0 ? null : folders[0].TryGetLocalPath();
+    }
+
+    /// <summary>Куда сохраняются готовые файлы.</summary>
+    public string FolderText => Settings.OutputFolder ?? Strings.NextToSource;
+
+    [RelayCommand]
+    private async Task ChangeFolder()
+    {
+        var folders = new[] { Settings.OutputFolder, Environment.GetFolderPath(Environment.SpecialFolder.MyVideos) }
+            .Where(f => !string.IsNullOrEmpty(f)).Distinct();
+        var dialog = new DialogViewModel(Strings.OutputFolder)
+        {
+            Options = new Picker([new Choice(null, Strings.NextToSource), .. folders.Select(f => new Choice(f, f!))], Settings.OutputFolder),
+        };
+        dialog.With("other", Strings.OtherFolder).With("cancel", Strings.Cancel).With("ok", Strings.Choose, isPrimary: true);
+        var folder = await AskAsync(dialog) switch
+        {
+            "ok" => (string?)dialog.Options.Value,
+            "other" => await PickFolderAsync(Strings.OutputFolder) ?? Settings.OutputFolder,
+            _ => Settings.OutputFolder,
+        };
+        if (folder != Settings.OutputFolder)
+        {
+            Settings.OutputFolder = folder;
+            SaveSettings();
+            OnPropertyChanged(nameof(FolderText));
+        }
     }
 
     /// <summary>Кадр из видео или null, если достать его не удалось.</summary>

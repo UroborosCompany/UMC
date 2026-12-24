@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace UMC.App.ViewModels;
 
 /// <summary>Один вариант в списке. Подпись может меняться на ходу, выбор при этом не сбивается.</summary>
-public sealed partial class Choice(object? value, string text) : ObservableObject
+public partial class Choice(object? value, string text) : ObservableObject
 {
     public object? Value { get; } = value;
 
@@ -17,6 +17,10 @@ public sealed partial class Choice(object? value, string text) : ObservableObjec
     /// <summary>Пояснение мелким шрифтом; видно только в диалогах.</summary>
     [ObservableProperty]
     public partial string? Note { get; set; }
+
+    /// <summary>Отмечен точкой: там что-то изменено.</summary>
+    [ObservableProperty]
+    public partial bool IsMarked { get; set; }
 
     [ObservableProperty]
     public partial bool IsEnabled { get; set; } = true;

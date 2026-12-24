@@ -70,8 +70,8 @@
             <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Theme.Choices}" SelectedItem="{Binding Theme.Selected}" />
             <TextBlock Grid.Row="2" Text="{x:Static res:Strings.OutputFolder}" />
             <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBlock Classes="cut" Text="{Binding Converter.FolderText}" ToolTip.Tip="{Binding Converter.FolderText}" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Classes="btn" Command="{Binding Converter.ChangeFolderCommand}" Content="{x:Static res:Strings.Choose}" />
+              <TextBlock Classes="cut" Text="{Binding Converter.App.FolderText}" ToolTip.Tip="{Binding Converter.App.FolderText}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="btn" Command="{Binding Converter.App.ChangeFolderCommand}" Content="{x:Static res:Strings.Choose}" />
             </Grid>
             <TextBlock Grid.Row="3" Text="{x:Static res:Strings.IfExists}" />
             <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding IfExists.Choices}" SelectedItem="{Binding IfExists.Selected}" />

@@ -2,9 +2,7 @@
 // Copyright (C) 2026 UroborosCompany
 
 using System.Buffers.Binary;
-using System.Globalization;
 using UMC.Core.FFmpeg;
-using UMC.Core.Media;
 
 namespace UMC.Core.Playback;
 
@@ -21,13 +19,13 @@ internal sealed class SoundStream : IDisposable
     private volatile bool _isBroken;
     private volatile float _volume;
 
-    public SoundStream(FfmpegTools tools, MediaInfo media, MediaTrack track, TimeSpan from, double speed, double volume, IAudioOutput output)
+    public SoundStream(FfmpegTools tools, PlaybackSource source, TimeSpan from, double speed, double volume, IAudioOutput output)
     {
         _output = output;
         _from = from;
         _speed = speed;
         Volume = volume;
-        _reading = Task.Run(() => ReadAsync(tools, media, track));
+        _reading = Task.Run(() => ReadAsync(tools, source.Sound(from, speed)));
     }
 
     /// <summary>От 0 до 1.</summary>
@@ -67,30 +65,11 @@ internal sealed class SoundStream : IDisposable
         _ = _reading.Wait(TimeSpan.FromSeconds(2));
     }
 
-    private async Task ReadAsync(FfmpegTools tools, MediaInfo media, MediaTrack track)
+    private async Task ReadAsync(FfmpegTools tools, IEnumerable<PlaybackRun> runs)
     {
         try
         {
-            var start = _from - track.Delay;
-            var filter = "aresample=async=1:first_pts=0";
-            if (Math.Abs(_speed - 1) > 0.001)
-            {
-                filter += ",atempo=" + _speed.ToString(CultureInfo.InvariantCulture);
-            }
-
-            await ExternalProcess.ReadStreamAsync(
-                tools.Ffmpeg,
-                [
-                    "-hide_banner", "-nostdin", "-v", "error",
-                    // Дорожка из другого файла может начинаться позже видео: до этого места будет тишина.
-                    start < TimeSpan.Zero ? "-itsoffset" : "-ss",
-                    start.Duration().TotalSeconds.ToString("0.######", CultureInfo.InvariantCulture),
-                    "-i", FfmpegTools.FileUrl(track.External?.Path ?? media.Path),
-                    "-map", $"0:{track.External?.StreamIndex ?? track.Index}", "-af", filter,
-                    "-ac", "2", "-ar", IAudioOutput.SampleRate.ToString(CultureInfo.InvariantCulture), "-f", "s16le", "pipe:1",
-                ],
-                PlayAsync,
-                _cancellation.Token).ConfigureAwait(false);
+            await PlaybackRuns.ReadAsync(tools, runs, (_, stream) => PlayAsync(stream), _cancellation.Token).ConfigureAwait(false);
         }
         catch (Exception e) when (e is OperationCanceledException or ObjectDisposedException or IOException or System.ComponentModel.Win32Exception)
         {

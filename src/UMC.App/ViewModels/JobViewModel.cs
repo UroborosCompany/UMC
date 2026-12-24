@@ -40,7 +40,7 @@ public sealed partial class JobViewModel : ObservableObject
         _app = app;
         var source = item.Plan.Source;
         _video = source.Tracks.FirstOrDefault(t => t.Kind == TrackKind.Video);
-        Name = Path.GetFileName(source.Path);
+        Name = Path.GetFileName(item.Plan.Montage is null ? source.Path : item.OutputPath);
         Route = Texts.Join(
             $"{Texts.FileKind(source.Path)} → {Texts.Name(item.Plan.Container)}",
             _video is { Width: { } width, Height: { } height } ? Texts.Resolution(width, height) : null,

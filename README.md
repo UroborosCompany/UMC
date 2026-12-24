@@ -104,7 +104,7 @@ dotnet test UMC.slnx             # собрать и запустить тест
 pwsh scripts/Build-Release.ps1   # собрать установщик и портативную версию
 ```
 
-Готовые файлы появятся в папке `artifacts/release`.
+Готовые файлы появятся в папке `artifacts/release`. Как выпустить новую версию, написано в [RELEASING.md](RELEASING.md).
 
 ## 🐞 Нашли ошибку?
 

@@ -51,11 +51,13 @@ function Test-App([string] $folder, [string] $data) {
 }
 
 # Обновление так, как его запускает сама программа: она ещё открыта, новая версия ждёт её закрытия и открывает программу снова.
-function Test-Update([string] $folder, [string] $file, [string[]] $arguments) {
+function Test-Update([string] $folder, [string] $file, [string[]] $arguments, [scriptblock] $prepare = {}) {
     # Файл прежнего FFmpeg: после обновления его быть не должно.
     Set-Content "$folder/ffmpeg/прежний.txt" 'прежний'
     $old = Start-Process "$folder/UMC.exe" -PassThru
     Start-Sleep -Seconds 8
+    # При запуске программа убирает папку update, поэтому новая версия появляется в ней позже, как после загрузки.
+    & $prepare
     Start-Process $file -ArgumentList ($arguments -replace 'PID', $old.Id)
     Start-Sleep -Seconds 4
     $old.Refresh()
@@ -113,8 +115,9 @@ try {
     Test-App "$work/UrosMovieCore" "$work/UrosMovieCore/data"
     if (-not (Test-Path "$work/UrosMovieCore/data")) { throw 'Портативная версия не создала папку data' }
     Set-Content "$work/UrosMovieCore/data/заметка.txt" 'моя'
-    [IO.Compression.ZipFile]::ExtractToDirectory((Get-Item "$release/*-portable.zip").FullName, "$work/UrosMovieCore/update/new")
-    Test-Update "$work/UrosMovieCore" "$work/UrosMovieCore/update/new/UrosMovieCore/UMC.exe" '--replace', "`"$work\UrosMovieCore`"", 'PID'
+    Test-Update "$work/UrosMovieCore" "$work/UrosMovieCore/update/new/UrosMovieCore/UMC.exe" '--replace', "`"$work\UrosMovieCore`"", 'PID' {
+        [IO.Compression.ZipFile]::ExtractToDirectory((Get-Item "$release/*-portable.zip").FullName, "$work/UrosMovieCore/update/new")
+    }
     if (-not (Test-Path "$work/UrosMovieCore/data/заметка.txt")) { throw 'Обновление тронуло папку data' }
     if (Test-Path "$work/UrosMovieCore/data/errors.log") { throw 'В журнале есть ошибки' }
     if (Test-Path $settings) { throw 'Портативная версия записала настройки в профиль пользователя' }

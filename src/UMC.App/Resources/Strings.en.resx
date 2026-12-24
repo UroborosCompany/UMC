@@ -850,7 +850,7 @@
   <data name="MontageStyleVivid" xml:space="preserve"><value>Vivid</value></data>
   <data name="MontageStyleFilm" xml:space="preserve"><value>Film</value></data>
   <data name="MontageStyleVignette" xml:space="preserve"><value>Dark edges</value></data>
-  <data name="MontageCaption" xml:space="preserve"><value>Caption</value></data>
+  <data name="MontageCaption" xml:space="preserve"><value>Text</value></data>
   <data name="MontageCaptionHint" xml:space="preserve"><value>Text over the video</value></data>
   <data name="MontagePlace" xml:space="preserve"><value>Place</value></data>
   <data name="MontageColor" xml:space="preserve"><value>Colour</value></data>
@@ -884,8 +884,6 @@
   <data name="MontageNoWatermark" xml:space="preserve"><value>A logo, for example</value></data>
   <data name="MontagePick" xml:space="preserve"><value>Choose a picture</value></data>
   <data name="MontagePictures" xml:space="preserve"><value>Pictures</value></data>
-  <data name="MontageLeave" xml:space="preserve"><value>The montage has not been sent to the queue and will be lost.</value></data>
-  <data name="MontageLeaveOk" xml:space="preserve"><value>Close without saving</value></data>
   <data name="MontageJoint" xml:space="preserve"><value>Transition</value></data>
   <data name="MontageJointTitle" xml:space="preserve"><value>Between pieces {0} and {1}</value></data>
   <data name="MontageTransitionHint" xml:space="preserve"><value>Point at a picture to see the transition move. Click to use it and watch it in the player.</value></data>
@@ -895,4 +893,131 @@
   <data name="MontageCompareTip" xml:space="preserve"><value>The left side of the player shows the video without effects, the right side with them</value></data>
   <data name="MontageBefore" xml:space="preserve"><value>Before</value></data>
   <data name="MontageAfter" xml:space="preserve"><value>After</value></data>
+  <data name="MontagePro" xml:space="preserve"><value>Advanced mode</value></data>
+  <data name="MontageProTip" xml:space="preserve"><value>Several video, audio and text tracks, markers and projects</value></data>
+  <data name="MontageHidden" xml:space="preserve"><value>This video also has other tracks. They are shown in the advanced mode.</value></data>
+  <data name="MontageWhyLayers" xml:space="preserve"><value>the video has several tracks</value></data>
+  <data name="MontageProject" xml:space="preserve"><value>Project</value></data>
+  <data name="MontageProjectNew" xml:space="preserve"><value>New</value></data>
+  <data name="MontageProjectOpen" xml:space="preserve"><value>Open…</value></data>
+  <data name="MontageProjectSave" xml:space="preserve"><value>Save</value></data>
+  <data name="MontageProjectSaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="MontageProjectKind" xml:space="preserve"><value>UMC project</value></data>
+  <data name="MontageProjectName" xml:space="preserve"><value>Project</value></data>
+  <data name="MontageProjectSaved" xml:space="preserve"><value>Project saved: {0}</value></data>
+  <data name="MontageProjectOpened" xml:space="preserve"><value>Project opened: {0}</value></data>
+  <data name="MontageUnsaved" xml:space="preserve"><value>Project {0} has unsaved changes.</value></data>
+  <data name="MontageUnsavedNew" xml:space="preserve"><value>This edit has not been saved yet.</value></data>
+  <data name="MontageOpenError" xml:space="preserve"><value>Could not open project {0}</value></data>
+  <data name="MontageDamaged" xml:space="preserve"><value>This is not a UMC project, or the file is damaged.</value></data>
+  <data name="MontageNewer" xml:space="preserve"><value>The project was saved by a newer version. Please update UMC.</value></data>
+  <data name="MontageSaveError" xml:space="preserve"><value>Could not save the project: {0}</value></data>
+  <data name="MontageLostTitle" xml:space="preserve"><value>Some files are missing</value></data>
+  <data name="MontageLost" xml:space="preserve"><value>Not found: {0}. Choose the folder they are in now, or open the project without them.</value></data>
+  <data name="MontageLostFolder" xml:space="preserve"><value>Choose folder</value></data>
+  <data name="MontageLostSkip" xml:space="preserve"><value>Open without them</value></data>
+  <data name="MontageLostDone" xml:space="preserve"><value>Removed because the files are missing: {0}</value></data>
+  <data name="MontageBackupTitle" xml:space="preserve"><value>Restore your edit?</value></data>
+  <data name="MontageBackup" xml:space="preserve"><value>The program closed unexpectedly last time. A copy of your edit from {0} is still here: {1}.</value></data>
+  <data name="MontageBackupYes" xml:space="preserve"><value>Restore</value></data>
+  <data name="MontageBackupNo" xml:space="preserve"><value>Delete the copy</value></data>
+  <data name="MontageLight" xml:space="preserve"><value>Light copies for video above Full HD</value></data>
+  <data name="MontageLightNow" xml:space="preserve"><value>Making a light copy of {0} for smooth playback: {1}%. The final file is always made from the original.</value></data>
+  <data name="MontageView" xml:space="preserve"><value>Playback quality. Does not affect the final file.</value></data>
+  <data name="MontageViewAuto" xml:space="preserve"><value>Quality: auto</value></data>
+  <data name="MontageAddTrack" xml:space="preserve"><value>Track</value></data>
+  <data name="MontageAddTrackTip" xml:space="preserve"><value>Add a track</value></data>
+  <data name="MontageAddTextTip" xml:space="preserve"><value>Add text at the playhead (T)</value></data>
+  <data name="MontageAddVideo" xml:space="preserve"><value>Video on top…</value></data>
+  <data name="MontageAddSound" xml:space="preserve"><value>Sound or music…</value></data>
+  <data name="MontageAddText" xml:space="preserve"><value>Text</value></data>
+  <data name="MontageAddMore" xml:space="preserve"><value>Add more text</value></data>
+  <data name="MontageTrackText" xml:space="preserve"><value>Text</value></data>
+  <data name="MontageTrackVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="MontageTrackSound" xml:space="preserve"><value>Sound</value></data>
+  <data name="MontageTracks" xml:space="preserve"><value>Tracks</value></data>
+  <data name="MontageTrackForms" xml:space="preserve"><value>track|tracks</value></data>
+  <data name="MontageMagnet" xml:space="preserve"><value>Magnet: clips snap to the playhead, markers and neighbours (N)</value></data>
+  <data name="MontageRipple" xml:space="preserve"><value>Ripple: editing the main track moves text, sound and markers along and closes gaps (R)</value></data>
+  <data name="MontageMarkTip" xml:space="preserve"><value>Add or remove a marker at the playhead (M)</value></data>
+  <data name="MontageLeftPanel" xml:space="preserve"><value>Show or hide the file list</value></data>
+  <data name="MontageMark" xml:space="preserve"><value>Marker</value></data>
+  <data name="MontageMarkHint" xml:space="preserve"><value>For example, “use this for the intro” or “join with the sunset”</value></data>
+  <data name="MontageNote" xml:space="preserve"><value>Note</value></data>
+  <data name="MontageNoteHint" xml:space="preserve"><value>What this clip is and what to join it with</value></data>
+  <data name="MontageNoteInfo" xml:space="preserve"><value>Notes and markers are only for you. They do not appear in the final file.</value></data>
+  <data name="MontageMarkRemove" xml:space="preserve"><value>Remove marker</value></data>
+  <data name="MontageTabClip" xml:space="preserve"><value>Clip</value></data>
+  <data name="MontageHide" xml:space="preserve"><value>Hide or show the track</value></data>
+  <data name="MontageMute" xml:space="preserve"><value>Mute or unmute the track</value></data>
+  <data name="MontageLock" xml:space="preserve"><value>Lock the track against accidental changes, or unlock it</value></data>
+  <data name="MontageLocked" xml:space="preserve"><value>The track is locked. Unlock it on the left.</value></data>
+  <data name="MontageRename" xml:space="preserve"><value>Rename…</value></data>
+  <data name="MontageRenameTitle" xml:space="preserve"><value>Track name</value></data>
+  <data name="MontageAddHere" xml:space="preserve"><value>Add files here…</value></data>
+  <data name="MontageTrackUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="MontageTrackDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="MontageTrackRemove" xml:space="preserve"><value>Delete track</value></data>
+  <data name="MontageLastClip" xml:space="preserve"><value>The main track must keep at least one clip. You can hide it with the eye on the left.</value></data>
+  <data name="MontageCopyClip" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="MontageCopyClipTip" xml:space="preserve"><value>Put one more copy right after it (Ctrl+D)</value></data>
+  <data name="MontageLayerPlace" xml:space="preserve"><value>Place in the frame</value></data>
+  <data name="MontageFromLeft" xml:space="preserve"><value>Across</value></data>
+  <data name="MontageFromTop" xml:space="preserve"><value>Down</value></data>
+  <data name="MontageSolid" xml:space="preserve"><value>Opacity</value></data>
+  <data name="MontageAppear" xml:space="preserve"><value>Fade in</value></data>
+  <data name="MontageVanish" xml:space="preserve"><value>Fade out</value></data>
+  <data name="MontageBegins" xml:space="preserve"><value>Appears</value></data>
+  <data name="MontageLasts" xml:space="preserve"><value>Lasts</value></data>
+  <data name="MontageFont" xml:space="preserve"><value>Font</value></data>
+  <data name="MontageBox" xml:space="preserve"><value>Dark background</value></data>
+  <data name="MontageSmooth" xml:space="preserve"><value>Fades in and out</value></data>
+  <data name="MontageFiles" xml:space="preserve"><value>Files</value></data>
+  <data name="MontageFilesHint" xml:space="preserve"><value>Drag a file onto a track or double-click it.</value></data>
+  <data name="MontageToTrack" xml:space="preserve"><value>Put on a track</value></data>
+  <data name="MontageForget" xml:space="preserve"><value>Remove from the list</value></data>
+  <data name="MontageInUse" xml:space="preserve"><value>The file is used on a track, so it stays in the list</value></data>
+  <data name="MontageLayerTransition" xml:space="preserve"><value>Transitions work on the main track. This clip has fade in and fade out on the “Clip” tab.</value></data>
+  <data name="MontageNeedClip" xml:space="preserve"><value>Select a video or sound on a track to see its effects.</value></data>
+  <data name="MontageManyTexts" xml:space="preserve"><value>Need several texts, or text across a cut? Turn on the advanced mode.</value></data>
+  <data name="MontageNothingFits" xml:space="preserve"><value>Nothing to use from {0}: no video and no sound</value></data>
+  <data name="MontageSoundInPro" xml:space="preserve"><value>{0} has only sound. Add it to its own track in the advanced mode.</value></data>
+  <data name="TransitionWipeUp" xml:space="preserve"><value>Wipe up</value></data>
+  <data name="TransitionWipeDown" xml:space="preserve"><value>Wipe down</value></data>
+  <data name="TransitionSlideDown" xml:space="preserve"><value>Slide down</value></data>
+  <data name="TransitionSmoothLeft" xml:space="preserve"><value>Soft left</value></data>
+  <data name="TransitionSmoothRight" xml:space="preserve"><value>Soft right</value></data>
+  <data name="TransitionDiagonal" xml:space="preserve"><value>Diagonal</value></data>
+  <data name="TransitionDoorsOpen" xml:space="preserve"><value>Doors open</value></data>
+  <data name="TransitionDoorsClose" xml:space="preserve"><value>Doors close</value></data>
+  <data name="TransitionFrame" xml:space="preserve"><value>Frame</value></data>
+  <data name="TransitionDistance" xml:space="preserve"><value>Emerge</value></data>
+  <data name="TransitionGray" xml:space="preserve"><value>Through grey</value></data>
+  <data name="TransitionSqueeze" xml:space="preserve"><value>Squeeze</value></data>
+  <data name="TransitionWind" xml:space="preserve"><value>Wind</value></data>
+  <data name="TransitionCover" xml:space="preserve"><value>Cover</value></data>
+  <data name="TransitionReveal" xml:space="preserve"><value>Reveal</value></data>
+  <data name="TransitionSlices" xml:space="preserve"><value>Slices</value></data>
+  <data name="MontageStyleNoir" xml:space="preserve"><value>Noir</value></data>
+  <data name="MontageStyleTeal" xml:space="preserve"><value>Teal and orange</value></data>
+  <data name="MontageStyleFaded" xml:space="preserve"><value>Faded</value></data>
+  <data name="MontageStyleSunset" xml:space="preserve"><value>Sunset</value></data>
+  <data name="MontageStyleNight" xml:space="preserve"><value>Night</value></data>
+  <data name="MontageStyleGrain" xml:space="preserve"><value>Film grain</value></data>
+  <data name="MontageStyleOld" xml:space="preserve"><value>Old movie</value></data>
+  <data name="MontageStyleBlur" xml:space="preserve"><value>Blur</value></data>
+  <data name="MontageStyleMosaic" xml:space="preserve"><value>Mosaic</value></data>
+  <data name="MontageStyleShift" xml:space="preserve"><value>Colour shift</value></data>
+  <data name="MontageStyleNegative" xml:space="preserve"><value>Negative</value></data>
+  <data name="MontageStyleNeon" xml:space="preserve"><value>Neon</value></data>
+  <data name="MontageVideoFirst" xml:space="preserve"><value>Add a video first: sound goes under it.</value></data>
+  <data name="MontageTransitionGap" xml:space="preserve"><value>There is a gap between the clips. Move them together to add a transition.</value></data>
+  <data name="MontageNoteColor" xml:space="preserve"><value>Colour</value></data>
+  <data name="MontageMarkTitle" xml:space="preserve"><value>Marker {0}</value></data>
+  <data name="MontageOutput" xml:space="preserve"><value>Output file</value></data>
+  <data name="MontageHereFile" xml:space="preserve"><value>Place at the playhead</value></data>
+  <data name="MontageMarks" xml:space="preserve"><value>Markers</value></data>
+  <data name="MontageViewTitle" xml:space="preserve"><value>Preview in the app</value></data>
+  <data name="MontageViewLines" xml:space="preserve"><value>In the player</value></data>
+  <data name="MontageViewHint" xml:space="preserve"><value>Only affects the player. The finished file is always made from the original video in full quality.</value></data>
 </root>

@@ -11,7 +11,9 @@ namespace UMC.Core.Montages;
 
 /// <summary>Отрезок ролика, который ffmpeg делает за один запуск. Всё считается в кадрах, поэтому отрезки сходятся без пропусков.</summary>
 /// <param name="Clip">Номер куска; у перехода – первого из двух.</param>
-internal sealed record MontagePart(int Clip, MontagePartKind Kind, int First, int Frames);
+/// <param name="Lead">Сколько кадров перехода прошло до этого отрезка.</param>
+/// <param name="Whole">Сколько кадров весь переход.</param>
+internal sealed record MontagePart(int Clip, MontagePartKind Kind, int First, int Frames, int Lead = 0, int Whole = 0);
 
 internal enum MontagePartKind
 {
@@ -19,16 +21,24 @@ internal enum MontagePartKind
     FadeIn,
     FadeOut,
     Transition,
+
+    /// <summary>На главной дорожке пусто.</summary>
+    Empty,
 }
 
 /// <summary>Входы и граф фильтров для одного отрезка. Просмотр и готовый файл строит один и тот же код, поэтому они совпадают.</summary>
-internal static class MontageGraph
+internal static partial class MontageGraph
 {
     public const int SampleRate = 48000;
 
     /// <summary>Делит ролик на отрезки: сами куски, переходы между ними, появление и уход.</summary>
     public static IReadOnlyList<MontagePart> Split(Montage montage, double rate)
     {
+        if (montage.IsLayered)
+        {
+            return SplitLayers(montage, rate);
+        }
+
         List<MontagePart> parts = [];
         int Frame(TimeSpan time) => (int)Math.Round(time.TotalSeconds * rate);
         for (var i = 0; i < montage.Clips.Count; i++)
@@ -75,6 +85,11 @@ internal static class MontageGraph
         MontagePicture? video,
         IReadOnlyList<MontageSound> audio)
     {
+        if (montage.IsLayered)
+        {
+            return BuildLayers(montage, part, skip, rate, video!);
+        }
+
         List<string> inputs = [];
         List<string> graph = [];
         var isTransition = part.Kind == MontagePartKind.Transition;
@@ -91,15 +106,7 @@ internal static class MontageGraph
             var offset = (first / rate) - montage.StartOf(part.Clip + k).TotalSeconds;
             // На миллисекунду раньше: иначе из-за округления мог бы пропасть первый кадр.
             var wanted = clip.Start.TotalSeconds + (Math.Max(0, offset) * clip.Speed) - 0.001;
-            // У медленного видео последний кадр длится дольше, чем кадр ролика: начав позже него, мы бы не получили ни одного.
-            var from = Math.Max(0, Math.Min(wanted, clip.End.TotalSeconds - (1.5 / Math.Max(1, clip.Video.FrameRate ?? 25))));
-            var length = Math.Min((seconds * clip.Speed) + 0.5, clip.End.TotalSeconds - from);
-            var isLarge = video is { IsPreview: true } && (clip.Video.Width ?? 0) * (double)(clip.Video.Height ?? 0) * (clip.Video.FrameRate ?? 25) > 1920.0 * 1088 * 31;
-            inputs.AddRange(
-            [
-                .. isLarge ? (string[])["-hwaccel", "auto"] : [],
-                "-ss", Number(from), "-t", Number(length), "-i", FfmpegTools.FileUrl(clip.Source.Path),
-            ]);
+            inputs.AddRange(Input(clip, wanted, seconds, video));
 
             if (video is not null)
             {
@@ -108,7 +115,7 @@ internal static class MontageGraph
 
             for (var n = 0; n < audio.Count; n++)
             {
-                graph.Add($"{Sound(clip, audio[n].Tracks[part.Clip + k], k, audio[n].Layout)},apad,atrim=duration={Number(seconds)},asetpts=N/SR/TB[s{k}_{n}]");
+                graph.Add($"{Sound(clip, audio[n].Tracks[part.Clip + k], k, audio[n].Layout)},{Lasting(seconds)}[s{k}_{n}]");
             }
         }
 
@@ -125,9 +132,8 @@ internal static class MontageGraph
             {
                 inputs.AddRange(["-i", FfmpegTools.FileUrl(mark.Path)]);
                 graph.Add($"{result}[vm]");
-                graph.Add($"[{clips.Length}:v:0]scale={Number(MontageFormat.Even(video.Size.Width * mark.Size / 100.0))}:-2,format=rgba,"
-                    + $"colorchannelmixer=aa={Number(mark.Opacity / 100.0)}[wm]");
-                result = $"[vm][wm]overlay={Place(mark.Place)}:format=auto,format={video.PixelFormat}";
+                graph.Add(Mark(mark, clips.Length, video));
+                result = Marked(mark, video);
             }
 
             graph.Add($"{result}{(cut > 0 ? $",trim=start_frame={Number(cut)},setpts=PTS-STARTPTS" : "")}[v]");
@@ -146,6 +152,17 @@ internal static class MontageGraph
         }
 
         return (inputs, string.Join(';', graph));
+    }
+
+    /// <param name="wanted">С какой секунды исходного файла.</param>
+    /// <param name="seconds">Сколько секунд ролика.</param>
+    private static string[] Input(MontageClip clip, double wanted, double seconds, MontagePicture? video)
+    {
+        // У медленного видео последний кадр длится дольше, чем кадр ролика: начав позже него, мы бы не получили ни одного.
+        var from = Math.Max(0, Math.Min(wanted, clip.End.TotalSeconds - (1.5 / Math.Max(1, clip.Video.FrameRate ?? 25))));
+        var length = Math.Min((seconds * clip.Speed) + 0.5, clip.End.TotalSeconds - from);
+        var isLarge = video is { IsPreview: true } && (clip.Video.Width ?? 0) * (double)(clip.Video.Height ?? 0) * (clip.Video.FrameRate ?? 25) > 1920.0 * 1088 * 31;
+        return [.. isLarge ? (string[])["-hwaccel", "auto"] : [], "-ss", Number(from), "-t", Number(length), "-i", FfmpegTools.FileUrl(clip.Source.Path)];
     }
 
     /// <summary>Частота кадров для ffmpeg: у 23,976 и 29,97 точная запись дробью.</summary>
@@ -168,6 +185,21 @@ internal static class MontageGraph
     internal static string Picture(Montage montage, MontageClip clip, int input, double rate, MontagePicture video, string tag)
     {
         var track = clip.Video;
+        var start = $"[{Number(input)}:{Number(track.Index)}]{Timing(clip, rate, video)}";
+        if (!video.IsCompared || clip.Effects == ClipEffects.None)
+        {
+            return start + Look(montage, track, clip.Effects, video, tag) + Text(clip.Effects, video);
+        }
+
+        // Слева кадр без эффектов, справа с ними, между ними черта. Надпись остаётся целой.
+        return $"{start}split[{tag}x][{tag}y];[{tag}x]{Look(montage, track, ClipEffects.None, video, tag + "p")},crop=trunc(iw/4)*2:ih:0:0[{tag}z];"
+            + $"[{tag}y]{Look(montage, track, clip.Effects, video, tag + "q")}[{tag}w];[{tag}w][{tag}z]overlay=0:0,drawbox=x=trunc(iw/4)*2-1:y=0:w=2:h=ih:color=white:t=fill{Text(clip.Effects, video)}";
+    }
+
+    /// <summary>Частота кадров, скорость и обычные цвета.</summary>
+    private static string Timing(MontageClip clip, double rate, MontagePicture video)
+    {
+        var track = clip.Video;
         List<string> filters = [];
         if (track.IsInterlaced)
         {
@@ -185,19 +217,11 @@ internal static class MontageGraph
             filters.Add(FfmpegCommand.HdrToSdr);
         }
 
-        var start = $"[{Number(input)}:{Number(track.Index)}]{string.Join(',', filters)},";
-        if (!video.IsCompared || clip.Effects == ClipEffects.None)
-        {
-            return start + Look(montage, track, clip.Effects, video, tag) + Text(clip.Effects, video);
-        }
-
-        // Слева кадр без эффектов, справа с ними, между ними черта. Надпись остаётся целой.
-        return $"{start}split[{tag}x][{tag}y];[{tag}x]{Look(montage, track, ClipEffects.None, video, tag + "p")},crop=trunc(iw/4)*2:ih:0:0[{tag}z];"
-            + $"[{tag}y]{Look(montage, track, clip.Effects, video, tag + "q")}[{tag}w];[{tag}w][{tag}z]overlay=0:0,drawbox=x=trunc(iw/4)*2-1:y=0:w=2:h=ih:color=white:t=fill{Text(clip.Effects, video)}";
+        return string.Join(',', filters) + ",";
     }
 
     /// <summary>Эффекты куска и подгонка под размер ролика.</summary>
-    private static string Look(Montage montage, MediaTrack track, ClipEffects effects, MontagePicture video, string tag)
+    private static string Look(Montage montage, MediaTrack track, ClipEffects effects, MontagePicture video, string tag, bool isLayer = false)
     {
         List<string> filters = [];
         if (effects.Denoise > 0)
@@ -242,12 +266,15 @@ internal static class MontageGraph
 
         filters.Add("setsar=1");
         var (w, h) = (Number(video.Size.Width), Number(video.Size.Height));
-        var scaler = video.IsPreview ? ":flags=bilinear" : ":flags=lanczos";
+        // Без точного округления соседние оттенки слипаются, и на небе видны полосы. Просмотру важнее скорость.
+        var scaler = video.IsPreview ? ":flags=bilinear" : ":flags=lanczos+accurate_rnd+full_chroma_int+full_chroma_inp";
         var fit = $"scale={w}:{h}:force_original_aspect_ratio=decrease:force_divisible_by=2{scaler}{color}";
         var fill = $"scale={w}:{h}:force_original_aspect_ratio=increase:force_divisible_by=2{scaler}{color},crop={w}:{h}";
         filters.Add(montage.Fit switch
         {
             FrameFit.Fill => fill,
+            // Вокруг слоя должно быть видно то, что под ним.
+            _ when isLayer => fit,
             FrameFit.Blur => $"split[{tag}a][{tag}b];[{tag}a]{fill},gblur=sigma={Number(Math.Max(2, video.Size.Height / 36.0))},eq=brightness=-0.08[{tag}c];"
                 + $"[{tag}b]{fit}[{tag}d];[{tag}c][{tag}d]overlay=(W-w)/2:(H-h)/2",
             _ => $"{fit},pad={w}:{h}:(ow-iw)/2:(oh-ih)/2",
@@ -259,7 +286,7 @@ internal static class MontageGraph
                 + $":saturation={Number(1 + (effects.Saturation / 100.0))}");
         }
 
-        if (Style(effects.Style) is { } style)
+        if (Style(effects.Style, video.Size.Height) is { } style)
         {
             filters.Add(style);
         }
@@ -279,7 +306,7 @@ internal static class MontageGraph
     }
 
     private static string Text(ClipEffects effects, MontagePicture video) => effects.Caption is { Text.Length: > 0 } caption
-        ? $",subtitles=filename={FfmpegCommand.EscapeForFilter(Caption(caption, video.Size), isPath: false)}"
+        ? $",{Captions([(caption, 0, 35999)], video.Size)}"
         : "";
 
     private static string Sound(MontageClip clip, MediaTrack? track, int input, string layout)
@@ -289,19 +316,12 @@ internal static class MontageGraph
             return $"anullsrc=r={Number(SampleRate)}:cl={layout}";
         }
 
-        var filters = $"[{Number(input)}:{Number(track.Index)}]aresample={Number(SampleRate)}:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts={layout}";
-        // За один раз темп меняется не больше чем вдвое.
-        for (var speed = clip.Speed; Math.Abs(speed - 1) > 0.001;)
-        {
-            var step = Math.Clamp(speed, 0.5, 2);
-            filters += $",atempo={Number(step)}";
-            speed /= step;
-        }
-
+        var filters = $"[{Number(input)}:{Number(track.Index)}]aresample={Number(SampleRate)}:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts={layout}"
+            + SoundMix.Tempo(clip.Speed);
         return clip.Effects.Volume == 100 ? filters : $"{filters},volume={Number(clip.Effects.Volume / 100.0)}";
     }
 
-    private static string? Style(PictureStyle style) => style switch
+    private static string? Style(PictureStyle style, int height) => style switch
     {
         PictureStyle.BlackAndWhite => "hue=s=0",
         PictureStyle.Sepia => "colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131",
@@ -310,6 +330,19 @@ internal static class MontageGraph
         PictureStyle.Vivid => "eq=saturation=1.4:contrast=1.08",
         PictureStyle.Film => "curves=preset=vintage",
         PictureStyle.Vignette => "vignette=PI/4",
+        PictureStyle.Noir => "hue=s=0,eq=contrast=1.45:brightness=-0.04",
+        PictureStyle.TealOrange => "colorbalance=rs=-.12:gs=.02:bs=.14:rh=.14:gh=.03:bh=-.14,eq=saturation=1.15",
+        PictureStyle.Faded => "curves=all='0/0.12 0.5/0.52 1/0.9',eq=saturation=0.75",
+        PictureStyle.Sunset => "colorbalance=rs=.12:bs=-.06:rm=.14:gm=.02:bm=-.12:rh=.10:bh=-.10",
+        PictureStyle.Night => "eq=brightness=-0.12:contrast=1.1:saturation=0.55,colorbalance=rs=-.08:bs=.16:bm=.12",
+        PictureStyle.Grain => "noise=alls=22:allf=t+u",
+        PictureStyle.OldMovie => "colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131,eq=contrast=1.15,noise=alls=26:allf=t+u,vignette=PI/3.6",
+        // Эти зависят от размера кадра: иначе в просмотре и в файле они выглядели бы по-разному.
+        PictureStyle.Blur => $"gblur=sigma={Number(height / 90.0)}",
+        PictureStyle.Mosaic => $"pixelize=width={Number(Math.Max(2, height / 30))}:height={Number(Math.Max(2, height / 30))}",
+        PictureStyle.ColorShift => $"rgbashift=rh={Number(-Math.Max(1, height / 120))}:bh={Number(Math.Max(1, height / 120))}",
+        PictureStyle.Negative => "negate",
+        PictureStyle.Neon => "edgedetect=mode=colormix:low=0.05:high=0.12",
         _ => null,
     };
 
@@ -317,8 +350,24 @@ internal static class MontageGraph
     {
         TransitionKind.Zoom => "zoomin",
         TransitionKind.Blur => "hblur",
+        TransitionKind.Diagonal => "diagtl",
+        TransitionKind.DoorsOpen => "vertopen",
+        TransitionKind.DoorsClose => "vertclose",
+        TransitionKind.Frame => "rectcrop",
+        TransitionKind.Gray => "fadegrays",
+        TransitionKind.Squeeze => "squeezev",
+        TransitionKind.Wind => "hlwind",
+        TransitionKind.Cover => "coverleft",
+        TransitionKind.Reveal => "revealleft",
+        TransitionKind.Slices => "hlslice",
         _ => kind.ToString().ToLowerInvariant(),
     };
+
+    /// <summary>Картинка поверх ролика нужного размера: метка [wm].</summary>
+    private static string Mark(Watermark mark, int input, MontagePicture video) =>
+        $"[{Number(input)}:v:0]scale={Number(MontageFormat.Even(video.Size.Width * mark.Size / 100.0))}:-2,format=rgba,colorchannelmixer=aa={Number(mark.Opacity / 100.0)}[wm]";
+
+    private static string Marked(Watermark mark, MontagePicture video) => $"[vm][wm]overlay={Place(mark.Place)}:format=auto,format={video.PixelFormat}";
 
     private static string Place(CaptionPlace place)
     {
@@ -337,43 +386,69 @@ internal static class MontageGraph
         return $"{x}:{y}";
     }
 
-    /// <summary>Надпись рисует та же библиотека, что и субтитры: она сама находит шрифты и переносит строки.</summary>
-    /// <returns>Адрес, внутри которого лежит сам текст: временный файл не нужен.</returns>
-    private static string Caption(MontageCaption caption, FrameSize size)
+    /// <summary>Текст рисует та же библиотека, что и субтитры: она сама находит шрифты, переносит строки и разводит надписи, попавшие на одно место.</summary>
+    /// <param name="captions">Текст, начало и конец в секундах.</param>
+    /// <returns>Фильтр, внутри адреса которого лежит сам текст: временный файл не нужен.</returns>
+    private static string Captions(IReadOnlyList<(MontageCaption Text, double Start, double End)> captions, FrameSize size)
     {
         const int Height = 1000;
-        var width = Number(Height * (long)size.Width / size.Height);
-        var alignment = caption.Place switch
-        {
-            CaptionPlace.BottomLeft => 1,
-            CaptionPlace.BottomRight => 3,
-            CaptionPlace.Center => 5,
-            CaptionPlace.TopLeft => 7,
-            CaptionPlace.Top => 8,
-            CaptionPlace.TopRight => 9,
-            _ => 2,
-        };
-        // Скобки и косая черта в ASS означают команды, поэтому заменяем их похожими знаками.
-        var text = caption.Text.ReplaceLineEndings("\n").Replace('{', '(').Replace('}', ')').Replace('\\', '⧵').Replace("\n", "\\N");
-        var bgr = caption.Color[4..6] + caption.Color[2..4] + caption.Color[..2];
-        var file = $"""
+        var file = new StringBuilder($"""
             [Script Info]
             ScriptType: v4.00+
-            PlayResX: {width}
+            PlayResX: {Number(Height * (long)size.Width / size.Height)}
             PlayResY: {Height}
             WrapStyle: 0
             ScaledBorderAndShadow: yes
 
             [V4+ Styles]
             Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
-            Style: Default,Arial,{Number(caption.Size * 14)},&H00{bgr},&H00000000,&H80000000,-1,1,{Number(Math.Max(2, caption.Size * 0.5))},1,{alignment},40,40,45
 
-            [Events]
-            Format: Layer, Start, End, Style, Text
-            Dialogue: 0,0:00:00.00,9:59:59.00,Default,{text}
+            """);
+        for (var i = 0; i < captions.Count; i++)
+        {
+            var caption = captions[i].Text;
+            var alignment = caption.Place switch
+            {
+                CaptionPlace.BottomLeft => 1,
+                CaptionPlace.BottomRight => 3,
+                CaptionPlace.Center => 5,
+                CaptionPlace.TopLeft => 7,
+                CaptionPlace.Top => 8,
+                CaptionPlace.TopRight => 9,
+                _ => 2,
+            };
+            var bgr = caption.Color[4..6] + caption.Color[2..4] + caption.Color[..2];
+            // У подложки толщина контура – это её поля вокруг букв.
+            var border = caption.HasBox
+                ? $"&H60000000,&H60000000,-1,3,{Number(caption.Size * 3)},0"
+                : $"&H00000000,&H80000000,-1,1,{Number(Math.Max(2, caption.Size * 0.5))},1";
+            file.Append($"Style: S{i},{caption.Font},{Number(caption.Size * 14)},&H00{bgr},{border},{alignment},40,40,45\n");
+        }
 
-            """;
-        return "data:text/x-ass;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes(file.ReplaceLineEndings("\n")));
+        file.Append("\n[Events]\nFormat: Layer, Start, End, Style, Text\n");
+        for (var i = 0; i < captions.Count; i++)
+        {
+            var (caption, start, end) = captions[i];
+            // Скобки и косая черта в ASS означают команды, поэтому заменяем их похожими знаками.
+            var text = caption.Text.ReplaceLineEndings("\n").Replace('{', '(').Replace('}', ')').Replace('\\', '⧵').Replace("\n", "\\N");
+            var smooth = caption.IsSmooth ? "{\\fad(400,400)}" : "";
+            file.Append($"Dialogue: 0,{Time(start)},{Time(end)},S{i},{smooth}{text}\n");
+        }
+
+        var address = "data:text/x-ass;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes(file.ToString().ReplaceLineEndings("\n")));
+        return $"subtitles=filename={FfmpegCommand.EscapeForFilter(address, isPath: false)}";
+
+        static string Time(double seconds) => TimeSpan.FromSeconds(seconds).ToString("h\\:mm\\:ss\\.ff", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Звук ровно такой длины: короткий дополняется тишиной, длинный обрезается. Всё считается в отсчётах, а не по времени:
+    /// у последних кадров после некоторых фильтров оно неверное, и тогда обрезка по времени не кончается никогда.
+    /// </summary>
+    internal static string Lasting(double seconds)
+    {
+        var samples = Number(Math.Round(seconds * SampleRate));
+        return $"asetpts=N/SR/TB,apad=whole_len={samples},atrim=end_sample={samples},asetpts=N/SR/TB";
     }
 
     internal static string Number(double value) => value.ToString("0.########", CultureInfo.InvariantCulture);

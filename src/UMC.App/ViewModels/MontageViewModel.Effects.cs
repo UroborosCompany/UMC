@@ -26,6 +26,7 @@ public sealed partial class MontageViewModel
     public Picker CaptionPlaces { get; private set; } = null!;
     public Picker CaptionColor { get; private set; } = null!;
     public Knob CaptionSize { get; private set; } = null!;
+    public Picker CaptionFont { get; private set; } = null!;
     public Knob FadeIn { get; private set; } = null!;
     public Knob FadeOut { get; private set; } = null!;
     public Picker Fit { get; private set; } = null!;
@@ -34,11 +35,13 @@ public sealed partial class MontageViewModel
     public Knob WatermarkOpacity { get; private set; } = null!;
 
     /// <summary>В ролике есть стык, и он сохраняется одним файлом.</summary>
-    public bool CanChangeTransition => !IsSeparate && HasSeveralClips;
+    public bool CanChangeTransition => !IsSeparate && HasSeveralClips && Item is null && _montage.Clips[Joint + 1].Gap == TimeSpan.Zero;
 
     public bool HasTransition => CanChangeTransition && _montage.Clips[Joint].Transition != TransitionKind.Cut;
 
-    public string TransitionHint => CanChangeTransition ? Strings.MontageTransitionHint
+    public string TransitionHint => Item is not null ? Strings.MontageLayerTransition
+        : CanChangeTransition ? Strings.MontageTransitionHint
+        : HasSeveralClips && !IsSeparate ? Strings.MontageTransitionGap
         : HasSeveralClips ? Strings.MontageTransitionSeparate
         : Strings.MontageTransitionNone;
 
@@ -47,7 +50,7 @@ public sealed partial class MontageViewModel
     public bool IsSpeedChanged => Clip is { } clip && clip.Speed != 1;
     public string SpeedHint => Clip is { } clip ? Texts.Fill(Strings.MontageSpeedHint, Texts.Clock(clip.Length), Texts.Clock(clip.End - clip.Start)) : "";
     public bool HasSeveralClips => _montage.Clips.Count > 1;
-    public bool HasCaption => Clip?.Effects.Caption is not null;
+    public bool HasCaption => CaptionNow is not null;
     public bool HasWatermark => _montage.Watermark is not null;
     public string WatermarkName => _montage.Watermark is { } mark ? Path.GetFileName(mark.Path) : Strings.MontageNoWatermark;
 
@@ -65,9 +68,19 @@ public sealed partial class MontageViewModel
 
     public string CaptionText
     {
-        get => Clip?.Effects.Caption?.Text ?? "";
+        get => CaptionNow?.Text ?? "";
         set
         {
+            if (Item is { Text: { } own } item)
+            {
+                if (value != own.Text)
+                {
+                    EditItem(item.Id, m => m.Replace(item with { Text = own with { Text = value } }), item.Id, key: nameof(CaptionText));
+                }
+
+                return;
+            }
+
             // Место, размер и цвет запоминаются, даже если текст ненадолго стёрли.
             if (value != CaptionText)
             {
@@ -113,6 +126,12 @@ public sealed partial class MontageViewModel
                 new TileChoice(PictureStyle.Sepia, Strings.MontageStyleSepia, 2), new TileChoice(PictureStyle.Warm, Strings.MontageStyleWarm, 3),
                 new TileChoice(PictureStyle.Cold, Strings.MontageStyleCold, 4), new TileChoice(PictureStyle.Vivid, Strings.MontageStyleVivid, 5),
                 new TileChoice(PictureStyle.Film, Strings.MontageStyleFilm, 6), new TileChoice(PictureStyle.Vignette, Strings.MontageStyleVignette, 7),
+                new TileChoice(PictureStyle.Noir, Strings.MontageStyleNoir, 8), new TileChoice(PictureStyle.TealOrange, Strings.MontageStyleTeal, 9),
+                new TileChoice(PictureStyle.Faded, Strings.MontageStyleFaded, 10), new TileChoice(PictureStyle.Sunset, Strings.MontageStyleSunset, 11),
+                new TileChoice(PictureStyle.Night, Strings.MontageStyleNight, 12), new TileChoice(PictureStyle.Grain, Strings.MontageStyleGrain, 13),
+                new TileChoice(PictureStyle.OldMovie, Strings.MontageStyleOld, 14), new TileChoice(PictureStyle.Blur, Strings.MontageStyleBlur, 15),
+                new TileChoice(PictureStyle.Mosaic, Strings.MontageStyleMosaic, 16), new TileChoice(PictureStyle.ColorShift, Strings.MontageStyleShift, 17),
+                new TileChoice(PictureStyle.Negative, Strings.MontageStyleNegative, 18), new TileChoice(PictureStyle.Neon, Strings.MontageStyleNeon, 19),
             ],
             PictureStyle.None,
             v => Change(e => e with { Style = (PictureStyle)v! }));
@@ -127,6 +146,10 @@ public sealed partial class MontageViewModel
             _ => ChangeCaption());
         CaptionSize = new Knob(Strings.MontageSize, 2, 20, 1, Percent, _ => ChangeCaption(nameof(CaptionSize)));
         CaptionSize.Show(6);
+        CaptionFont = new Picker(
+            new[] { "Arial", "Segoe UI", "Verdana", "Trebuchet MS", "Georgia", "Times New Roman", "Impact", "Comic Sans MS", "Courier New" }.Select(f => new Choice(f, f)),
+            "Arial",
+            _ => ChangeCaption());
 
         FadeIn = new Knob(Strings.MontageFadeIn, 0, 5, 0.1, Fade, v => Edit(m => m with { FadeIn = TimeSpan.FromSeconds(v) }, Selected, key: nameof(FadeIn)));
         FadeOut = new Knob(Strings.MontageFadeOut, 0, 5, 0.1, Fade, v => Edit(m => m with { FadeOut = TimeSpan.FromSeconds(v) }, Selected, key: nameof(FadeOut)));
@@ -158,7 +181,7 @@ public sealed partial class MontageViewModel
         if (CanChangeTransition)
         {
             var clip = _montage.Clips[Joint];
-            Edit(m => m with { Clips = [.. m.Clips.Select(c => c with { Transition = clip.Transition, TransitionLength = clip.TransitionLength })] }, Selected);
+            EditMain(m => m with { Clips = [.. m.Clips.Select(c => c with { Transition = clip.Transition, TransitionLength = clip.TransitionLength })] }, Selected);
             _app.Show(Strings.MontageDoneEverywhere);
         }
     }
@@ -169,7 +192,15 @@ public sealed partial class MontageViewModel
     {
         if (Clip is { } clip)
         {
-            Edit(m => m with { Clips = [.. m.Clips.Select(c => CopyPart(clip, c))] }, Selected);
+            if (Item is { } item)
+            {
+                EditItem(item.Id, m => m.LayerOf(item.Id)!.Items.Aggregate(m, (now, i) => now.Replace(now.Find(i.Id)! with { Clip = CopyPart(clip, i.Clip!) })), item.Id);
+            }
+            else
+            {
+                EditMain(m => m with { Clips = [.. m.Clips.Select(c => CopyPart(clip, c))] }, Selected);
+            }
+
             _app.Show(Strings.MontageDoneEverywhere);
         }
     }
@@ -212,6 +243,22 @@ public sealed partial class MontageViewModel
         TransitionKind.Zoom => Strings.TransitionZoom,
         TransitionKind.Pixelize => Strings.TransitionPixelize,
         TransitionKind.Radial => Strings.TransitionRadial,
+        TransitionKind.WipeUp => Strings.TransitionWipeUp,
+        TransitionKind.WipeDown => Strings.TransitionWipeDown,
+        TransitionKind.SlideDown => Strings.TransitionSlideDown,
+        TransitionKind.SmoothLeft => Strings.TransitionSmoothLeft,
+        TransitionKind.SmoothRight => Strings.TransitionSmoothRight,
+        TransitionKind.Diagonal => Strings.TransitionDiagonal,
+        TransitionKind.DoorsOpen => Strings.TransitionDoorsOpen,
+        TransitionKind.DoorsClose => Strings.TransitionDoorsClose,
+        TransitionKind.Frame => Strings.TransitionFrame,
+        TransitionKind.Distance => Strings.TransitionDistance,
+        TransitionKind.Gray => Strings.TransitionGray,
+        TransitionKind.Squeeze => Strings.TransitionSqueeze,
+        TransitionKind.Wind => Strings.TransitionWind,
+        TransitionKind.Cover => Strings.TransitionCover,
+        TransitionKind.Reveal => Strings.TransitionReveal,
+        TransitionKind.Slices => Strings.TransitionSlices,
         _ => Strings.TransitionBlur,
     };
 
@@ -221,7 +268,7 @@ public sealed partial class MontageViewModel
         if (CanChangeTransition)
         {
             var joint = Joint;
-            Edit(m => m.With(joint, change(m.Clips[joint])), Selected, position, key is null ? null : $"{key} {joint}");
+            EditMain(m => m.With(joint, change(m.Clips[joint])), Selected, position, key is null ? null : $"{key} {joint}");
         }
     }
 
@@ -232,9 +279,21 @@ public sealed partial class MontageViewModel
             return;
         }
 
+        if (Item is { } item)
+        {
+            var place = Player.Position - item.At.TotalSeconds;
+            EditItem(
+                item.Id,
+                m => m.Replace(item with { Clip = change(clip) }),
+                item.Id,
+                m => place < 0 || place > item.Length.TotalSeconds ? Player.Position : (item.At + (place * clip.Speed / m.Find(item.Id)!.Clip!.Speed * TimeSpan.FromSeconds(1))).TotalSeconds,
+                key is null ? null : $"{key} i{item.Id}");
+            return;
+        }
+
         var index = Selected;
         var time = At(Player.Position) is var (shown, at) && shown == index ? at : (TimeSpan?)null;
-        Edit(
+        EditMain(
             m => m.With(index, change(clip)),
             index,
             // Кусок меняет длину, а на экране остаётся тот же кадр.
@@ -245,11 +304,18 @@ public sealed partial class MontageViewModel
     private void Change(Func<ClipEffects, ClipEffects> change, string? key = null) => EditClip(c => c with { Effects = change(c.Effects) }, key);
 
     private MontageCaption Caption(string text) =>
-        new(text, (CaptionPlace)CaptionPlaces.Value!, (int)CaptionSize.Value, (string)CaptionColor.Value!);
+        new(text, (CaptionPlace)CaptionPlaces.Value!, (int)CaptionSize.Value, (string)CaptionColor.Value!)
+        {
+            Font = (string)CaptionFont.Value!, HasBox = _isCaptionBoxed, IsSmooth = _isCaptionSmooth,
+        };
 
     private void ChangeCaption(string? key = null)
     {
-        if (HasCaption)
+        if (Item is { Text: { } own } item)
+        {
+            EditItem(item.Id, m => m.Replace(item with { Text = Caption(own.Text) }), item.Id, key: key is null ? null : $"{key} i{item.Id}");
+        }
+        else if (HasCaption)
         {
             Change(e => e with { Caption = Caption(e.Caption!.Text) }, key);
         }
@@ -260,6 +326,43 @@ public sealed partial class MontageViewModel
         if (HasWatermark)
         {
             Edit(m => m with { Watermark = change(m.Watermark!) }, Selected, key: key);
+        }
+    }
+
+    private void ShowEffects()
+    {
+        if (Clip is { } clip)
+        {
+            ShowEffects(clip);
+        }
+
+        if (CaptionNow is { } caption)
+        {
+            CaptionPlaces.Show(caption.Place);
+            CaptionSize.Show(caption.Size);
+            CaptionColor.Show(caption.Color);
+            CaptionFont.Show(caption.Font);
+            (_isCaptionBoxed, _isCaptionSmooth) = (caption.HasBox, caption.IsSmooth);
+        }
+
+        FadeIn.Show(_montage.FadeIn.TotalSeconds);
+        FadeOut.Show(_montage.FadeOut.TotalSeconds);
+        Fit.Show(_montage.Fit);
+        if (_montage.Watermark is { } mark)
+        {
+            WatermarkPlace.Show(mark.Place);
+            WatermarkSize.Show(mark.Size);
+            WatermarkOpacity.Show(mark.Opacity);
+        }
+
+        foreach (var name in new[]
+        {
+            nameof(CanChangeTransition), nameof(HasTransition), nameof(TransitionHint), nameof(IsPartChanged), nameof(IsSpeedChanged), nameof(SpeedHint), nameof(HasSeveralClips), nameof(HasCaption),
+            nameof(CaptionText), nameof(IsMirrored), nameof(IsLoudnessEven), nameof(HasWatermark), nameof(WatermarkName), nameof(CanSeparate),
+            nameof(JointTitle), nameof(CanCompare), nameof(IsCaptionBoxed), nameof(IsCaptionSmooth),
+        })
+        {
+            OnPropertyChanged(name);
         }
     }
 
@@ -280,31 +383,5 @@ public sealed partial class MontageViewModel
 
         Turn.Show(effects.Turn);
         Style.Show(effects.Style);
-        if (effects.Caption is { } caption)
-        {
-            CaptionPlaces.Show(caption.Place);
-            CaptionSize.Show(caption.Size);
-            CaptionColor.Show(caption.Color);
-        }
-
-        FadeIn.Show(_montage.FadeIn.TotalSeconds);
-        FadeOut.Show(_montage.FadeOut.TotalSeconds);
-        Fit.Show(_montage.Fit);
-        if (_montage.Watermark is { } mark)
-        {
-            WatermarkPlace.Show(mark.Place);
-            WatermarkSize.Show(mark.Size);
-            WatermarkOpacity.Show(mark.Opacity);
-        }
-
-        foreach (var name in new[]
-        {
-            nameof(CanChangeTransition), nameof(HasTransition), nameof(TransitionHint), nameof(IsPartChanged), nameof(IsSpeedChanged), nameof(SpeedHint), nameof(HasSeveralClips), nameof(HasCaption),
-            nameof(CaptionText), nameof(IsMirrored), nameof(IsLoudnessEven), nameof(HasWatermark), nameof(WatermarkName),
-            nameof(JointTitle), nameof(CanCompare),
-        })
-        {
-            OnPropertyChanged(name);
-        }
     }
 }

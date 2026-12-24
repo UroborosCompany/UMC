@@ -21,6 +21,9 @@ public abstract class WindowTests : IDisposable
 {
     private MainViewModel? _main;
 
+    /// <summary>Модель окна, которое открыто сейчас или ещё открывается.</summary>
+    protected MainViewModel? Current => _main;
+
     protected string Folder { get; } = Directory.CreateTempSubdirectory("UMC окно ").FullName;
 
     public void Dispose()

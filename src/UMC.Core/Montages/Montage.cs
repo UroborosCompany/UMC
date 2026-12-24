@@ -26,6 +26,22 @@ public enum TransitionKind
     Pixelize,
     Radial,
     Blur,
+    WipeUp,
+    WipeDown,
+    SlideDown,
+    SmoothLeft,
+    SmoothRight,
+    Diagonal,
+    DoorsOpen,
+    DoorsClose,
+    Frame,
+    Distance,
+    Gray,
+    Squeeze,
+    Wind,
+    Cover,
+    Reveal,
+    Slices,
 }
 
 /// <summary>Что делать, если форма кадра куска не такая, как у ролика.</summary>
@@ -51,6 +67,18 @@ public enum PictureStyle
     Vivid,
     Film,
     Vignette,
+    Noir,
+    TealOrange,
+    Faded,
+    Sunset,
+    Night,
+    Grain,
+    OldMovie,
+    Blur,
+    Mosaic,
+    ColorShift,
+    Negative,
+    Neon,
 }
 
 public enum CaptionPlace
@@ -66,7 +94,16 @@ public enum CaptionPlace
 
 /// <param name="Size">Высота букв в процентах высоты кадра.</param>
 /// <param name="Color">Цвет вида «FFFFFF».</param>
-public sealed record MontageCaption(string Text, CaptionPlace Place = CaptionPlace.Bottom, int Size = 6, string Color = "FFFFFF");
+public sealed record MontageCaption(string Text, CaptionPlace Place = CaptionPlace.Bottom, int Size = 6, string Color = "FFFFFF")
+{
+    public string Font { get; init; } = "Arial";
+
+    /// <summary>Тёмная подложка под буквами.</summary>
+    public bool HasBox { get; init; }
+
+    /// <summary>Плавно появляется и исчезает.</summary>
+    public bool IsSmooth { get; init; }
+}
 
 /// <summary>Картинка поверх всего ролика.</summary>
 /// <param name="Size">Ширина в процентах ширины кадра.</param>
@@ -122,6 +159,15 @@ public sealed record MontageClip(MediaInfo Source, TimeSpan Start, TimeSpan End)
 
     public TimeSpan TransitionLength { get; init; } = TimeSpan.FromSeconds(1);
 
+    /// <summary>Пустое место перед куском. Бывает только в расширенном режиме.</summary>
+    public TimeSpan Gap { get; init; }
+
+    /// <summary>Пометка для себя: что это за кусок и с чем его склеить. В готовый файл не попадает.</summary>
+    public string Note { get; init; } = "";
+
+    /// <summary>Цвет пометки вида «FFB74D»: одним цветом удобно отмечать то, что пойдёт вместе.</summary>
+    public string NoteColor { get; init; } = MontageMark.DefaultColor;
+
     /// <summary>Сколько кусок занимает в ролике.</summary>
     public TimeSpan Length => (End - Start) / Speed;
 
@@ -131,10 +177,13 @@ public sealed record MontageClip(MediaInfo Source, TimeSpan Start, TimeSpan End)
 
     /// <summary>Картинка или звук меняются, скопировать кусок как есть нельзя.</summary>
     public bool IsChanged => Speed != 1 || Effects != ClipEffects.None;
+
+    /// <summary>Тот же кусок без пометки: на картинку и звук она не влияет.</summary>
+    internal MontageClip Plain => this with { Note = "", NoteColor = "" };
 }
 
 /// <summary>Ролик из одного или нескольких кусков. Не меняется: каждая правка создаёт новый, а прежний остаётся для отмены.</summary>
-public sealed record Montage(IReadOnlyList<MontageClip> Clips)
+public sealed partial record Montage(IReadOnlyList<MontageClip> Clips)
 {
     public static Montage Empty { get; } = new([]);
 
@@ -151,18 +200,19 @@ public sealed record Montage(IReadOnlyList<MontageClip> Clips)
 
     public FrameFit Fit { get; init; }
 
-    public TimeSpan Length => Clips.Count == 0 ? TimeSpan.Zero : StartOf(Clips.Count - 1) + Clips[^1].Length;
+    /// <summary>Длина главной дорожки.</summary>
+    public TimeSpan MainLength => Clips.Count == 0 ? TimeSpan.Zero : StartOf(Clips.Count - 1) + Clips[^1].Length;
 
     /// <summary>Есть то, ради чего видео придётся кодировать заново.</summary>
-    public bool HasEffects => FadeIn > TimeSpan.Zero || FadeOut > TimeSpan.Zero || Watermark is not null || EvenLoudness
+    public bool HasEffects => FadeIn > TimeSpan.Zero || FadeOut > TimeSpan.Zero || Watermark is not null || EvenLoudness || IsLayered
         || Clips.Any(c => c.IsChanged) || Enumerable.Range(0, Clips.Count).Any(i => Overlap(i) > TimeSpan.Zero);
 
-    public IEnumerable<string> Files => Clips.SelectMany(c => c.Source.Files).Concat(Watermark is { } mark ? [mark.Path] : []).Distinct();
+    public IEnumerable<string> Files => Sources.SelectMany(s => s.Files).Concat(Watermark is { } mark ? [mark.Path] : []).Distinct();
 
     /// <summary>Сколько времени кусок виден вместе со следующим. Переход не длиннее половины каждого из них.</summary>
     public TimeSpan Overlap(int index)
     {
-        if (index < 0 || index >= Clips.Count - 1 || Clips[index].Transition == TransitionKind.Cut)
+        if (index < 0 || index >= Clips.Count - 1 || Clips[index].Transition == TransitionKind.Cut || Clips[index + 1].Gap > TimeSpan.Zero)
         {
             return TimeSpan.Zero;
         }
@@ -177,10 +227,10 @@ public sealed record Montage(IReadOnlyList<MontageClip> Clips)
         var start = TimeSpan.Zero;
         for (var i = 0; i < index; i++)
         {
-            start += Clips[i].Length - Overlap(i);
+            start += Clips[i].Gap + Clips[i].Length - Overlap(i);
         }
 
-        return start;
+        return start + Clips[index].Gap;
     }
 
     /// <summary>Что показывается в этом месте ролика. Во время перехода – тот кусок, который виден лучше.</summary>
@@ -192,6 +242,7 @@ public sealed record Montage(IReadOnlyList<MontageClip> Clips)
         {
             var clip = Clips[i];
             var overlap = Overlap(i);
+            start += clip.Gap;
             if (i == Clips.Count - 1 || position < start + clip.Length - (overlap / 2))
             {
                 var time = clip.Start + ((position - start) * clip.Speed);

@@ -43,9 +43,10 @@ public sealed class ClipFiles : IDisposable
     public event Action? Changed;
 
     /// <summary>Читает файлы ролика и бросает остальные.</summary>
-    public void Use(Montage montage)
+    /// <param name="others">Файлы, которых в ролике ещё нет, но их кадры уже нужны.</param>
+    public void Use(Montage montage, IEnumerable<MediaInfo> others)
     {
-        var needed = montage.Clips.Select(c => c.Source).DistinctBy(m => m.Path, StringComparer.OrdinalIgnoreCase).ToList();
+        var needed = montage.Sources.Concat(others).DistinctBy(m => m.Path, StringComparer.OrdinalIgnoreCase).ToList();
         foreach (var (path, file) in _files)
         {
             if (needed.TrueForAll(m => !m.Path.Equals(path, StringComparison.OrdinalIgnoreCase)))
@@ -139,7 +140,7 @@ public sealed class ClipFiles : IDisposable
         {
             var sound = file.Media.Tracks.Where(t => t is { Kind: TrackKind.Audio, IsForeign: false }).OrderByDescending(t => t.IsDefault).FirstOrDefault();
             await Task.WhenAll(
-                _keyframes.ReadAsync(file.Media, file.Keyframes, token),
+                file.Media.Tracks.Any(t => t.Kind == TrackKind.Video) ? _keyframes.ReadAsync(file.Media, file.Keyframes, token) : Task.CompletedTask,
                 sound is null ? Task.CompletedTask : _waves.ReadAsync(file.Media, sound, file.Sound!, token));
             file.IsRead = true;
         }

@@ -45,6 +45,7 @@ public sealed partial class AppServices : ObservableObject
     public AppServices(string folder, FfmpegTools? tools, Func<Task<(EncoderSupport, HardwareInfo)>>? findCards = null)
     {
         _findCards = findCards ?? FindCards;
+        Folder = folder;
         Errors = new ErrorLog(folder);
         _settingsFile = new JsonFile<AppSettings>(Path.Combine(folder, "settings.json"));
         Settings = _settingsFile.Load();
@@ -87,6 +88,9 @@ public sealed partial class AppServices : ObservableObject
 
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppInfo.Name);
     }
+
+    /// <summary>Папка с настройками, пресетами и журналом ошибок.</summary>
+    public string Folder { get; }
 
     public AppSettings Settings { get; }
     public ErrorLog Errors { get; }

@@ -14,6 +14,9 @@ internal sealed record MontageText(MediaTrack Track, string Path);
 /// <summary>Аргументы ffmpeg для каждого шага сборки ролика.</summary>
 internal static class MontageCommand
 {
+    // Во сколько раз тише пишутся промежуточные файлы.
+    private const double Quiet = 0.125;
+
     private static readonly string[] Common = ["-hide_banner", "-nostdin", "-y", "-loglevel", "level+warning", "-nostats", "-progress", "pipe:1"];
 
     /// <summary>Вырезает кусок без сжатия. Кусок должен начинаться с ключевого кадра.</summary>
@@ -80,12 +83,8 @@ internal static class MontageCommand
             new FrameSize(video.Width!.Value, video.Height!.Value),
             isDeep ? "yuv420p10le" : "yuv420p",
             video.IsHdr && ContainerRules.HoldsHdr(plan.Codec));
-        var sounds = job.Tracks.OfType<EncodeAudio>().Select(a =>
-        {
-            var track = job.Source.Tracks.Single(t => t.Index == a.SourceIndex);
-            var number = job.Source.Tracks.Where(t => t.Kind == TrackKind.Audio).TakeWhile(t => t != track).Count();
-            return new MontageSound(Layout(a.Channels ?? track.Channels), [.. montage.Clips.Select(c => AudioOf(job, c, track, number))]);
-        }).ToList();
+        // Звук нескольких дорожек сводится отдельно: иначе музыка щёлкала бы на границах отрезков.
+        var sounds = montage.IsLayered ? [] : Sounds(job).Select(s => new MontageSound(s.Layout, [.. montage.Clips.Select(s.Main)])).ToList();
         var (inputs, graph) = MontageGraph.Build(montage, part, 0, rate, picture, sounds);
         return
         [
@@ -94,6 +93,33 @@ internal static class MontageCommand
             "-map_metadata", "-1", "-map_chapters", "-1", "-f", "mp4", FfmpegTools.FileUrl(path),
         ];
     }
+
+    /// <summary>Звуковые дорожки готового файла: раскладка каналов и что взять из каждого куска.</summary>
+    public static IEnumerable<(string Layout, Func<MontageClip, MediaTrack?> Main)> Sounds(ConversionJob job) => job.Tracks.OfType<EncodeAudio>().Select(a =>
+    {
+        var track = job.Source.Tracks.Single(t => t.Index == a.SourceIndex);
+        var number = job.Source.Tracks.Where(t => t.Kind == TrackKind.Audio).TakeWhile(t => t != track).Count();
+        return (Layout(a.Channels ?? track.Channels), (Func<MontageClip, MediaTrack?>)(c => AudioOf(job, c, track, number)));
+    });
+
+    /// <summary>Сводит звук всего ролика в один файл без потерь.</summary>
+    /// <param name="film">null – только часть кусков: их потом сведёт <see cref="JoinSounds"/>.</param>
+    public static IReadOnlyList<string> MixSound(Montage? film, IReadOnlyList<SoundPiece> pieces, TimeSpan length, string layout, string path)
+    {
+        var (inputs, graph) = SoundMix.Build(pieces, film, 0, length.TotalSeconds, layout);
+        // Сумма части кусков может быть громче предела, поэтому пишем её тише.
+        return [.. Common, .. inputs, "-filter_complex", film is null ? $"{graph};[a]volume={MontageGraph.Number(Quiet)}[out]" : graph, "-map", film is null ? "[out]" : "[a]", .. Flac(path)];
+    }
+
+    public static IReadOnlyList<string> JoinSounds(Montage film, IReadOnlyList<string> parts, string path) =>
+    [
+        .. Common, .. parts.SelectMany(p => new[] { "-i", FfmpegTools.FileUrl(p) }), "-filter_complex",
+        $"{string.Concat(parts.Select((_, i) => $"[{i}:a:0]"))}amix=inputs={parts.Count}:normalize=0,aformat=sample_fmts=fltp,volume={MontageGraph.Number(1 / Quiet)}"
+            + $"{SoundMix.Finish(film, 0, film.Length.TotalSeconds, isMixed: true)}[a]",
+        "-map", "[a]", .. Flac(path),
+    ];
+
+    private static string[] Flac(string path) => ["-c:a", "flac", "-sample_fmt", "s32", "-compression_level", "2", "-map_metadata", "-1", "-f", "flac", FfmpegTools.FileUrl(path)];
 
     /// <summary>Список кусков для склейки.</summary>
     public static string List(IEnumerable<(string Path, TimeSpan Length)> pieces)
@@ -107,12 +133,14 @@ internal static class MontageCommand
         return text.ToString();
     }
 
-    public static IReadOnlyList<string> Join(ConversionJob job, Montage montage, string list, string path, IReadOnlyList<MontageText> texts)
+    public static IReadOnlyList<string> Join(ConversionJob job, Montage montage, string list, string path, IReadOnlyList<MontageText> texts, IReadOnlyList<string> sounds)
     {
         List<string> args = [.. Common, "-f", "concat", "-safe", "0", "-i", FfmpegTools.FileUrl(list)];
         AddTexts(args, texts);
+        args.AddRange(sounds.SelectMany(s => new[] { "-i", FfmpegTools.FileUrl(s) }));
         List<(TrackPlan Plan, MediaTrack Source, string Map)> tracks = [];
         var next = 0;
+        var mixed = 0;
         foreach (var (plan, track) in Mapped(job))
         {
             if (track.IsTextSubtitle)
@@ -129,7 +157,8 @@ internal static class MontageCommand
             }
             else
             {
-                tracks.Add((plan, plan is EncodeAudio audio ? track with { ChannelLayout = Layout(audio.Channels ?? track.Channels), SampleRate = MontageGraph.SampleRate } : track, $"0:{next++}"));
+                tracks.Add((plan, plan is EncodeAudio audio ? track with { ChannelLayout = Layout(audio.Channels ?? track.Channels), SampleRate = MontageGraph.SampleRate } : track,
+                    mixed < sounds.Count ? $"{1 + texts.Count + mixed++}:0" : $"0:{next++}"));
             }
         }
 

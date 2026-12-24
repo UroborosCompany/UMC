@@ -93,6 +93,27 @@ public sealed class AppSettings
 
     public int PlayerVolume { get; set; } = 70;
 
+    // Монтаж.
+    /// <summary>Расширенный режим: несколько дорожек.</summary>
+    public bool MontageExtended { get; set; }
+
+    /// <summary>Куски липнут к указателю, меткам и соседям.</summary>
+    public bool MontageMagnet { get; set; } = true;
+
+    /// <summary>Правка главной дорожки двигает всё, что стоит дальше.</summary>
+    public bool MontageRipple { get; set; } = true;
+
+    public bool MontageFiles { get; set; } = true;
+
+    /// <summary>Делать лёгкие копии видео больше Full HD.</summary>
+    public bool MontageLight { get; set; } = true;
+
+    /// <summary>Сколько строк в кадре просмотра; null – программа решает сама.</summary>
+    public int? MontageViewLines { get; set; }
+
+    /// <summary>Высота дорожек; null – по их числу.</summary>
+    public double? MontageHeight { get; set; }
+
     public DeviceSettings For(VideoDevice device)
     {
         if (!Devices.TryGetValue(device, out var found))

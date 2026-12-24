@@ -109,7 +109,8 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
 
     /// <summary>Открывает ролик из кусков. Если он уже открыт, показывает его после правки: прежний кадр остаётся, пока не готов новый.</summary>
     /// <param name="isCompared">Показать слева кадр без эффектов.</param>
-    public void Open(Montage montage, MontageFormat format, TimeSpan position, bool isCompared = false)
+    /// <param name="pictures">Тот же ролик с лёгкими копиями вместо тяжёлых видео.</param>
+    public void Open(Montage montage, MontageFormat format, TimeSpan position, bool isCompared = false, Montage? pictures = null)
     {
         if (montage.Clips.Count == 0)
         {
@@ -122,7 +123,7 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
             Close();
         }
 
-        _source = new MontageSource(montage, format, isCompared);
+        _source = new MontageSource(montage, format, isCompared, pictures);
         Seek(position);
     }
 
@@ -161,6 +162,24 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
         _frames?.Dispose();
         _frames = null;
         _needsFrame = _seekAgain = false;
+    }
+
+    /// <summary>Не больше стольких строк в кадре: так тяжёлый ролик играет без рывков; null – по размеру окна.</summary>
+    public int? MaxLines
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                var before = _source is { HasVideo: true } ? FrameSize() : default;
+                field = value;
+                if (_frames is not null && before != FrameSize())
+                {
+                    StartFrames(Position);
+                }
+            }
+        }
     }
 
     /// <summary>Размер места для видео в точках экрана: крупнее распаковывать незачем.</summary>
@@ -372,6 +391,11 @@ public sealed class MediaPlayer(FfmpegTools tools, Func<IAudioOutput?>? openSoun
     {
         var (width, height) = _source!.Size;
         var scale = Math.Min(1, Math.Min(_view.Width / width, _view.Height / height));
+        if (MaxLines is { } lines)
+        {
+            scale = Math.Min(scale, lines / Math.Min(width, height));
+        }
+
         return (Even(width * scale), Even(height * scale));
 
         static int Even(double value) => Math.Max(2, (int)Math.Round(value / 2) * 2);

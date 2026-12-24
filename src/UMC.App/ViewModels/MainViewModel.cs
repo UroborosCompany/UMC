@@ -8,6 +8,7 @@ using UMC.App.Resources;
 using UMC.App.Services;
 using UMC.Core;
 using UMC.Core.Conversion;
+using UMC.Core.Montages;
 using UMC.Core.Subtitles;
 
 namespace UMC.App.ViewModels;
@@ -33,6 +34,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Subtitles.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SubtitlesViewModel.Title))
+            {
+                OnPropertyChanged(nameof(Title));
+            }
+        };
+        Montage.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MontageViewModel.ProjectName))
             {
                 OnPropertyChanged(nameof(Title));
             }
@@ -74,7 +82,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public bool IsFullScreen => Player.IsFullScreen;
 
-    public string Title => IsSubtitles ? $"{Subtitles.Title} – {AppInfo.Name}" : AppInfo.Name;
+    public string Title => (IsSubtitles ? Subtitles.Title : IsMontage ? Montage.ProjectName : null) is { } name ? $"{name} – {AppInfo.Name}" : AppInfo.Name;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConverter), nameof(IsMontage), nameof(IsQueue), nameof(IsSubtitles), nameof(IsSettings), nameof(Title), nameof(Player))]
@@ -123,7 +131,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// Раскладывает брошенные в окно файлы: субтитры — в редактор, остальное — в конвертер или в монтаж, если он открыт.
     /// Одно видео, брошенное на редактор, откроется в его плеере.
     /// </summary>
-    public async Task DropAsync(IReadOnlyList<string> paths)
+    /// <param name="place">Дорожка монтажа и секунда, если бросили прямо на неё.</param>
+    public async Task DropAsync(IReadOnlyList<string> paths, (int Row, double At)? place = null)
     {
         if (IsSubtitles && paths.Count == 1 && ConverterViewModel.MediaExtensions.Contains(Path.GetExtension(paths[0])))
         {
@@ -131,10 +140,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
+        if (paths.FirstOrDefault(p => Path.GetExtension(p).Equals(ProjectFile.Extension, StringComparison.OrdinalIgnoreCase)) is { } project)
+        {
+            Section = Section.Montage;
+            await Montage.OpenProjectAsync(project);
+            return;
+        }
+
         var subtitles = paths.All(p => File.Exists(p) && IsSubtitleFile(p));
         Section = subtitles ? Section.Subtitles : IsMontage ? Section.Montage : Section.Converter;
         await (subtitles switch
         {
+            false when IsMontage && place is { } at => Montage.PutFilesAsync(paths, at.Row, at.At),
             false when IsMontage => Montage.AddAsync(paths),
             false => Converter.AddAsync(paths),
             true when paths.Count == 1 => Subtitles.OpenAsync(paths[0]),
@@ -160,6 +177,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 .With("ok", Strings.Close, isPrimary: true));
         }
 
+        await Montage.RestoreAsync();
         await checking;
     }
 
@@ -196,9 +214,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (Montage.IsChanged)
         {
             Section = Section.Montage;
-            var answer = await App.AskAsync(new DialogViewModel(Strings.ExitTitle) { Message = Strings.MontageLeave }
-                .With("cancel", Strings.Cancel).With("ok", Strings.MontageLeaveOk, isPrimary: true));
-            if (answer != "ok")
+            if (!await Montage.KeepChangesAsync())
             {
                 return false;
             }

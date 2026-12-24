@@ -16,6 +16,7 @@ public sealed partial class MediaConverter
     // Какую часть хода занимают сами куски. Остаток – склейка.
     private const double CutShare = 0.55;
     private const double EncodeShare = 0.97;
+    private const double MixShare = 0.06;
 
     private async Task<ConversionResult> AssembleAsync(
         ConversionJob job,
@@ -144,6 +145,7 @@ public sealed partial class MediaConverter
             List<(string Path, TimeSpan Length)> pieces = [];
             var done = TimeSpan.Zero;
             long frames = 0, size = 0;
+            var share = montage.IsLayered ? EncodeShare - MixShare : EncodeShare;
             foreach (var part in MontageGraph.Split(montage, rate))
             {
                 var path = NewFile($"{pieces.Count}.piece");
@@ -152,7 +154,7 @@ public sealed partial class MediaConverter
                 await RunAsync(
                     MontageCommand.EncodePiece(job, montage, part, rate, path),
                     length,
-                    p => Report(p with { Frame = framesBefore + p.Frame, Size = sizeBefore + p.Size }, 0, EncodeShare, before)).ConfigureAwait(false);
+                    p => Report(p with { Frame = framesBefore + p.Frame, Size = sizeBefore + p.Size }, 0, share, before)).ConfigureAwait(false);
                 pieces.Add((path, length));
                 done += length;
                 frames += part.Frames;
@@ -160,14 +162,53 @@ public sealed partial class MediaConverter
             }
 
             var starts = Enumerable.Range(0, montage.Clips.Count).Select(montage.StartOf).ToList();
-            return await JoinAsync(pieces, await WriteSubtitlesAsync(starts).ConfigureAwait(false), EncodeShare).ConfigureAwait(false);
+            var sounds = montage.IsLayered ? await MixAsync().ConfigureAwait(false) : [];
+            return await JoinAsync(pieces, await WriteSubtitlesAsync(starts).ConfigureAwait(false), EncodeShare, sounds).ConfigureAwait(false);
         }
 
-        async Task<TimeSpan> JoinAsync(List<(string Path, TimeSpan Length)> pieces, IReadOnlyList<MontageText> texts, double share)
+        // Сводит звук всех дорожек: по файлу на каждую звуковую дорожку результата.
+        async Task<IReadOnlyList<string>> MixAsync()
+        {
+            List<string> sounds = [];
+            var tracks = MontageCommand.Sounds(job).Select(s => (s.Layout, Pieces: SoundMix.Pieces(montage, s.Main))).ToList();
+            var steps = tracks.Sum(t => t.Pieces.Count <= SoundMix.Most ? 1 : 1 + t.Pieces.Chunk(SoundMix.Most).Count());
+            var step = 0;
+            foreach (var (layout, pieces) in tracks)
+            {
+                var ready = NewFile($"{sounds.Count}.sound");
+                if (pieces.Count <= SoundMix.Most)
+                {
+                    await RunMixAsync(MontageCommand.MixSound(montage, pieces, montage.Length, layout, ready)).ConfigureAwait(false);
+                }
+                else
+                {
+                    List<string> parts = [];
+                    foreach (var some in pieces.Chunk(SoundMix.Most))
+                    {
+                        parts.Add(NewFile($"{sounds.Count}-{parts.Count}.sound"));
+                        await RunMixAsync(MontageCommand.MixSound(null, some, montage.Length, layout, parts[^1])).ConfigureAwait(false);
+                    }
+
+                    await RunMixAsync(MontageCommand.JoinSounds(montage, parts, ready)).ConfigureAwait(false);
+                }
+
+                sounds.Add(ready);
+            }
+
+            return sounds;
+
+            Task<TimeSpan> RunMixAsync(IReadOnlyList<string> arguments)
+            {
+                var from = EncodeShare - MixShare + (MixShare * step++ / steps);
+                return RunAsync(arguments, montage.Length, p => Report(p, from, MixShare / steps, TimeSpan.Zero));
+            }
+        }
+
+        async Task<TimeSpan> JoinAsync(List<(string Path, TimeSpan Length)> pieces, IReadOnlyList<MontageText> texts, double share, IReadOnlyList<string>? sounds = null)
         {
             var list = NewFile("list");
             await File.WriteAllTextAsync(list, MontageCommand.List(pieces), cancellationToken).ConfigureAwait(false);
-            return await RunAsync(MontageCommand.Join(job, montage, list, temporary, texts), montage.Length, p => Report(p, share, 1 - share, TimeSpan.Zero))
+            return await RunAsync(MontageCommand.Join(job, montage, list, temporary, texts, sounds ?? []), montage.Length, p => Report(p, share, 1 - share, TimeSpan.Zero))
                 .ConfigureAwait(false);
         }
 

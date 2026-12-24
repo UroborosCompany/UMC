@@ -194,7 +194,7 @@
             </Border>
             <Panel>
               <v:ConverterView DataContext="{Binding Converter}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsConverter}" />
-              <v:MontageView DataContext="{Binding Montage}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsMontage}" />
+              <v:MontageView x:Name="MontagePanel" DataContext="{Binding Montage}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsMontage}" />
               <v:QueueView DataContext="{Binding Queue}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsQueue}" />
               <v:SettingsView DataContext="{Binding Settings}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsSettings}" />
               <v:SubtitlesView x:Name="Editor" DataContext="{Binding Subtitles}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsSubtitles}" />

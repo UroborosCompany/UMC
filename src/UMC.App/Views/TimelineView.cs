@@ -6,50 +6,27 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using UMC.App.Resources;
 using UMC.App.Services;
 using UMC.App.ViewModels;
-using UMC.Core.Media;
 using UMC.Core.Montages;
 
 namespace UMC.App.Views;
 
 /// <summary>Дорожка монтажа: куски с кадрами и звуком, указатель, перестановка и края мышью.</summary>
-public sealed class TimelineView : Control
+public sealed class TimelineView : TimelineBase
 {
-    private const double RulerHeight = 26;
     private const double ClipTop = 34;
     private const double HeaderHeight = 24;
     private const double FrameHeight = 54;
-    private const double FrameWidth = 96;
-    private const double HandleWidth = 11;
 
     // Место под прокруткой.
     private const double BottomSpace = 16;
 
-    // Дальше этого мышь уже тянет, а не нажимает.
-    private const double DragDistance = 5;
-
-    // Через сколько секунд подписывать время.
-    private static readonly double[] Steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
-    private static readonly IBrush FrameBack = Brushes.Black;
     private static readonly IBrush LiftedVeil = Brush.Parse("#80000000");
-    private static readonly IBrush TransitionVeil = Brush.Parse("#a0000000");
-    private static readonly IBrush TransitionMark = Brush.Parse("#5fd6a0");
     private static readonly IPen KeyPen = new Pen(Brush.Parse("#b0ffffff"), 1, new DashStyle([3, 3], 0));
-    private static readonly Cursor Edge = new(StandardCursorType.SizeWestEast);
-    private static readonly Cursor Grab = new(StandardCursorType.Hand);
 
-    private MontageViewModel? _model;
     private Press? _press;
-
-    public TimelineView()
-    {
-        Focusable = true;
-        ClipToBounds = true;
-        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
-    }
 
     private enum Part
     {
@@ -69,12 +46,14 @@ public sealed class TimelineView : Control
         public int? To { get; set; }
     }
 
+    protected override bool IsHeld => _press is not null;
+
     private double ClipHeight => Bounds.Height - ClipTop - BottomSpace;
 
     public override void Render(DrawingContext context)
     {
         context.FillRectangle(Find("Bg"), new Rect(Bounds.Size));
-        if (_model is not { HasClips: true } model || Bounds.Width <= 0)
+        if (Model is not { HasClips: true, IsExtended: false } model || Bounds.Width <= 0)
         {
             return;
         }
@@ -112,30 +91,10 @@ public sealed class TimelineView : Control
         }
     }
 
-    protected override void OnDataContextChanged(EventArgs e)
-    {
-        base.OnDataContextChanged(e);
-        if (DataContext is MontageViewModel model && model != _model)
-        {
-            _model = model;
-            model.Timeline.Width = Bounds.Width;
-            model.Timeline.Changed += InvalidateVisual;
-        }
-    }
-
-    protected override void OnSizeChanged(SizeChangedEventArgs e)
-    {
-        base.OnSizeChanged(e);
-        if (_model is { } model)
-        {
-            model.Timeline.Width = e.NewSize.Width;
-        }
-    }
-
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (_model is not { HasClips: true } model || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (Model is not { HasClips: true, IsExtended: false } model || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
         }
@@ -159,7 +118,7 @@ public sealed class TimelineView : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (_model is not { HasClips: true } model)
+        if (Model is not { HasClips: true, IsExtended: false } model)
         {
             return;
         }
@@ -214,7 +173,7 @@ public sealed class TimelineView : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (_press is not { } press || _model is not { } model)
+        if (_press is not { } press || Model is not { } model)
         {
             return;
         }
@@ -247,35 +206,15 @@ public sealed class TimelineView : Control
         if (_press is not null)
         {
             _press = null;
-            _model?.EndDrag();
+            Model?.EndDrag();
             InvalidateVisual();
-        }
-    }
-
-    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
-    {
-        base.OnPointerWheelChanged(e);
-        if (_model is not { HasClips: true, Timeline: var timeline } || _press is not null)
-        {
-            return;
-        }
-
-        e.Handled = true;
-        var steps = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X;
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
-        {
-            timeline.ZoomAt(timeline.At(e.GetPosition(this).X), timeline.Zoom + (steps * 6));
-        }
-        else
-        {
-            timeline.Start -= steps * timeline.Seen * 0.12;
         }
     }
 
     /// <summary>Где кусок на экране. Переход делится между соседями поровну.</summary>
     private Rect PlaceOf(int index)
     {
-        var (montage, timeline) = (_model!.Shown, _model.Timeline);
+        var (montage, timeline) = (Model!.Shown, Model.Timeline);
         var start = montage.StartOf(index);
         var from = timeline.X((start + (montage.Overlap(index - 1) / 2)).TotalSeconds);
         var to = timeline.X((start + montage.Clips[index].Length - (montage.Overlap(index) / 2)).TotalSeconds);
@@ -285,7 +224,7 @@ public sealed class TimelineView : Control
     /// <summary>Место, где два куска видны вместе; null, если перехода нет.</summary>
     private Rect? JointOf(int index)
     {
-        var (montage, timeline) = (_model!.Shown, _model.Timeline);
+        var (montage, timeline) = (Model!.Shown, Model.Timeline);
         if (montage.Overlap(index) is var overlap && overlap <= TimeSpan.Zero)
         {
             return null;
@@ -298,7 +237,7 @@ public sealed class TimelineView : Control
 
     private (int Clip, Part Part) Hit(Point point)
     {
-        if (_model is not { HasClips: true } model || point.Y < RulerHeight || point.Y > ClipTop + ClipHeight)
+        if (Model is not { HasClips: true, IsExtended: false } model || point.Y < RulerHeight || point.Y > ClipTop + ClipHeight)
         {
             return (0, Part.Time);
         }
@@ -328,26 +267,6 @@ public sealed class TimelineView : Control
         return (0, Part.Time);
     }
 
-    private void DrawRuler(DrawingContext context, TimelineViewModel timeline)
-    {
-        context.FillRectangle(Find("Line"), new Rect(0, RulerHeight - 1, Bounds.Width, 1));
-        var step = Array.Find(Steps, s => s * timeline.PixelsPerSecond > 74) is var found && found > 0 ? found : 7200;
-        var (tick, text) = (Find("Edge"), Find("Dim"));
-        for (var i = (long)Math.Max(0, Math.Ceiling(timeline.At(-60) / step)); i * step <= timeline.Length + 0.001; i++)
-        {
-            var x = Math.Round(timeline.X(i * step));
-            if (x > Bounds.Width)
-            {
-                break;
-            }
-
-            context.FillRectangle(tick, new Rect(x, 6, 1, RulerHeight - 7));
-            var time = TimeSpan.FromSeconds(i * step);
-            var fraction = step < 1 ? $"{CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator}{time.Milliseconds / 100}" : "";
-            context.DrawText(Format(Texts.Clock(time) + fraction, text), new Point(x + 6, 5));
-        }
-    }
-
     private void DrawClip(DrawingContext context, MontageViewModel model, int index, Rect place)
     {
         var clip = model.Shown.Clips[index];
@@ -358,8 +277,10 @@ public sealed class TimelineView : Control
             context.FillRectangle(Find("Panel"), place);
             context.FillRectangle(Find(isSelected ? "Sel" : "Head"), place.WithHeight(HeaderHeight));
             DrawHeader(context, clip, index, place, isSelected);
-            DrawFrames(context, model, clip, index, place);
-            DrawSound(context, model, clip, index, place);
+            var start = model.Shown.StartOf(index).TotalSeconds;
+            var top = place.Top + HeaderHeight;
+            DrawFrames(context, model, clip, start, new Rect(place.Left, top, place.Width, FrameHeight));
+            DrawSound(context, model, clip, start, new Rect(place.Left, top + FrameHeight, place.Width, Math.Max(0, place.Bottom - top - FrameHeight)));
             if (model.IsCopied)
             {
                 DrawKeyframes(context, model, clip, index, place);
@@ -401,67 +322,12 @@ public sealed class TimelineView : Control
         context.DrawText(name, new Point(left, place.Top + 4));
     }
 
-    private void DrawFrames(DrawingContext context, MontageViewModel model, MontageClip clip, int index, Rect place)
-    {
-        var strip = new Rect(place.Left, place.Top + HeaderHeight, place.Width, FrameHeight);
-        context.FillRectangle(FrameBack, strip);
-        var step = FrameWidth / model.Timeline.PixelsPerSecond * clip.Speed;
-        var first = Math.Max(0, (int)Math.Floor(-strip.Left / FrameWidth));
-        using var _ = context.PushClip(strip);
-        for (var n = first; strip.Left + (n * FrameWidth) < Math.Min(strip.Right, Bounds.Width); n++)
-        {
-            var cell = new Rect(strip.Left + (n * FrameWidth), strip.Top, FrameWidth, FrameHeight);
-            var time = Math.Clamp(TimeAt(model, clip, index, Math.Min(cell.Center.X, strip.Right)), clip.Start.TotalSeconds, clip.End.TotalSeconds);
-            if (model.Files.Frame(clip.Source, time, step) is not { } frame)
-            {
-                continue;
-            }
-
-            // Вертикальное видео не растягиваем: вокруг него чёрные поля.
-            var scale = Math.Min(cell.Width / frame.Size.Width, cell.Height / frame.Size.Height);
-            var size = frame.Size * scale;
-            using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.MediumQuality }))
-            {
-                context.DrawImage(frame, cell.CenterRect(new Rect(size)));
-            }
-        }
-    }
-
-    private void DrawSound(DrawingContext context, MontageViewModel model, MontageClip clip, int index, Rect place)
-    {
-        var top = place.Top + HeaderHeight + FrameHeight;
-        var height = place.Bottom - top;
-        if (height < 8 || model.Files.Sound(clip.Source) is not { } sound)
-        {
-            return;
-        }
-
-        var middle = top + (height / 2);
-        var loudness = Math.Max(0.02, sound.Loudness);
-        var volume = clip.Effects.Volume / 100.0;
-        var lines = new StreamGeometry();
-        using (var path = lines.Open())
-        {
-            for (var x = Math.Max(0, Math.Floor(place.Left)); x < Math.Min(Bounds.Width, place.Right); x += 2)
-            {
-                var from = TimeAt(model, clip, index, x);
-                var (high, low) = sound.Between(from, from + (2 / model.Timeline.PixelsPerSecond * clip.Speed));
-                var half = Math.Min(1, Math.Max(high, low) / loudness * volume) * height * 0.43;
-                path.BeginFigure(new Point(x + 0.5, middle - Math.Max(0.5, half)), false);
-                path.LineTo(new Point(x + 0.5, middle + Math.Max(0.5, half)));
-                path.EndFigure(false);
-            }
-        }
-
-        using var _ = context.PushOpacity(0.75);
-        context.DrawGeometry(null, new Pen(Find("Acc"), 1.3), lines);
-    }
-
     /// <summary>Пунктиром отмечает места, с которых можно начать кусок без потерь.</summary>
     private void DrawKeyframes(DrawingContext context, MontageViewModel model, MontageClip clip, int index, Rect place)
     {
-        var from = TimeAt(model, clip, index, Math.Max(0, place.Left));
-        var to = TimeAt(model, clip, index, Math.Min(Bounds.Width, place.Right));
+        var start = model.Shown.StartOf(index).TotalSeconds;
+        var from = TimeAt(model, clip, start, Math.Max(0, place.Left));
+        var to = TimeAt(model, clip, start, Math.Min(Bounds.Width, place.Right));
         var times = model.Files.KeyframesBetween(clip.Source, from, to);
         if (times.Count > (Math.Min(Bounds.Width, place.Right) - Math.Max(0, place.Left)) / 9)
         {
@@ -469,65 +335,11 @@ public sealed class TimelineView : Control
             return;
         }
 
-        var start = model.Shown.StartOf(index).TotalSeconds;
         foreach (var time in times)
         {
             var x = Math.Round(model.Timeline.X(start + ((time - clip.Start.TotalSeconds) / clip.Speed))) + 0.5;
             context.DrawLine(KeyPen, new Point(x, place.Top + HeaderHeight), new Point(x, place.Bottom));
         }
-    }
-
-    private void DrawHandles(DrawingContext context, Rect place, bool isSelected)
-    {
-        var width = Math.Min(HandleWidth, place.Width / 4);
-        var mark = Find(isSelected ? "Win" : "Dim");
-        foreach (var x in (double[])[place.Left, place.Right - width])
-        {
-            if (isSelected)
-            {
-                context.FillRectangle(Find("Acc"), new Rect(x, place.Top, width, place.Height));
-            }
-
-            if (width > 6)
-            {
-                context.FillRectangle(mark, new Rect(x + (width / 2) - 1, place.Top + (place.Height / 2) - 14, 2, 28), 1);
-            }
-        }
-    }
-
-    private void DrawTransition(DrawingContext context, Rect place)
-    {
-        var brush = TransitionMark;
-        context.DrawRectangle(TransitionVeil, new Pen(brush, 1.5), new RoundedRect(place, 4));
-        var (middle, y) = (place.Center.X, place.Center.Y);
-        var bow = new StreamGeometry();
-        using (var path = bow.Open())
-        {
-            // Два треугольника вершинами друг к другу: обычный знак перехода.
-            path.BeginFigure(new Point(middle - 7, y - 6), true);
-            path.LineTo(new Point(middle, y));
-            path.LineTo(new Point(middle - 7, y + 6));
-            path.EndFigure(true);
-            path.BeginFigure(new Point(middle + 7, y - 6), true);
-            path.LineTo(new Point(middle, y));
-            path.LineTo(new Point(middle + 7, y + 6));
-            path.EndFigure(true);
-        }
-
-        context.DrawGeometry(brush, null, bow);
-    }
-
-    private void DrawPointer(DrawingContext context, double x)
-    {
-        if (x < -8 || x > Bounds.Width + 8)
-        {
-            return;
-        }
-
-        var brush = Find("Text");
-        x = Math.Round(x);
-        context.FillRectangle(brush, new Rect(x - 1, 4, 2, Bounds.Height - 4));
-        context.DrawRectangle(brush, null, new RoundedRect(new Rect(x - 7, 3, 14, 13), 3, 3, 7, 7));
     }
 
     private void DrawEdgeTime(DrawingContext context, MontageViewModel model, Press press)
@@ -544,13 +356,4 @@ public sealed class TimelineView : Control
         context.DrawRectangle(Find("Head"), new Pen(Find("Edge"), 1), new RoundedRect(box, 4));
         context.DrawText(text, new Point(box.Left + 8, box.Top + 4));
     }
-
-    /// <summary>Какая секунда исходного файла в этом месте экрана.</summary>
-    private static double TimeAt(MontageViewModel model, MontageClip clip, int index, double x) =>
-        clip.Start.TotalSeconds + ((model.Timeline.At(x) - model.Shown.StartOf(index).TotalSeconds) * clip.Speed);
-
-    private IBrush Find(string name) => this.FindResource(ActualThemeVariant, name) as IBrush ?? Brushes.Gray;
-
-    private static FormattedText Format(string text, IBrush brush, FontWeight weight = FontWeight.Normal) =>
-        new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, FontStyle.Normal, weight), 12, brush);
 }

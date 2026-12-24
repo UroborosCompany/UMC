@@ -156,7 +156,7 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         await WaitAsync(() => montage.Transition.Choices.OfType<TileChoice>().All(c => c.Sheet is not null));
         Settle();
         var tiles = Tiles("TransitionBox");
-        Assert.Equal(16, tiles.Count);
+        Assert.Equal(32, tiles.Count);
 
         // Под мышью переход движется, без неё стоит.
         window.MouseMove(Center(tiles[1]));
@@ -197,7 +197,7 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         await WaitAsync(() => montage.Style.Choices.OfType<TileChoice>().All(c => c.Sheet is not null));
         Settle();
         tiles = Tiles("StyleBox");
-        Assert.Equal(8, tiles.Count);
+        Assert.Equal(20, tiles.Count);
         window.MouseDown(Center(tiles[2]), MouseButton.Left);
         window.MouseUp(Center(tiles[2]), MouseButton.Left);
         Assert.Equal(PictureStyle.Sepia, montage.Clip!.Effects.Style);
@@ -232,7 +232,7 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         {
             window.Close();
             await WaitAsync(() => window.DataContext is MainViewModel { App.Dialog: not null } || !window.IsVisible);
-            ((MainViewModel)window.DataContext!).App.Dialog?.Finish("ok");
+            ((MainViewModel)window.DataContext!).App.Dialog?.Finish("no");
             await WaitAsync(() => !window.IsVisible);
         }
     }
@@ -292,7 +292,7 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         window.Close();
         await WaitAsync(() => main.App.Dialog is not null);
         Assert.Equal(Section.Montage, main.Section);
-        main.App.Dialog!.Finish("ok");
+        main.App.Dialog!.Finish("no");
         await WaitAsync(() => !window.IsVisible);
 
         void Press(double time, double y) => window.MouseDown(At(line.X(time), y), MouseButton.Left);

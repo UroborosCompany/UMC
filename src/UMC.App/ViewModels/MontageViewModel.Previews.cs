@@ -52,13 +52,13 @@ public sealed partial class MontageViewModel
     }
 
     /// <summary>У куска изменена сама картинка, есть что сравнивать.</summary>
-    public bool CanCompare => Clip is { } clip && IsLookChanged(clip);
+    public bool CanCompare => Item is null && Clip is { } clip && IsLookChanged(clip);
 
     /// <summary>Сейчас на экране обе половины.</summary>
     [ObservableProperty]
     public partial bool IsCompareSeen { get; private set; }
 
-    private bool IsComparing => IsCompared && IsEffectsTab && IsPicturePart;
+    private bool IsComparing => IsCompared && Item is null && IsEffectsTab && IsPicturePart;
 
     /// <summary>Стык, которому принадлежит переход: после выбранного куска, а у последнего – перед ним.</summary>
     private int Joint => Math.Min(Selected, _montage.Clips.Count - 2);
@@ -139,15 +139,21 @@ public sealed partial class MontageViewModel
         OnPropertyChanged(nameof(IsCaptionPart));
         OnPropertyChanged(nameof(IsSpeedPart));
         OnPropertyChanged(nameof(IsPartChanged));
+        ShowPanels();
         PreviewClip();
         ShowTiles();
     }
 
     /// <summary>Обновляет просмотр. Если настраивают сам кусок, указатель встаёт туда, где виден только он.</summary>
-    private void PreviewClip() => Preview(IsEffectsTab && !IsTransitionPart && HasClips && !Player.IsPlaying ? InsideClip : null);
+    private void PreviewClip() => Preview(IsEffectsTab && !IsTransitionPart && Clip is not null && !Player.IsPlaying ? InsideClip : null);
 
     private double InsideClip(Montage montage)
     {
+        if (Item is { } item)
+        {
+            return Player.Position >= item.At.TotalSeconds && Player.Position < item.End.TotalSeconds ? Player.Position : (item.At + (item.Length * 0.38)).TotalSeconds;
+        }
+
         var start = (montage.StartOf(Selected) + montage.Overlap(Selected - 1)).TotalSeconds;
         var end = (montage.StartOf(Selected) + montage.Clips[Selected].Length - montage.Overlap(Selected)).TotalSeconds;
         return Player.Position >= start && Player.Position < end ? Player.Position : start + ((end - start) * 0.38);
@@ -188,17 +194,22 @@ public sealed partial class MontageViewModel
                 (Plain(montage.Clips[joint]), Plain(montage.Clips[joint + 1]), montage.Fit, format.Size),
                 token => _previews.TransitionsAsync(montage, format, joint, token));
         }
-        else if (IsPicturePart)
+        else if (IsPicturePart && Clip is { } clip && MontagePlanner.Accepts(clip.Source))
         {
             // Кадр под указателем, если он внутри выбранного куска.
-            var (index, time) = At(Player.Position);
-            var clip = montage.Clips[Selected];
-            if (index != Selected)
+            var time = clip.Start + ((clip.End - clip.Start) * 0.38);
+            var selected = Selected;
+            if (Item is { } item)
             {
-                time = clip.Start + ((clip.End - clip.Start) * 0.38);
+                var place = Player.Position - item.At.TotalSeconds;
+                time = place >= 0 && place < item.Length.TotalSeconds ? clip.Start + TimeSpan.FromSeconds(place * clip.Speed) : time;
+                (montage, selected) = (montage with { Clips = [clip], Layers = [], Marks = [] }, 0);
+            }
+            else if (At(Player.Position) is var (index, at) && index == Selected)
+            {
+                time = at;
             }
 
-            var selected = Selected;
             _ = _styleTiles.ShowAsync(
                 (Plain(clip) with { Effects = clip.Effects with { Style = PictureStyle.None, Caption = null, Volume = 100 } }, time, montage.Fit, format.Size),
                 token => _previews.StylesAsync(montage, format, selected, time, token));

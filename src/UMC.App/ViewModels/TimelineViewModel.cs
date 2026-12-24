@@ -61,6 +61,34 @@ public sealed partial class TimelineViewModel(PlayerViewModel player) : Observab
     public double Hidden => Math.Max(0, Length - Seen);
     public bool IsScrolled => Hidden > 0.001;
 
+    /// <summary>Высота всех дорожек вместе.</summary>
+    public double Rows { get; set { field = value; RefreshRows(); } }
+
+    /// <summary>Высота полосы с метками; ноль, если их нет.</summary>
+    public double MarkLane { get; set { field = value; OnPropertyChanged(); RefreshRows(); } }
+
+    /// <summary>Высота места для них.</summary>
+    public double Height { get; set { field = value; RefreshRows(); } }
+
+    public double HiddenRows => Math.Max(0, Rows - Height);
+    public bool IsCut => HiddenRows > 0.5;
+
+    /// <summary>На сколько точек дорожки прокручены вверх.</summary>
+    public double Top
+    {
+        get;
+        set
+        {
+            var top = Math.Clamp(value, 0, HiddenRows);
+            if (top != field)
+            {
+                field = top;
+                OnPropertyChanged();
+                Changed?.Invoke();
+            }
+        }
+    }
+
     /// <summary>Рисунок нужно обновить.</summary>
     public event Action? Changed;
 
@@ -109,6 +137,16 @@ public sealed partial class TimelineViewModel(PlayerViewModel player) : Observab
         }
 
         Refresh();
+    }
+
+    private void RefreshRows()
+    {
+        OnPropertyChanged(nameof(Rows));
+        OnPropertyChanged(nameof(Height));
+        OnPropertyChanged(nameof(HiddenRows));
+        OnPropertyChanged(nameof(IsCut));
+        Top = Math.Min(Top, HiddenRows);
+        Changed?.Invoke();
     }
 
     public void Refresh()

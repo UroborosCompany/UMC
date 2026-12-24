@@ -68,6 +68,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     }
 
     public TimeSpan Time => TimeSpan.FromSeconds(_position);
+    public string PositionShort => Texts.Position(Time);
     public string PositionText => HasMedia ? $"{Texts.Position(Time)} / {Texts.Position(_player.Duration)}" : Texts.Position(Time);
 
     [ObservableProperty]
@@ -140,9 +141,10 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     /// <summary>Показывает ролик из кусков, в том числе после каждой правки. Пустой закрывает плеер.</summary>
     /// <param name="position">Место в ролике в секундах.</param>
     /// <param name="isCompared">Показать слева кадр без эффектов.</param>
-    public void Open(Montage montage, MontageFormat format, double position, bool isCompared = false)
+    /// <param name="pictures">Тот же ролик с лёгкими копиями вместо тяжёлых видео.</param>
+    public void Open(Montage montage, MontageFormat format, double position, bool isCompared = false, Montage? pictures = null)
     {
-        _player.Open(montage, format, TimeSpan.FromSeconds(Math.Max(0, position)), isCompared);
+        _player.Open(montage, format, TimeSpan.FromSeconds(Math.Max(0, position)), isCompared, pictures);
         RefreshMedia();
         SetPosition(_player.Position.TotalSeconds);
         if (Frame is null)
@@ -151,6 +153,13 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         }
 
         Watch();
+    }
+
+    /// <summary>Не больше стольких строк в кадре; null – по размеру окна.</summary>
+    public int? MaxLines
+    {
+        get => _player.MaxLines;
+        set => _player.MaxLines = value;
     }
 
     /// <summary>Какую дорожку слушать.</summary>
@@ -291,6 +300,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         _position = seconds;
         OnPropertyChanged(nameof(Position));
         OnPropertyChanged(nameof(PositionText));
+        OnPropertyChanged(nameof(PositionShort));
         Moved?.Invoke();
     }
 
@@ -300,6 +310,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(Length));
         OnPropertyChanged(nameof(FileName));
         OnPropertyChanged(nameof(PositionText));
+        OnPropertyChanged(nameof(PositionShort));
         PlayCommand.NotifyCanExecuteChanged();
         StopCommand.NotifyCanExecuteChanged();
         ToggleFullScreenCommand.NotifyCanExecuteChanged();

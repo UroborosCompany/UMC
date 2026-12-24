@@ -116,11 +116,20 @@ public partial class MainWindow : Window
 
     private static ICommand? MontageKey(MontageViewModel montage, KeyEventArgs e) => (e.KeyModifiers, e.Key) switch
     {
-        (KeyModifiers.Control, Key.O) => montage.AddFilesCommand,
+        (KeyModifiers.Control, Key.O) => montage.IsExtended ? montage.OpenProjectCommand : montage.AddFilesCommand,
+        (KeyModifiers.Control, Key.N) when montage.IsExtended => montage.NewProjectCommand,
+        (KeyModifiers.Control, Key.S) => montage.SaveProjectCommand,
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.S) => montage.SaveProjectAsCommand,
+        (KeyModifiers.Control, Key.D) => montage.DuplicateCommand,
         (KeyModifiers.Control, Key.Z) => montage.UndoCommand,
         (KeyModifiers.Control, Key.Y) or (KeyModifiers.Control | KeyModifiers.Shift, Key.Z) => montage.RedoCommand,
         // Буквы нужны и для набора надписи.
-        (KeyModifiers.None, _) when e.Source is TextBox => null,
+        (KeyModifiers.None or KeyModifiers.Shift, _) when e.Source is TextBox => null,
+        (KeyModifiers.Shift, Key.Delete) => montage.DeleteAndCloseCommand,
+        (KeyModifiers.None, Key.M) when montage.IsExtended => montage.ToggleMarkCommand,
+        (KeyModifiers.None, Key.T) when montage.IsExtended => montage.AddTextCommand,
+        (KeyModifiers.None, Key.N) when montage.IsExtended => montage.ToggleMagnetCommand,
+        (KeyModifiers.None, Key.R) when montage.IsExtended => montage.ToggleRippleCommand,
         (KeyModifiers.None, Key.S) => montage.CutCommand,
         (KeyModifiers.None, Key.I) => montage.StartHereCommand,
         (KeyModifiers.None, Key.O) => montage.EndHereCommand,
@@ -221,7 +230,7 @@ public partial class MainWindow : Window
         var paths = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
         if (paths is { Count: > 0 } && Model is { App.Dialog: null } model)
         {
-            await model.DropAsync(paths);
+            await model.DropAsync(paths, model.IsMontage ? MontagePanel.PlaceAt(e) : null);
         }
     }
 

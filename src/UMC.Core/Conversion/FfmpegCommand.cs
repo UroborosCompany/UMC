@@ -337,6 +337,12 @@ public static class FfmpegCommand
             });
         }
 
+        if (plan.Codec == AudioCodec.Aac)
+        {
+            // Новый способ, который FFmpeg 9 берёт сам, иногда зависает навсегда: например, на тоне после тишины в одном канале.
+            args.AddRange([$"-aac_coder:{n}", "twoloop"]);
+        }
+
         if (plan.Codec is AudioCodec.Mp2 or AudioCodec.Wma && source.SampleRate < 32000)
         {
             // Для звука с низкой частотой у них нет обычных битрейтов.

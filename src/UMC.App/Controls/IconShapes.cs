@@ -75,6 +75,15 @@ public enum IconKind
     Scissors,
     Undo,
     Redo,
+    Magnet,
+    Flag,
+    Ripple,
+    Text,
+    Eye,
+    EyeOff,
+    VolumeOff,
+    Lock,
+    Unlock,
 }
 
 internal enum StrokeKind
@@ -226,6 +235,42 @@ internal static class IconShapes
             [
                 (StrokeKind.Both, "M3.5 9.5v5h3.5l5 4.5V5L7 9.5z"),
                 (StrokeKind.Line, "M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"),
+            ],
+            [IconKind.VolumeOff] =
+            [
+                (StrokeKind.Line, "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 10l4.5 4.5M20.5 10 16 14.5"),
+            ],
+            [IconKind.Magnet] =
+            [
+                (StrokeKind.Line, "M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4"),
+            ],
+            [IconKind.Flag] =
+            [
+                (StrokeKind.Line, "M6 21V4h12l-3 4 3 4H6"),
+            ],
+            [IconKind.Ripple] =
+            [
+                (StrokeKind.Line, "M4 5v14M20 12H9M13 8l-4 4 4 4"),
+            ],
+            [IconKind.Text] =
+            [
+                (StrokeKind.Line, "M5 7V5h14v2M12 5v14M9 19h6"),
+            ],
+            [IconKind.Eye] =
+            [
+                (StrokeKind.Line, "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"),
+            ],
+            [IconKind.EyeOff] =
+            [
+                (StrokeKind.Line, "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM4 4l16 16"),
+            ],
+            [IconKind.Lock] =
+            [
+                (StrokeKind.Line, "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"),
+            ],
+            [IconKind.Unlock] =
+            [
+                (StrokeKind.Line, "M6 11h12v9H6zM8.5 11V7a3.5 3.5 0 0 1 6.8-1.2"),
             ],
             [IconKind.Loop] =
             [

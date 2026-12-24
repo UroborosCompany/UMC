@@ -40,6 +40,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
     private (Montage Montage, MontageFormat Format, bool IsCompared) _shown = (Montage.Empty, default, false);
     private string? _lastChange;
     private State? _beforeDrag;
+    private int? _item;
     private bool _isQueued;
     private ExactReason _reason;
 
@@ -92,13 +93,16 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
             v => Set(s => s with { KeepSubtitles = (bool)v! }));
         CreateEffects();
         CreatePreviews();
+        CreateLayers();
+        CreateProject();
         _app.DevicesChanged += Refresh;
         Refresh();
     }
 
-    /// <param name="Selected">Номер выбранного куска.</param>
+    /// <param name="Selected">Номер выбранного куска главной дорожки.</param>
+    /// <param name="Item">Выбранный кусок другой дорожки; тогда он важнее.</param>
     /// <param name="Position">Место в ролике в секундах.</param>
-    private sealed record State(Montage Montage, int Selected, double Position);
+    private sealed record State(Montage Montage, int Selected, int? Item, double Position);
 
     public AppServices App => _app;
     public PlayerViewModel Player { get; }
@@ -121,19 +125,22 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
 
     public bool HasClips => _montage.Clips.Count > 0;
 
-    /// <summary>Есть правки, которые ещё не отправлены в очередь.</summary>
-    public bool IsChanged => HasClips && !_isQueued && _undo.Count > 1;
-
     /// <summary>Ролик, который виден на дорожке. Если каждый кусок сохраняется отдельно, переходов между ними нет.</summary>
     public Montage Shown => _shown.Montage;
 
+    /// <summary>Выбранный кусок главной дорожки.</summary>
     public int Selected { get; private set; }
-    public MontageClip? Clip => HasClips ? _montage.Clips[Selected] : null;
+
+    /// <summary>Кусок, который сейчас настраивают; null, если его нет или выбран текст.</summary>
+    public MontageClip? Clip => Item is { } item ? item.Clip : HasClips ? _montage.Clips[Selected] : null;
 
     /// <summary>Видео копируется, и начать кусок можно только с ключевого кадра.</summary>
     public bool IsCopied { get; private set; }
 
-    private bool IsSeparate => Result.Value is true;
+    /// <summary>Несколько дорожек по кускам не разделить.</summary>
+    public bool CanSeparate => HasSeveralClips && !_montage.IsLayered;
+
+    private bool IsSeparate => Result.Value is true && !_montage.IsLayered;
 
     [ObservableProperty]
     public partial string EmptyText { get; private set; } = Strings.MontageEmpty;
@@ -191,8 +198,8 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
         }
     }
 
-    private bool CanMoveLeft => Selected > 0;
-    private bool CanMoveRight => Selected < _montage.Clips.Count - 1;
+    private bool CanMoveLeft => Item is null && Selected > 0;
+    private bool CanMoveRight => Item is null && Selected < _montage.Clips.Count - 1;
     private bool CanUndo => _undo.Count > 0;
     private bool CanRedo => _redo.Count > 0;
     private bool CanStart => HasClips && _plans.All(p => p.CanStart);
@@ -213,6 +220,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
 
             List<MontageClip> clips = [];
             List<string> broken = [];
+            List<string> onlySound = [];
             List<string> withoutVideo = [];
             await foreach (var (path, media) in _app.ReadFilesAsync(files))
             {
@@ -222,18 +230,21 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
                 }
                 else if (!MontagePlanner.Accepts(media))
                 {
-                    withoutVideo.Add(Path.GetFileName(path));
+                    (MontagePlanner.HasSound(media) ? onlySound : withoutVideo).Add(Path.GetFileName(path));
+                    Keep(media);
                 }
                 else
                 {
                     clips.Add(new MontageClip(media, TimeSpan.Zero, media.Duration!.Value));
+                    Keep(media);
                 }
             }
 
-            if (clips.Count > 0)
+            ShowBin();
+            if (clips.Count > 0 && (!IsExtended || !HasClips))
             {
                 var first = _montage.Clips.Count;
-                Edit(m => m with { Clips = [.. m.Clips, .. clips] }, first, m => EdgeOf(m, first, isStart: true));
+                EditMain(m => m with { Clips = [.. m.Clips, .. clips] }, first, m => EdgeOf(m, first, isStart: true));
                 if (first > 0)
                 {
                     _app.Show(Texts.Fill(Strings.MontageAdded, Texts.Names([.. clips.Select(c => Path.GetFileName(c.Source.Path))])));
@@ -247,7 +258,12 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
 
             if (withoutVideo.Count > 0)
             {
-                _app.Show(Texts.Fill(Strings.MontageNoVideo, Texts.Names(withoutVideo)));
+                _app.Show(Texts.Fill(IsExtended ? Strings.MontageNothingFits : Strings.MontageNoVideo, Texts.Names(withoutVideo)));
+            }
+
+            if (onlySound.Count > 0 && (!IsExtended || !HasClips))
+            {
+                _app.Show(IsExtended ? Strings.MontageVideoFirst : Texts.Fill(Strings.MontageSoundInPro, Texts.Names(onlySound)));
             }
         }
         finally
@@ -256,7 +272,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Ставит указатель и выбирает кусок под ним.</summary>
+    /// <summary>Ставит указатель и выбирает кусок главной дорожки под ним, если не выбрано что-то на другой дорожке.</summary>
     public void Seek(double seconds)
     {
         if (!HasClips)
@@ -266,16 +282,21 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
 
         _playUntil = null;
         Player.Seek(Math.Clamp(seconds, 0, Player.Length));
-        Select(At(Player.Position).Index);
+        if (Item is null && Mark is null)
+        {
+            Select(At(Player.Position).Index);
+        }
+
         Timeline.Show(Player.Position);
         ShowTiles();
     }
 
     public void Select(int index)
     {
-        if (index != Selected && index >= 0 && index < _montage.Clips.Count)
+        if ((index != Selected || _item is not null || _mark is not null) && index >= 0 && index < _montage.Clips.Count)
         {
             Selected = index;
+            (_item, _mark) = (null, null);
             _lastChange = null;
             ShowClip();
             Timeline.Refresh();
@@ -300,7 +321,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
         to = Math.Clamp(to, 0, _montage.Clips.Count - 1);
         if (from != to)
         {
-            Edit(
+            EditMain(
                 m =>
                 {
                     var clips = m.Clips.ToList();
@@ -316,9 +337,15 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
 
     public void StartDrag(int index)
     {
-        _beforeDrag = new State(_montage, Selected, Player.Position);
+        if (IsLocked(0))
+        {
+            return;
+        }
+
         Player.Pause();
         Selected = index;
+        (_item, _mark) = (null, null);
+        _beforeDrag = new State(_montage, Selected, null, Player.Position);
         Timeline.Hold();
     }
 
@@ -328,6 +355,13 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
     {
         if (_beforeDrag is not { } before)
         {
+            return;
+        }
+
+        if (before.Item is { } item)
+        {
+            _montage = TrimItem(before.Montage, item, isStart, by);
+            Refresh(m => EdgeOf(m.Find(item)!, isStart));
             return;
         }
 
@@ -341,7 +375,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
             wanted = keys.Count > 0 ? keys.MinBy(k => Math.Abs(k - wanted)) : wanted;
         }
 
-        _montage = before.Montage.With(Selected, WithEdge(clip, isStart, wanted));
+        _montage = Trim(before.Montage, Selected, isStart, wanted);
         Refresh(m => EdgeOf(m, Selected, isStart));
     }
 
@@ -365,7 +399,14 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
     {
         if (Clip is { } clip && Texts.ParseTime(text) is { } time && Texts.TimeCode(time) != (isStart ? StartText : EndText))
         {
-            SetEdge(Selected, isStart, time.TotalSeconds);
+            if (Item is { } item)
+            {
+                SetItemEdge(item.Id, isStart, (time - (isStart ? clip.Start : clip.End)).TotalSeconds / clip.Speed);
+            }
+            else
+            {
+                SetEdge(Selected, isStart, time.TotalSeconds);
+            }
         }
 
         // Неверный текст заменяем настоящим временем.
@@ -377,6 +418,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
     {
         _transitionTiles.Dispose();
         _styleTiles.Dispose();
+        CloseProject();
         Files.Dispose();
         Player.Dispose();
     }
@@ -384,7 +426,8 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task AddFiles()
     {
-        if (await _app.PickFilesAsync(Strings.AddFiles, Strings.KindVideo, ConverterViewModel.VideoExtensions) is { Count: > 0 } paths)
+        var extensions = IsExtended ? ConverterViewModel.MediaExtensions : (IEnumerable<string>)ConverterViewModel.VideoExtensions;
+        if (await _app.PickFilesAsync(Strings.AddFiles, IsExtended ? Strings.FilterVideo : Strings.KindVideo, extensions) is { Count: > 0 } paths)
         {
             await AddAsync(paths);
         }
@@ -393,6 +436,12 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(HasClips))]
     private void Cut()
     {
+        if (Item is { } item && Player.Position > item.At.TotalSeconds && Player.Position < item.End.TotalSeconds)
+        {
+            CutItem(item);
+            return;
+        }
+
         var (index, time) = At(Player.Position);
         var clip = _montage.Clips[index];
         if (time - clip.Start < TimeSpan.FromSeconds(Shortest) || clip.End - time < TimeSpan.FromSeconds(Shortest))
@@ -401,12 +450,12 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
             return;
         }
 
-        Edit(
+        EditMain(
             m => m with
             {
                 Clips =
                 [
-                    .. m.Clips.Take(index), clip with { End = time, Transition = TransitionKind.Cut }, clip with { Start = time },
+                    .. m.Clips.Take(index), clip with { End = time, Transition = TransitionKind.Cut }, clip with { Start = time, Gap = TimeSpan.Zero, Note = "" },
                     .. m.Clips.Skip(index + 1),
                 ],
             },
@@ -415,11 +464,35 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand(CanExecute = nameof(HasClips))]
-    private void Delete()
+    private void Delete() => Delete(isClosed: !IsExtended || IsRipple);
+
+    /// <summary>Удаляет кусок и сдвигает остальное на его место, даже если этот режим выключен.</summary>
+    [RelayCommand(CanExecute = nameof(HasClips))]
+    private void DeleteAndClose() => Delete(isClosed: true);
+
+    private void Delete(bool isClosed)
     {
+        if (Mark is not null)
+        {
+            RemoveMark();
+            return;
+        }
+
+        if (Item is { } item)
+        {
+            EditItem(item.Id, m => m.Without(item.Id), select: null);
+            return;
+        }
+
+        if (_montage.Clips.Count == 1 && _montage.Layers.Any(l => l.Items.Count > 0))
+        {
+            _app.Show(Strings.MontageLastClip);
+            return;
+        }
+
         var index = Selected;
-        Edit(
-            m => m with { Clips = [.. m.Clips.Where((_, i) => i != index)] },
+        EditMain(
+            m => m.Take(index, isClosed),
             index,
             m => m.Clips.Count == 0 ? 0 : EdgeOf(m, Math.Min(index, m.Clips.Count - 1), isStart: true));
     }
@@ -452,7 +525,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
 
     /// <summary>Сразу сдвигает начала кусков к ключевым кадрам, чтобы увидеть, что получится.</summary>
     [RelayCommand]
-    private void Snap() => Edit(
+    private void Snap() => EditMain(
         m => m with
         {
             Clips = [.. m.Clips.Select(c => Files.KeyframeBefore(c.Source, c.Start.TotalSeconds) is { } key ? c with { Start = TimeSpan.FromSeconds(key) } : c)],
@@ -535,6 +608,12 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
 
     private void EdgeHere(bool isStart)
     {
+        if (Item is { } item)
+        {
+            SetItemEdge(item.Id, isStart, Player.Position - (isStart ? item.At : item.End).TotalSeconds);
+            return;
+        }
+
         var (index, time) = At(Player.Position);
         SetEdge(index, isStart, time.TotalSeconds);
     }
@@ -542,10 +621,9 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
     private void SetEdge(int index, bool isStart, double seconds)
     {
         var clip = _montage.Clips[index];
-        var changed = WithEdge(clip, isStart, seconds);
-        if (changed != clip)
+        if (WithEdge(clip, isStart, seconds) != clip)
         {
-            Edit(m => m.With(index, changed), index, m => EdgeOf(m, index, isStart));
+            EditMain(m => Trim(m, index, isStart, seconds), index, m => EdgeOf(m, index, isStart), isSettled: true);
         }
     }
 
@@ -575,7 +653,11 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
     /// <summary>Правка, которую можно отменить.</summary>
     /// <param name="position">Куда потом поставить указатель; null – оставить на месте.</param>
     /// <param name="key">Правки с одинаковым ключом подряд отменяются вместе: движение ползунка, набор текста.</param>
-    private void Edit(Func<Montage, Montage> change, int select, Func<Montage, double>? position = null, string? key = null)
+    private void Edit(Func<Montage, Montage> change, int select, Func<Montage, double>? position = null, string? key = null) =>
+        Apply(change, select, _item, position, key);
+
+    /// <param name="item">Какой кусок другой дорожки потом выбран; null – выбран кусок главной.</param>
+    private void Apply(Func<Montage, Montage> change, int select, int? item, Func<Montage, double>? position = null, string? key = null)
     {
         var changed = change(_montage);
         if (changed == _montage)
@@ -585,11 +667,12 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
 
         if (key is null || key != _lastChange)
         {
-            Remember(new State(_montage, Selected, Player.Position));
+            Remember(new State(_montage, Selected, _item, Player.Position));
         }
 
         _lastChange = key;
         _montage = changed;
+        _item = item is { } id && changed.Find(id) is not null ? id : null;
         Selected = Math.Clamp(select, 0, Math.Max(0, changed.Clips.Count - 1));
         Refresh(position);
         if (position is not null)
@@ -608,12 +691,12 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
 
     private void Return(List<State> from, List<State> to)
     {
-        to.Add(new State(_montage, Selected, Player.Position));
+        to.Add(new State(_montage, Selected, _item, Player.Position));
         var state = from[^1];
         from.RemoveAt(from.Count - 1);
         _lastChange = null;
         _isQueued = false;
-        (_montage, Selected) = (state.Montage, state.Selected);
+        (_montage, Selected, _item) = (state.Montage, state.Selected, IsExtended ? state.Item : null);
         Refresh(_ => state.Position);
         Timeline.Show(Player.Position);
     }
@@ -655,9 +738,13 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
             : Texts.Fill(Strings.MontageCannotCopy, Reason());
 
         Preview(position);
-        Files.Use(_montage);
-        Timeline.Length = Shown.Length.TotalSeconds;
+        ShowBin();
+        Files.Use(_montage, _bin);
+        // Справа остаётся свободное место, чтобы было куда тащить.
+        Timeline.Length = IsExtended && HasClips ? _montage.FullLength.TotalSeconds * 1.06 : Shown.Length.TotalSeconds;
         OnPropertyChanged(nameof(HasClips));
+        ShowRows();
+        MakeLight();
         ShowClip();
         ShowSettings();
         ShowPlan();
@@ -674,6 +761,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
         ExactReason.FrameRate => Strings.MontageWhyRate,
         ExactReason.Picture => Strings.MontageWhyPicture,
         ExactReason.Audio => Strings.MontageWhyAudio,
+        ExactReason.Layers => Strings.MontageWhyLayers,
         _ => Texts.Fill(Strings.MontageWhyFormat, Texts.Name(_settings.Container)),
     };
 
@@ -682,16 +770,23 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
     {
         var montage = IsSeparate ? _montage with { Clips = [.. _montage.Clips.Select(c => c with { Transition = TransitionKind.Cut })] } : _montage;
         var format = HasClips ? MontageFormat.Of(montage, _settings with { Size = SizeOf(montage) }) : default;
-        var isSame = montage.Clips.SequenceEqual(_shown.Montage.Clips) && montage with { Clips = _shown.Montage.Clips } == _shown.Montage;
+        var isSame = !_isStale && montage.LooksLike(_shown.Montage);
         var place = position?.Invoke(montage) ?? Player.Position;
+        Player.MaxLines = ViewLines(montage);
         if (!isSame || format != _shown.Format || IsComparing != _shown.IsCompared)
         {
+            _isStale = false;
             _shown = (montage, format, IsComparing);
-            Player.Open(montage, format, Math.Min(place, montage.Length.TotalSeconds), IsComparing);
+            Player.Open(montage, format, Math.Min(place, montage.Length.TotalSeconds), IsComparing, UsesLight ? _light.Apply(montage) : null);
         }
-        else if (position is not null)
+        else
         {
-            Player.Seek(place);
+            // Пометки и имена видны на дорожках, но не в плеере.
+            _shown.Montage = montage;
+            if (position is not null)
+            {
+                Player.Seek(place);
+            }
         }
 
         ShowCompare();
@@ -723,27 +818,34 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsCutTab));
         OnPropertyChanged(nameof(IsEffectsTab));
         OnPropertyChanged(nameof(IsWholeTab));
+        ShowPanels();
         PreviewClip();
         ShowTiles();
     }
 
     private void ShowClip()
     {
-        if (Clip is not { } clip)
+        if (!HasClips)
         {
             return;
         }
 
-        ClipTitle = Texts.Fill(Strings.MontageClipTitle, Selected + 1, _montage.Clips.Count);
-        ClipInfo = Texts.Join(
-            Path.GetFileName(clip.Source.Path),
-            clip.Video is { Width: { } width, Height: { } height } ? Texts.Resolution(width, height) : null,
-            clip.Video.FrameRate is { } rate ? Texts.Fill(Strings.Fps, Texts.FrameRate(rate)) : null);
-        StartText = Texts.TimeCode(clip.Start);
-        EndText = Texts.TimeCode(clip.End);
+        if (Clip is { } clip)
+        {
+            ClipTitle = Item is { } item ? _montage.LayerOf(item.Id)!.Name : Texts.Fill(Strings.MontageClipTitle, Selected + 1, _montage.Clips.Count);
+            var video = clip.Source.Tracks.FirstOrDefault(t => t.Kind == TrackKind.Video);
+            ClipInfo = Texts.Join(
+                Path.GetFileName(clip.Source.Path),
+                video is { Width: { } width, Height: { } height } ? Texts.Resolution(width, height) : null,
+                video?.FrameRate is { } rate ? Texts.Fill(Strings.Fps, Texts.FrameRate(rate)) : null);
+            StartText = Texts.TimeCode(clip.Start);
+            EndText = Texts.TimeCode(clip.End);
+        }
+
         MoveLeftCommand.NotifyCanExecuteChanged();
         MoveRightCommand.NotifyCanExecuteChanged();
-        ShowEffects(clip);
+        ShowItem();
+        ShowEffects();
     }
 
     private void ShowSettings()
@@ -790,6 +892,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
             (SayTone, SayIcon) = (Tone.Bad, IconKind.Stopped);
         }
 
+        OnPropertyChanged(nameof(IsSaySeen));
         Say = SayTone == Tone.Bad ? Strings.SayNothing
             : encoded == 0
             ? CanSnap
@@ -798,8 +901,9 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
             : encoded < _plans.Count ? Texts.Fill(Strings.MontageSayMixed, encoded, _plans.Count, time)
             : _reason == ExactReason.None ? Texts.Fill(Strings.MontageSayExact, time)
             : Texts.Fill(Strings.MontageSayForced, Reason(), time);
+        var tracks = _montage.Layers.Count + 1;
         TotalText = Texts.Join(
-            $"{_montage.Clips.Count} {Texts.Form(Strings.MontageClipForms, _montage.Clips.Count)}",
+            IsExtended ? $"{tracks} {Texts.Form(Strings.MontageTrackForms, tracks)}" : $"{_montage.Clips.Count} {Texts.Form(Strings.MontageClipForms, _montage.Clips.Count)}",
             Texts.Clock(Shown.Length),
             Texts.Fill(Strings.MontageAbout, Texts.Size(estimates.Sum(e => e.Size))));
     }
@@ -809,7 +913,8 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
         foreach (var command in new IRelayCommand[]
         {
             CutCommand, DeleteCommand, UndoCommand, RedoCommand, StartHereCommand, EndHereCommand, MoveLeftCommand, MoveRightCommand,
-            StepBackCommand, StepForwardCommand, AddToQueueCommand, StartCommand,
+            StepBackCommand, StepForwardCommand, AddToQueueCommand, StartCommand, DeleteAndCloseCommand, DuplicateCommand, AddTextCommand, ToggleMarkCommand,
+            SaveProjectCommand, SaveProjectAsCommand,
         })
         {
             command.NotifyCanExecuteChanged();

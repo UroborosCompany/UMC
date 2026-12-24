@@ -850,7 +850,7 @@
   <data name="MontageStyleVivid" xml:space="preserve"><value>Сочные цвета</value></data>
   <data name="MontageStyleFilm" xml:space="preserve"><value>Киноплёнка</value></data>
   <data name="MontageStyleVignette" xml:space="preserve"><value>Тёмные края</value></data>
-  <data name="MontageCaption" xml:space="preserve"><value>Надпись</value></data>
+  <data name="MontageCaption" xml:space="preserve"><value>Текст</value></data>
   <data name="MontageCaptionHint" xml:space="preserve"><value>Текст поверх видео</value></data>
   <data name="MontagePlace" xml:space="preserve"><value>Место</value></data>
   <data name="MontageColor" xml:space="preserve"><value>Цвет</value></data>
@@ -884,8 +884,6 @@
   <data name="MontageNoWatermark" xml:space="preserve"><value>Например, логотип</value></data>
   <data name="MontagePick" xml:space="preserve"><value>Выбрать картинку</value></data>
   <data name="MontagePictures" xml:space="preserve"><value>Картинки</value></data>
-  <data name="MontageLeave" xml:space="preserve"><value>Монтаж ещё не отправлен в очередь и не сохранится.</value></data>
-  <data name="MontageLeaveOk" xml:space="preserve"><value>Закрыть без сохранения</value></data>
   <data name="MontageJoint" xml:space="preserve"><value>Переход</value></data>
   <data name="MontageJointTitle" xml:space="preserve"><value>Между куском {0} и {1}</value></data>
   <data name="MontageTransitionHint" xml:space="preserve"><value>Наведите мышь – переход оживёт. Щелчок поставит его и сразу покажет в плеере.</value></data>
@@ -895,4 +893,131 @@
   <data name="MontageCompareTip" xml:space="preserve"><value>Слева в плеере видео без эффектов, справа с ними</value></data>
   <data name="MontageBefore" xml:space="preserve"><value>До</value></data>
   <data name="MontageAfter" xml:space="preserve"><value>После</value></data>
+  <data name="MontagePro" xml:space="preserve"><value>Расширенный режим</value></data>
+  <data name="MontageProTip" xml:space="preserve"><value>Несколько дорожек видео, звука и текста, метки и проекты</value></data>
+  <data name="MontageHidden" xml:space="preserve"><value>В ролике есть и другие дорожки. Они видны в расширенном режиме.</value></data>
+  <data name="MontageWhyLayers" xml:space="preserve"><value>в ролике несколько дорожек</value></data>
+  <data name="MontageProject" xml:space="preserve"><value>Проект</value></data>
+  <data name="MontageProjectNew" xml:space="preserve"><value>Новый</value></data>
+  <data name="MontageProjectOpen" xml:space="preserve"><value>Открыть…</value></data>
+  <data name="MontageProjectSave" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="MontageProjectSaveAs" xml:space="preserve"><value>Сохранить как…</value></data>
+  <data name="MontageProjectKind" xml:space="preserve"><value>Проект UMC</value></data>
+  <data name="MontageProjectName" xml:space="preserve"><value>Проект</value></data>
+  <data name="MontageProjectSaved" xml:space="preserve"><value>Проект сохранён: {0}</value></data>
+  <data name="MontageProjectOpened" xml:space="preserve"><value>Проект открыт: {0}</value></data>
+  <data name="MontageUnsaved" xml:space="preserve"><value>В проекте {0} есть несохранённые изменения.</value></data>
+  <data name="MontageUnsavedNew" xml:space="preserve"><value>Монтаж ещё не сохранён.</value></data>
+  <data name="MontageOpenError" xml:space="preserve"><value>Не удалось открыть проект {0}</value></data>
+  <data name="MontageDamaged" xml:space="preserve"><value>Это не проект UMC или файл повреждён.</value></data>
+  <data name="MontageNewer" xml:space="preserve"><value>Проект сохранён в более новой версии программы. Обновите UMC.</value></data>
+  <data name="MontageSaveError" xml:space="preserve"><value>Не удалось сохранить проект: {0}</value></data>
+  <data name="MontageLostTitle" xml:space="preserve"><value>Не все файлы на месте</value></data>
+  <data name="MontageLost" xml:space="preserve"><value>Не нашлись: {0}. Укажите папку, где они теперь лежат, или откройте проект без них.</value></data>
+  <data name="MontageLostFolder" xml:space="preserve"><value>Указать папку</value></data>
+  <data name="MontageLostSkip" xml:space="preserve"><value>Открыть без них</value></data>
+  <data name="MontageLostDone" xml:space="preserve"><value>Убрано из ролика, потому что нет файлов: {0}</value></data>
+  <data name="MontageBackupTitle" xml:space="preserve"><value>Вернуть монтаж?</value></data>
+  <data name="MontageBackup" xml:space="preserve"><value>В прошлый раз программа закрылась неожиданно. Осталась копия монтажа от {0}: {1}.</value></data>
+  <data name="MontageBackupYes" xml:space="preserve"><value>Вернуть</value></data>
+  <data name="MontageBackupNo" xml:space="preserve"><value>Удалить копию</value></data>
+  <data name="MontageLight" xml:space="preserve"><value>Лёгкие копии для видео больше Full HD</value></data>
+  <data name="MontageLightNow" xml:space="preserve"><value>Готовится лёгкая копия {0} для плавного просмотра: {1} %. Готовый файл всегда делается из исходного видео.</value></data>
+  <data name="MontageView" xml:space="preserve"><value>Качество просмотра. На готовый файл не влияет.</value></data>
+  <data name="MontageViewAuto" xml:space="preserve"><value>Качество: авто</value></data>
+  <data name="MontageAddTrack" xml:space="preserve"><value>Дорожка</value></data>
+  <data name="MontageAddTrackTip" xml:space="preserve"><value>Добавить дорожку</value></data>
+  <data name="MontageAddTextTip" xml:space="preserve"><value>Добавить текст там, где стоит указатель (T)</value></data>
+  <data name="MontageAddVideo" xml:space="preserve"><value>Видео поверх…</value></data>
+  <data name="MontageAddSound" xml:space="preserve"><value>Звук или музыка…</value></data>
+  <data name="MontageAddText" xml:space="preserve"><value>Текст</value></data>
+  <data name="MontageAddMore" xml:space="preserve"><value>Добавить ещё текст</value></data>
+  <data name="MontageTrackText" xml:space="preserve"><value>Текст</value></data>
+  <data name="MontageTrackVideo" xml:space="preserve"><value>Видео</value></data>
+  <data name="MontageTrackSound" xml:space="preserve"><value>Звук</value></data>
+  <data name="MontageTracks" xml:space="preserve"><value>Дорожки</value></data>
+  <data name="MontageTrackForms" xml:space="preserve"><value>дорожка|дорожки|дорожек</value></data>
+  <data name="MontageMagnet" xml:space="preserve"><value>Магнит: куски липнут к указателю, меткам и соседям (N)</value></data>
+  <data name="MontageRipple" xml:space="preserve"><value>Сдвигать следом: правка главной дорожки двигает текст, звук и метки, а пустое место закрывается (R)</value></data>
+  <data name="MontageMarkTip" xml:space="preserve"><value>Поставить или убрать метку там, где стоит указатель (M)</value></data>
+  <data name="MontageLeftPanel" xml:space="preserve"><value>Показать или спрятать список файлов</value></data>
+  <data name="MontageMark" xml:space="preserve"><value>Метка</value></data>
+  <data name="MontageMarkHint" xml:space="preserve"><value>Например: «отсюда взять в начало» или «склеить с закатом»</value></data>
+  <data name="MontageNote" xml:space="preserve"><value>Пометка</value></data>
+  <data name="MontageNoteHint" xml:space="preserve"><value>Что это за кусок, с чем его склеить</value></data>
+  <data name="MontageNoteInfo" xml:space="preserve"><value>Пометки и метки видны только здесь, в готовый файл они не попадают.</value></data>
+  <data name="MontageMarkRemove" xml:space="preserve"><value>Убрать метку</value></data>
+  <data name="MontageTabClip" xml:space="preserve"><value>Кусок</value></data>
+  <data name="MontageHide" xml:space="preserve"><value>Спрятать дорожку или показать</value></data>
+  <data name="MontageMute" xml:space="preserve"><value>Выключить звук дорожки или включить</value></data>
+  <data name="MontageLock" xml:space="preserve"><value>Запереть дорожку, чтобы случайно не сдвинуть, или отпереть</value></data>
+  <data name="MontageLocked" xml:space="preserve"><value>Дорожка заперта. Отоприте её замком слева.</value></data>
+  <data name="MontageRename" xml:space="preserve"><value>Переименовать…</value></data>
+  <data name="MontageRenameTitle" xml:space="preserve"><value>Имя дорожки</value></data>
+  <data name="MontageAddHere" xml:space="preserve"><value>Добавить файлы сюда…</value></data>
+  <data name="MontageTrackUp" xml:space="preserve"><value>Выше</value></data>
+  <data name="MontageTrackDown" xml:space="preserve"><value>Ниже</value></data>
+  <data name="MontageTrackRemove" xml:space="preserve"><value>Удалить дорожку</value></data>
+  <data name="MontageLastClip" xml:space="preserve"><value>На главной дорожке должен остаться хотя бы один кусок. Её можно спрятать глазком слева.</value></data>
+  <data name="MontageCopyClip" xml:space="preserve"><value>Повторить</value></data>
+  <data name="MontageCopyClipTip" xml:space="preserve"><value>Поставить ещё один такой же кусок следом (Ctrl+D)</value></data>
+  <data name="MontageLayerPlace" xml:space="preserve"><value>Место в кадре</value></data>
+  <data name="MontageFromLeft" xml:space="preserve"><value>Вбок</value></data>
+  <data name="MontageFromTop" xml:space="preserve"><value>Вниз</value></data>
+  <data name="MontageSolid" xml:space="preserve"><value>Видимость</value></data>
+  <data name="MontageAppear" xml:space="preserve"><value>Появление</value></data>
+  <data name="MontageVanish" xml:space="preserve"><value>Исчезновение</value></data>
+  <data name="MontageBegins" xml:space="preserve"><value>Появится</value></data>
+  <data name="MontageLasts" xml:space="preserve"><value>Длится</value></data>
+  <data name="MontageFont" xml:space="preserve"><value>Шрифт</value></data>
+  <data name="MontageBox" xml:space="preserve"><value>Тёмная подложка</value></data>
+  <data name="MontageSmooth" xml:space="preserve"><value>Плавно появляется</value></data>
+  <data name="MontageFiles" xml:space="preserve"><value>Файлы</value></data>
+  <data name="MontageFilesHint" xml:space="preserve"><value>Перетащите файл на дорожку или щёлкните по нему дважды.</value></data>
+  <data name="MontageToTrack" xml:space="preserve"><value>Поставить на дорожку</value></data>
+  <data name="MontageForget" xml:space="preserve"><value>Убрать из списка</value></data>
+  <data name="MontageInUse" xml:space="preserve"><value>Файл стоит на дорожке, поэтому остаётся в списке</value></data>
+  <data name="MontageLayerTransition" xml:space="preserve"><value>Переходы ставятся на главной дорожке. У этого куска есть появление и исчезновение: они во вкладке «Кусок».</value></data>
+  <data name="MontageNeedClip" xml:space="preserve"><value>Выберите видео или звук на дорожке: здесь появятся его эффекты.</value></data>
+  <data name="MontageManyTexts" xml:space="preserve"><value>Нужно несколько текстов или текст поверх склейки? Включите расширенный режим.</value></data>
+  <data name="MontageNothingFits" xml:space="preserve"><value>Из {0} взять нечего: нет ни видео, ни звука</value></data>
+  <data name="MontageSoundInPro" xml:space="preserve"><value>В {0} только звук. Добавьте его на отдельную дорожку в расширенном режиме.</value></data>
+  <data name="TransitionWipeUp" xml:space="preserve"><value>Шторка вверх</value></data>
+  <data name="TransitionWipeDown" xml:space="preserve"><value>Шторка вниз</value></data>
+  <data name="TransitionSlideDown" xml:space="preserve"><value>Сдвиг вниз</value></data>
+  <data name="TransitionSmoothLeft" xml:space="preserve"><value>Мягко влево</value></data>
+  <data name="TransitionSmoothRight" xml:space="preserve"><value>Мягко вправо</value></data>
+  <data name="TransitionDiagonal" xml:space="preserve"><value>Наискосок</value></data>
+  <data name="TransitionDoorsOpen" xml:space="preserve"><value>Двери наружу</value></data>
+  <data name="TransitionDoorsClose" xml:space="preserve"><value>Двери внутрь</value></data>
+  <data name="TransitionFrame" xml:space="preserve"><value>Рамка</value></data>
+  <data name="TransitionDistance" xml:space="preserve"><value>Проявление</value></data>
+  <data name="TransitionGray" xml:space="preserve"><value>Через серый</value></data>
+  <data name="TransitionSqueeze" xml:space="preserve"><value>Сжатие</value></data>
+  <data name="TransitionWind" xml:space="preserve"><value>Ветер</value></data>
+  <data name="TransitionCover" xml:space="preserve"><value>Накрыть</value></data>
+  <data name="TransitionReveal" xml:space="preserve"><value>Открыть</value></data>
+  <data name="TransitionSlices" xml:space="preserve"><value>Полосы</value></data>
+  <data name="MontageStyleNoir" xml:space="preserve"><value>Нуар</value></data>
+  <data name="MontageStyleTeal" xml:space="preserve"><value>Бирюза и оранж</value></data>
+  <data name="MontageStyleFaded" xml:space="preserve"><value>Выцветшее</value></data>
+  <data name="MontageStyleSunset" xml:space="preserve"><value>Закат</value></data>
+  <data name="MontageStyleNight" xml:space="preserve"><value>Ночь</value></data>
+  <data name="MontageStyleGrain" xml:space="preserve"><value>Зерно</value></data>
+  <data name="MontageStyleOld" xml:space="preserve"><value>Старое кино</value></data>
+  <data name="MontageStyleBlur" xml:space="preserve"><value>Размытие</value></data>
+  <data name="MontageStyleMosaic" xml:space="preserve"><value>Мозаика</value></data>
+  <data name="MontageStyleShift" xml:space="preserve"><value>Сдвиг цветов</value></data>
+  <data name="MontageStyleNegative" xml:space="preserve"><value>Негатив</value></data>
+  <data name="MontageStyleNeon" xml:space="preserve"><value>Неон</value></data>
+  <data name="MontageVideoFirst" xml:space="preserve"><value>Сначала добавьте видео: звук кладётся под него.</value></data>
+  <data name="MontageTransitionGap" xml:space="preserve"><value>Между кусками пустое место. Сдвиньте их вплотную, и переход можно будет поставить.</value></data>
+  <data name="MontageNoteColor" xml:space="preserve"><value>Цвет</value></data>
+  <data name="MontageMarkTitle" xml:space="preserve"><value>Метка {0}</value></data>
+  <data name="MontageOutput" xml:space="preserve"><value>Готовый файл</value></data>
+  <data name="MontageHereFile" xml:space="preserve"><value>Поставить у указателя</value></data>
+  <data name="MontageMarks" xml:space="preserve"><value>Метки</value></data>
+  <data name="MontageViewTitle" xml:space="preserve"><value>Просмотр в программе</value></data>
+  <data name="MontageViewLines" xml:space="preserve"><value>В плеере</value></data>
+  <data name="MontageViewHint" xml:space="preserve"><value>Влияет только на плеер. Готовый файл всегда делается из исходного видео в полном качестве.</value></data>
 </root>

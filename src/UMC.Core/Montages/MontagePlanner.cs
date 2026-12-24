@@ -18,6 +18,9 @@ public enum ExactReason
 
     /// <summary>Эффекты, переходы или скорость.</summary>
     Effects,
+
+    /// <summary>Несколько дорожек или пустые места между кусками.</summary>
+    Layers,
     Codec,
     FrameSize,
     FrameRate,
@@ -40,6 +43,10 @@ public sealed class MontagePlanner(EncoderSupport encoders, VideoDevice? preferr
     /// <summary>Есть ли у файла картинка, которую можно резать.</summary>
     public static bool Accepts(MediaInfo media) =>
         media.Duration > TimeSpan.FromSeconds(0.2) && media.Tracks.Any(t => t is { Kind: TrackKind.Video, Width: > 0, Height: > 0 });
+
+    /// <summary>Файл годится для звуковой дорожки.</summary>
+    public static bool HasSound(MediaInfo media) =>
+        media.Duration > TimeSpan.FromSeconds(0.2) && media.Tracks.Any(t => t is { Kind: TrackKind.Audio, IsForeign: false });
 
     /// <summary>Чем куски отличаются друг от друга, если склеить их копированием нельзя.</summary>
     public static ExactReason Difference(IReadOnlyList<MontageClip> clips, MontageAudio audio = MontageAudio.All)
@@ -70,6 +77,7 @@ public sealed class MontagePlanner(EncoderSupport encoders, VideoDevice? preferr
     /// <summary>Почему этот ролик придётся кодировать заново.</summary>
     public ExactReason WhyExact(Montage montage, MontageSettings settings) =>
         settings.IsExact ? ExactReason.Wanted
+        : montage.IsLayered ? ExactReason.Layers
         : montage.HasEffects ? ExactReason.Effects
         : Difference(montage.Clips, settings.Audio) is not ExactReason.None and var reason ? reason
         : PlanCopy(montage, settings).CanStart ? ExactReason.None
@@ -130,6 +138,13 @@ public sealed class MontagePlanner(EncoderSupport encoders, VideoDevice? preferr
             }
 
             tracks.Add(found);
+        }
+
+        // Музыку можно положить и под немое видео.
+        if (tracks.Count == 1 && settings.Audio != MontageAudio.None
+            && montage.Layers.Where(l => l.IsHeard).SelectMany(l => l.Items).SelectMany(i => Chosen(i.Clip!, MontageAudio.Main)).FirstOrDefault() is { } sound)
+        {
+            tracks.Add(sound with { Language = null, Title = null, IsDefault = true });
         }
 
         if (settings.KeepSubtitles)

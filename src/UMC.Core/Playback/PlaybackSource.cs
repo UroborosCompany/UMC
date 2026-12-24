@@ -100,16 +100,22 @@ internal sealed class FileSource(MediaInfo media) : PlaybackSource
 /// <summary>Ролик, который ещё не сделан. Отрезки те же, что и в готовом файле, только кадры мельче.</summary>
 internal sealed class MontageSource : PlaybackSource
 {
+    // Звук из нескольких дорожек сводится такими участками: длиннее пришлось бы открывать слишком много файлов сразу.
+    private const double SoundPart = 60;
+
     private readonly Montage _montage;
+    private readonly Montage _pictures;
     private readonly MontageFormat _format;
     private readonly bool _isCompared;
     private readonly IReadOnlyList<MontagePart> _parts;
     private readonly IReadOnlyList<MediaTrack?> _audio;
 
     /// <param name="isCompared">Показать слева кадр без эффектов.</param>
-    public MontageSource(Montage montage, MontageFormat format, bool isCompared)
+    /// <param name="pictures">Тот же ролик, где вместо тяжёлых видео стоят их лёгкие копии.</param>
+    public MontageSource(Montage montage, MontageFormat format, bool isCompared, Montage? pictures = null)
     {
         _montage = montage;
+        _pictures = pictures ?? montage;
         _format = format;
         _isCompared = isCompared;
         _parts = MontageGraph.Split(montage, FrameRate);
@@ -118,7 +124,7 @@ internal sealed class MontageSource : PlaybackSource
 
     public override TimeSpan Duration => _montage.Length;
     public override bool HasVideo => true;
-    public override bool HasAudio => _audio.Any(t => t is not null);
+    public override bool HasAudio => _audio.Any(t => t is not null) || _montage.Layers.Any(l => l.IsHeard);
     public override (double Width, double Height) Size => (_format.Size.Width, _format.Size.Height);
     protected override double SourceRate => _format.Rate;
 
@@ -127,21 +133,21 @@ internal sealed class MontageSource : PlaybackSource
         var picture = new MontagePicture(new FrameSize(width, height), "yuv420p", IsPreview: true, IsCompared: _isCompared);
         return Parts(from).Select(p =>
         {
-            var (inputs, graph) = MontageGraph.Build(_montage, p.Part, p.Skip, FrameRate, picture, []);
+            var (inputs, graph) = MontageGraph.Build(_pictures, p.Part, p.Skip, FrameRate, picture, []);
             return new PlaybackRun(
                 TimeSpan.FromSeconds((p.Part.First + p.Skip) / FrameRate),
                 ["-hide_banner", "-nostdin", "-v", "error", .. inputs, "-filter_complex", graph, "-map", "[v]", "-pix_fmt", "bgra", "-f", "rawvideo", "pipe:1"]);
         });
     }
 
-    public override IEnumerable<PlaybackRun> Sound(TimeSpan from, double speed) => Parts(from).Select(p =>
+    public override IEnumerable<PlaybackRun> Sound(TimeSpan from, double speed) => _montage.IsLayered ? Mix(from, speed) : Parts(from).Select(p =>
     {
         var (inputs, graph) = MontageGraph.Build(_montage, p.Part, p.Skip, FrameRate, null, [new MontageSound("stereo", _audio)]);
         var map = "[a0]";
         if (Math.Abs(speed - 1) > 0.001)
         {
             // Без точной длины ошибки округления накапливались бы от куска к куску.
-            graph += $";[a0]atempo={Number(speed)},apad,atrim=duration={Number((p.Part.Frames - p.Skip) / FrameRate / speed)}[out]";
+            graph += $";[a0]atempo={Number(speed)},{MontageGraph.Lasting((p.Part.Frames - p.Skip) / FrameRate / speed)}[out]";
             map = "[out]";
         }
 
@@ -149,6 +155,31 @@ internal sealed class MontageSource : PlaybackSource
             TimeSpan.FromSeconds((p.Part.First + p.Skip) / FrameRate),
             ["-hide_banner", "-nostdin", "-v", "error", .. inputs, "-filter_complex", graph, "-map", map, .. SoundOutput]);
     });
+
+    private IEnumerable<PlaybackRun> Mix(TimeSpan from, double speed)
+    {
+        var pieces = SoundMix.Pieces(_montage, c => MontagePlanner.Chosen(c, MontageAudio.Main).FirstOrDefault());
+        for (var start = from.TotalSeconds; start < Duration.TotalSeconds - 0.001;)
+        {
+            var length = Math.Min(SoundPart, Duration.TotalSeconds - start);
+            // Много коротких звуков: берём участок покороче.
+            while (length > 5 && pieces.Count(p => p.At < start + length && p.At + p.Length > start) > SoundMix.Most)
+            {
+                length /= 2;
+            }
+
+            var (inputs, graph) = SoundMix.Build(pieces, _montage, start, length, "stereo");
+            if (Math.Abs(speed - 1) > 0.001)
+            {
+                graph += $";[a]atempo={Number(speed)},{MontageGraph.Lasting(length / speed)}[out]";
+            }
+
+            yield return new PlaybackRun(
+                TimeSpan.FromSeconds(start),
+                ["-hide_banner", "-nostdin", "-v", "error", .. inputs, "-filter_complex", graph, "-map", Math.Abs(speed - 1) > 0.001 ? "[out]" : "[a]", .. SoundOutput]);
+            start += length;
+        }
+    }
 
     private IEnumerable<(MontagePart Part, int Skip)> Parts(TimeSpan from)
     {

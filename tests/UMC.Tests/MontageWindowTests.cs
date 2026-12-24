@@ -241,7 +241,7 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
     public async Task Track_obeys_the_mouse()
     {
         var (window, main, montage) = await OpenAsync(clips.First, clips.Second);
-        await WaitAsync(() => montage.Files.KeyframesBetween(montage.Clip!.Source, 0, 8).Count == 4);
+        await WaitAsync(() => montage.Shown.Clips.All(c => montage.Files.KeyframesBetween(c.Source, 0, 8).Count == 4));
         Settle();
         var track = window.GetVisualDescendants().OfType<TimelineView>().Single();
         var line = montage.Timeline;

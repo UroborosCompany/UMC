@@ -455,9 +455,14 @@ public sealed class LayerTests(NumberedClips clips) : IClassFixture<NumberedClip
         Assert.NotNull(new LightCopies(clips.Tools, store).Find(heavy));
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddHours(1));
         Assert.Null(new LightCopies(clips.Tools, store).Find(heavy));
-        // Открытую копию Windows не даст удалить.
+        // Открытую копию Windows не даст удалить, а после закрытия плеера ручку отпускает не мгновенно.
         player.Dispose();
-        copies.Clean(most: 0);
+        for (var i = 0; i < 20 && Directory.GetFiles(store).Length > 0; i++)
+        {
+            await Task.Delay(100, Token);
+            copies.Clean(most: 0);
+        }
+
         Assert.Empty(Directory.GetFiles(store));
     }
 

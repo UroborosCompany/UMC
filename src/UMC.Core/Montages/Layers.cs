@@ -13,16 +13,50 @@ public enum LayerKind
 }
 
 /// <summary>Переключатели дорожки.</summary>
-public readonly record struct TrackState(bool IsHidden = false, bool IsMuted = false, bool IsLocked = false);
+/// <param name="Gain">Громкость дорожки в децибелах: 0 – как в исходнике.</param>
+/// <param name="IsVoice">Здесь говорят: под эту дорожку остальные могут становиться тише.</param>
+/// <param name="IsDucked">Дорожка становится тише, когда говорят.</param>
+public readonly record struct TrackState(bool IsHidden = false, bool IsMuted = false, bool IsLocked = false, int Gain = 0, bool IsVoice = false, bool IsDucked = false);
 
 /// <summary>Место видео поверх главной дорожки.</summary>
 /// <param name="Size">Сколько процентов ширины и высоты ролика ему отвести.</param>
 /// <param name="X">Сдвиг середины вправо в процентах ширины.</param>
 /// <param name="Y">Сдвиг середины вниз в процентах высоты.</param>
 /// <param name="Opacity">Непрозрачность в процентах.</param>
-public sealed record ItemFrame(int Size = 100, int X = 0, int Y = 0, int Opacity = 100)
+/// <param name="Rotate">Поворот по часовой стрелке, градусы.</param>
+public sealed record ItemFrame(
+    int Size = 100, int X = 0, int Y = 0, int Opacity = 100, int Rotate = 0, ItemShape Shape = ItemShape.Whole, BlendMode Blend = BlendMode.Normal)
 {
     public static ItemFrame Full { get; } = new();
+
+    /// <summary>У куска задана форма или наложение.</summary>
+    public bool IsShaped => Shape is not ItemShape.Whole || Blend is not BlendMode.Normal;
+}
+
+/// <summary>Какой формы кусок на дорожке: видно только то, что внутри неё.</summary>
+public enum ItemShape
+{
+    /// <summary>Весь кусок.</summary>
+    Whole,
+
+    /// <summary>Прямоугольник со скруглёнными углами.</summary>
+    Rounded,
+
+    /// <summary>Круг или овал по меньшей стороне.</summary>
+    Circle,
+}
+
+/// <summary>Как кусок ложится на то, что под ним.</summary>
+public enum BlendMode
+{
+    /// <summary>Обычное: кусок закрывает то, что под ним.</summary>
+    Normal,
+
+    Multiply,
+    Screen,
+    Overlay,
+    SoftLight,
+    Difference,
 }
 
 /// <summary>Кусок дополнительной дорожки: видео, звук или текст.</summary>
@@ -39,6 +73,15 @@ public sealed record LayerItem(int Id, TimeSpan At)
     public TimeSpan TextLength { get; init; } = TimeSpan.FromSeconds(4);
 
     public ItemFrame Frame { get; init; } = ItemFrame.Full;
+
+    /// <summary>Куда кусок едет по ходу времени. Пустое – стоит на месте.</summary>
+    public Motion Motion { get; init; } = Motion.None;
+
+    /// <summary>Вырезание фона у видео.</summary>
+    public ChromaKey Key { get; init; } = ChromaKey.Off;
+
+    /// <summary>Кусок двигается или повёрнут: простой дорожки мало.</summary>
+    public bool HasMotion => Motion.HasKeys || Frame.Rotate != 0;
 
     /// <summary>Плавное появление картинки и звука; ноль – сразу.</summary>
     public TimeSpan FadeIn { get; init; }
@@ -91,8 +134,11 @@ public sealed partial record Montage
     /// <summary>Дополнительные дорожки сверху вниз: текст, видео, звук. Верхнее видео закрывает нижнее, главная дорожка ниже всех видео.</summary>
     public IReadOnlyList<MontageLayer> Layers { get; init; } = [];
 
-    /// <summary>Переключатели главной дорожки.</summary>
-    public TrackState Main { get; init; }
+    /// <summary>Переключатели главной дорожки. Здесь обычно говорят.</summary>
+    public TrackState Main { get; init; } = new(IsVoice: true);
+
+    /// <summary>Насколько тише становятся дорожки, когда говорят: от 0 до 24 дБ.</summary>
+    public int Duck { get; init; } = 12;
 
     /// <summary>Метки по порядку времени.</summary>
     public IReadOnlyList<MontageMark> Marks { get; init; } = [];
@@ -104,7 +150,8 @@ public sealed partial record Montage
     public TimeSpan FullLength => Layers.SelectMany(l => l.Items).Select(i => i.End).Append(Length).Max();
 
     /// <summary>Главной дорожки мало: ролик собирается слоями, и его придётся кодировать заново.</summary>
-    public bool IsLayered => Main.IsHidden || Main.IsMuted || Layers.Any(l => l.IsSeen || l.IsHeard) || Clips.Any(c => c.Gap > TimeSpan.Zero);
+    public bool IsLayered => Main.IsHidden || Main.IsMuted || Layers.Any(l => l.IsSeen || l.IsHeard)
+        || Clips.Any(c => c.Gap > TimeSpan.Zero || c.Applied.IsMotionChanged);
 
     /// <summary>Все видео и звук ролика.</summary>
     public IEnumerable<MediaInfo> Sources => Clips.Concat(Layers.SelectMany(l => l.Items).Select(i => i.Clip).OfType<MontageClip>()).Select(c => c.Source);

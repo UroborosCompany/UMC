@@ -186,14 +186,14 @@ internal static partial class MontageGraph
     {
         var track = clip.Video;
         var start = $"[{Number(input)}:{Number(track.Index)}]{Timing(clip, rate, video)}";
-        if (!video.IsCompared || clip.Effects == ClipEffects.None)
+        if (!video.IsCompared || clip.Applied == ClipEffects.None)
         {
-            return start + Look(montage, track, clip.Effects, video, tag) + Text(clip.Effects, video);
+            return start + Look(montage, track, clip.Applied, video, tag) + Text(clip.Applied, video);
         }
 
         // Слева кадр без эффектов, справа с ними, между ними черта. Надпись остаётся целой.
         return $"{start}split[{tag}x][{tag}y];[{tag}x]{Look(montage, track, ClipEffects.None, video, tag + "p")},crop=trunc(iw/4)*2:ih:0:0[{tag}z];"
-            + $"[{tag}y]{Look(montage, track, clip.Effects, video, tag + "q")}[{tag}w];[{tag}w][{tag}z]overlay=0:0,drawbox=x=trunc(iw/4)*2-1:y=0:w=2:h=ih:color=white:t=fill{Text(clip.Effects, video)}";
+            + $"[{tag}y]{Look(montage, track, clip.Applied, video, tag + "q")}[{tag}w];[{tag}w][{tag}z]overlay=0:0,drawbox=x=trunc(iw/4)*2-1:y=0:w=2:h=ih:color=white:t=fill{Text(clip.Applied, video)}";
     }
 
     /// <summary>Частота кадров, скорость и обычные цвета.</summary>
@@ -280,6 +280,8 @@ internal static partial class MontageGraph
             _ => $"{fit},pad={w}:{h}:(ow-iw)/2:(oh-ih)/2",
         });
 
+        filters.AddRange(Colour(effects));
+
         if (effects.Brightness != 0 || effects.Contrast != 0 || effects.Saturation != 0)
         {
             filters.Add($"eq=brightness={Number(effects.Brightness / 250.0)}:contrast={Number(1 + (effects.Contrast / 160.0))}"
@@ -289,6 +291,11 @@ internal static partial class MontageGraph
         if (Style(effects.Style, video.Size.Height) is { } style)
         {
             filters.Add(style);
+        }
+
+        if (Table(effects.Lut) is { } table)
+        {
+            filters.Add(table);
         }
 
         if (effects.Sharpness > 0)
@@ -311,14 +318,33 @@ internal static partial class MontageGraph
 
     private static string Sound(MontageClip clip, MediaTrack? track, int input, string layout)
     {
-        if (track is null || clip.Effects.Volume == 0)
+        var effects = clip.Applied;
+        if (track is null || effects.Volume == 0)
         {
             return $"anullsrc=r={Number(SampleRate)}:cl={layout}";
         }
 
         var filters = $"[{Number(input)}:{Number(track.Index)}]aresample={Number(SampleRate)}:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts={layout}"
-            + SoundMix.Tempo(clip.Speed);
-        return clip.Effects.Volume == 100 ? filters : $"{filters},volume={Number(clip.Effects.Volume / 100.0)}";
+            + SoundMix.Tempo(clip.Speed) + SoundMix.Filters(AudioLook.Of(effects));
+        if (effects.Volume != 100)
+        {
+            filters += $",volume={Number(effects.Volume / 100.0)}";
+        }
+
+        // Плавное появление и уход звука: считаем от самого куска, а не от места в ролике.
+        var length = clip.Length.TotalSeconds;
+        if (effects.SoundFadeIn > TimeSpan.Zero)
+        {
+            filters += $",afade=t=in:st=0:d={Number(Math.Min(effects.SoundFadeIn.TotalSeconds, length))}";
+        }
+
+        if (effects.SoundFadeOut > TimeSpan.Zero)
+        {
+            var fade = Math.Min(effects.SoundFadeOut.TotalSeconds, length);
+            filters += $",afade=t=out:st={Number(Math.Max(0, length - fade))}:d={Number(fade)}";
+        }
+
+        return filters;
     }
 
     private static string? Style(PictureStyle style, int height) => style switch
@@ -343,6 +369,18 @@ internal static partial class MontageGraph
         PictureStyle.ColorShift => $"rgbashift=rh={Number(-Math.Max(1, height / 120))}:bh={Number(Math.Max(1, height / 120))}",
         PictureStyle.Negative => "negate",
         PictureStyle.Neon => "edgedetect=mode=colormix:low=0.05:high=0.12",
+        PictureStyle.Cinema => "curves=all='0/0.04 0.5/0.5 1/0.96',colorbalance=rs=-.04:gs=.01:bs=.05:rh=.05:gh=.02:bh=-.04,eq=saturation=1.08",
+        PictureStyle.Bleach => "eq=contrast=1.35:saturation=0.35:brightness=0.02",
+        PictureStyle.Pastel => "eq=saturation=0.6:brightness=0.06,curves=all='0/0.08 1/0.96'",
+        PictureStyle.Matte => "curves=all='0/0.1 0.5/0.5 1/0.92',eq=saturation=0.88",
+        PictureStyle.Punch => "eq=contrast=1.25:saturation=1.3:brightness=-0.01",
+        PictureStyle.Dream => $"eq=brightness=0.06:saturation=0.85:contrast=0.92,gblur=sigma={Number(Math.Max(1, height / 200.0))}",
+        PictureStyle.Comic => "edgedetect=mode=colormix:low=0.2:high=0.25,eq=saturation=1.6:contrast=1.3",
+        PictureStyle.Sketch => "hue=s=0,edgedetect=mode=wires:low=0.1:high=0.2",
+        PictureStyle.FalseColor => "hue=h=100:s=1.5",
+        PictureStyle.NightVision => "hue=s=0,colorbalance=gs=.2:gm=.25:gh=.15,eq=brightness=0.08:contrast=1.2,noise=alls=18:allf=t+u",
+        PictureStyle.Summer => "colorbalance=rs=.05:rm=.06:rh=.04:bm=-.05,eq=saturation=1.25:brightness=0.02",
+        PictureStyle.Ocean => "colorbalance=rs=-.06:bs=.06:gm=.02:bm=.04,eq=saturation=1.15",
         _ => null,
     };
 
@@ -360,6 +398,20 @@ internal static partial class MontageGraph
         TransitionKind.Cover => "coverleft",
         TransitionKind.Reveal => "revealleft",
         TransitionKind.Slices => "hlslice",
+        TransitionKind.DoorsWideOpen => "horzopen",
+        TransitionKind.DoorsWideClose => "horzclose",
+        TransitionKind.DiagonalTopRight => "diagtr",
+        TransitionKind.DiagonalBottomLeft => "diagbl",
+        TransitionKind.DiagonalBottomRight => "diagbr",
+        TransitionKind.SliceRight => "hrslice",
+        TransitionKind.SliceUp => "vuslice",
+        TransitionKind.SliceDown => "vdslice",
+        TransitionKind.WipeTopLeft => "wipetl",
+        TransitionKind.WipeTopRight => "wipetr",
+        TransitionKind.WipeBottomLeft => "wipebl",
+        TransitionKind.WipeBottomRight => "wipebr",
+        TransitionKind.FadeFast => "fadefast",
+        TransitionKind.FadeSlow => "fadeslow",
         _ => kind.ToString().ToLowerInvariant(),
     };
 

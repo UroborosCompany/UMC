@@ -178,7 +178,7 @@ public sealed partial class MediaConverter
                 var ready = NewFile($"{sounds.Count}.sound");
                 if (pieces.Count <= SoundMix.Most)
                 {
-                    await RunMixAsync(MontageCommand.MixSound(montage, pieces, montage.Length, layout, ready)).ConfigureAwait(false);
+                    await RunMixAsync(MontageCommand.MixSound(montage, pieces, montage.Length, layout, ready, montage.Duck)).ConfigureAwait(false);
                 }
                 else
                 {
@@ -186,7 +186,7 @@ public sealed partial class MediaConverter
                     foreach (var some in pieces.Chunk(SoundMix.Most))
                     {
                         parts.Add(NewFile($"{sounds.Count}-{parts.Count}.sound"));
-                        await RunMixAsync(MontageCommand.MixSound(null, some, montage.Length, layout, parts[^1])).ConfigureAwait(false);
+                        await RunMixAsync(MontageCommand.MixSound(null, some, montage.Length, layout, parts[^1], montage.Duck)).ConfigureAwait(false);
                     }
 
                     await RunMixAsync(MontageCommand.JoinSounds(montage, parts, ready)).ConfigureAwait(false);

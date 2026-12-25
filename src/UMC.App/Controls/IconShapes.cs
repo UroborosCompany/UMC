@@ -84,6 +84,8 @@ public enum IconKind
     VolumeOff,
     Lock,
     Unlock,
+    ArrowLeft,
+    ArrowRight,
 }
 
 internal enum StrokeKind
@@ -441,6 +443,14 @@ internal static class IconShapes
             [IconKind.Minus] =
             [
                 (StrokeKind.Line, "M4.5 12h15"),
+            ],
+            [IconKind.ArrowLeft] =
+            [
+                (StrokeKind.Line, "M14.5 5 7.5 12l7 7"),
+            ],
+            [IconKind.ArrowRight] =
+            [
+                (StrokeKind.Line, "M9.5 5l7 7-7 7"),
             ],
         }.ToFrozenDictionary();
 }

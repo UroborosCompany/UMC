@@ -18,11 +18,14 @@ public sealed record PreviewSheet(IReadOnlyList<byte[]> Frames, int Count);
 /// </summary>
 public sealed class MontagePreviews(FfmpegTools tools)
 {
-    public const int Width = 192;
-    public const int Height = 108;
+    public const int Width = 150;
+    public const int Height = 84;
 
-    /// <summary>Сколько кадров перехода в секунду. Он длится ровно секунду.</summary>
-    public const int Rate = 16;
+    /// <summary>
+    /// Сколько кадров перехода в секунду. Он длится ровно секунду. Все миниатюры лежат в памяти сразу,
+    /// поэтому у длинного списка видов кадров меньше: полсотни переходов в двенадцать кадров – это 29 МБ.
+    /// </summary>
+    public const int Rate = 12;
 
     /// <summary>Все переходы по порядку <see cref="TransitionKind"/> между последним кадром куска и первым кадром следующего.</summary>
     /// <param name="joint">Номер первого из двух кусков.</param>

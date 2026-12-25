@@ -1020,4 +1020,176 @@
   <data name="MontageViewTitle" xml:space="preserve"><value>Просмотр в программе</value></data>
   <data name="MontageViewLines" xml:space="preserve"><value>В плеере</value></data>
   <data name="MontageViewHint" xml:space="preserve"><value>Влияет только на плеер. Готовый файл всегда делается из исходного видео в полном качестве.</value></data>
+  <data name="MontageMotion" xml:space="preserve"><value>Движение</value></data>
+  <data name="MontageMotionNeedVideo" xml:space="preserve"><value>Движение есть только у видео: выберите кусок с видео.</value></data>
+  <data name="MontageMotionPlace" xml:space="preserve"><value>Место</value></data>
+  <data name="MontageMotionKey" xml:space="preserve"><value>Фон</value></data>
+  <data name="MontageRotate" xml:space="preserve"><value>Поворот</value></data>
+  <data name="MontageMotionHint" xml:space="preserve"><value>Поставьте ромбик там, где начинается движение, перейдите дальше и измените значение: кадр поедет сам.</value></data>
+  <data name="MontageMotionKeysHint" xml:space="preserve"><value>Ползунок меняет значение в том месте, где стоит указатель. Ромбик убирает точку.</value></data>
+  <data name="MontageMotionEase" xml:space="preserve"><value>Движется</value></data>
+  <data name="MontageEaseSmooth" xml:space="preserve"><value>Плавно</value></data>
+  <data name="MontageEaseEven" xml:space="preserve"><value>Равномерно</value></data>
+  <data name="MontageEaseHold" xml:space="preserve"><value>Скачком</value></data>
+  <data name="MontageInCorner" xml:space="preserve"><value>В угол</value></data>
+  <data name="MontagePutHalf" xml:space="preserve"><value>Половина</value></data>
+  <data name="MontageWholeFrame" xml:space="preserve"><value>Весь кадр</value></data>
+  <data name="MontageMotionReset" xml:space="preserve"><value>Убрать все точки</value></data>
+  <data name="MontageKeyNeedLayer" xml:space="preserve"><value>Фон вырезается у видео на дополнительной дорожке: под ним видно то, что лежит ниже. Добавьте дорожку и положите на неё видео с зелёным или синим фоном.</value></data>
+  <data name="MontageKeyHint" xml:space="preserve"><value>Лучше всего вырезается ровно освещённый однотонный фон. Под вырезанным местом видно нижнюю дорожку.</value></data>
+  <data name="MontageKeyColour" xml:space="preserve"><value>Цвет фона</value></data>
+  <data name="MontageKeyGreen" xml:space="preserve"><value>Зелёный</value></data>
+  <data name="MontageKeyBlue" xml:space="preserve"><value>Синий</value></data>
+  <data name="MontageKeyBright" xml:space="preserve"><value>Ярко-зелёный</value></data>
+  <data name="MontageKeyTolerance" xml:space="preserve"><value>Захват</value></data>
+  <data name="MontageKeySoftness" xml:space="preserve"><value>Мягкость края</value></data>
+  <data name="MontageKeySpill" xml:space="preserve"><value>Убрать отсвет</value></data>
+  <data name="MontageKeyPointTip" xml:space="preserve"><value>Поставить точку или убрать её</value></data>
+  <data name="MontageMotionPrevTip" xml:space="preserve"><value>Предыдущая точка</value></data>
+  <data name="MontageMotionNextTip" xml:space="preserve"><value>Следующая точка</value></data>
+  <data name="MontageColorPart" xml:space="preserve"><value>Цвет</value></data>
+  <data name="MontageExposure" xml:space="preserve"><value>Экспозиция</value></data>
+  <data name="MontageTemperature" xml:space="preserve"><value>Температура</value></data>
+  <data name="MontageTint" xml:space="preserve"><value>Оттенок</value></data>
+  <data name="MontageHue" xml:space="preserve"><value>Поворот цветов</value></data>
+  <data name="MontageVignette" xml:space="preserve"><value>Виньетка</value></data>
+  <data name="MontageGrain" xml:space="preserve"><value>Зерно</value></data>
+  <data name="MontageWheels" xml:space="preserve"><value>Цвет в тенях, полутонах и светах</value></data>
+  <data name="MontageShadows" xml:space="preserve"><value>Тени</value></data>
+  <data name="MontageMidtones" xml:space="preserve"><value>Средние</value></data>
+  <data name="MontageHighlights" xml:space="preserve"><value>Света</value></data>
+  <data name="MontageCurve" xml:space="preserve"><value>Кривая яркости</value></data>
+  <data name="MontageCurveShadows" xml:space="preserve"><value>Тёмные места</value></data>
+  <data name="MontageCurveLights" xml:space="preserve"><value>Светлые места</value></data>
+  <data name="MontageLut" xml:space="preserve"><value>Таблица цвета</value></data>
+  <data name="MontageLutNone" xml:space="preserve"><value>Без таблицы</value></data>
+  <data name="MontageLutOwn" xml:space="preserve"><value>Свой файл…</value></data>
+  <data name="MontageLutPick" xml:space="preserve"><value>Таблица цвета (.cube)</value></data>
+  <data name="MontageLutFilter" xml:space="preserve"><value>Таблицы цвета</value></data>
+  <data name="MontageLutCinema" xml:space="preserve"><value>Кино</value></data>
+  <data name="MontageLutWarm" xml:space="preserve"><value>Тёплая плёнка</value></data>
+  <data name="MontageLutCold" xml:space="preserve"><value>Холодная плёнка</value></data>
+  <data name="MontageLutRetro" xml:space="preserve"><value>Ретро</value></data>
+  <data name="MontageLutNight" xml:space="preserve"><value>Ночь</value></data>
+  <data name="MontageLutSoft" xml:space="preserve"><value>Мягкий свет</value></data>
+  <data name="MontageLutPunch" xml:space="preserve"><value>Сочный контраст</value></data>
+  <data name="MontageLutBleach" xml:space="preserve"><value>Выцветшая</value></data>
+  <data name="MontageResetColor" xml:space="preserve"><value>Сбросить цвет</value></data>
+  <data name="MontageColorHint" xml:space="preserve"><value>Середина кружка – как было, край – сильнее. Двойной щелчок возвращает кружок на место.</value></data>
+  <data name="MontageCurveHint" xml:space="preserve"><value>Потяните точки на кривой вверх или вниз: слева тёмные места кадра, справа светлые.</value></data>
+  <data name="MontageEffectsOff" xml:space="preserve"><value>Эффекты выключены</value></data>
+  <data name="MontageEffectsOffTip" xml:space="preserve"><value>Видно исходную картинку и слышно исходный звук, но настройки не потеряны</value></data>
+  <data name="MontageSoundFades" xml:space="preserve"><value>Плавный звук</value></data>
+  <data name="MontageSoundFadeIn" xml:space="preserve"><value>Нарастание</value></data>
+  <data name="MontageSoundFadeOut" xml:space="preserve"><value>Затухание</value></data>
+  <data name="MontagePresets" xml:space="preserve"><value>Мои пресеты</value></data>
+  <data name="MontagePresetNone" xml:space="preserve"><value>Нет</value></data>
+  <data name="MontagePresetSave" xml:space="preserve"><value>Сохранить…</value></data>
+  <data name="MontagePresetRemove" xml:space="preserve"><value>Удалить</value></data>
+  <data name="MontagePresetName" xml:space="preserve"><value>Название пресета</value></data>
+  <data name="MontagePresetSaved" xml:space="preserve"><value>Пресет «{0}» сохранён.</value></data>
+  <data name="MontagePresetApplied" xml:space="preserve"><value>Пресет «{0}» применён.</value></data>
+  <data name="MontagePresetExists" xml:space="preserve"><value>Пресет с таким названием уже есть.</value></data>
+  <data name="MontagePresetHint" xml:space="preserve"><value>Пресет запоминает эффекты, цвет и скорость выбранного куска.</value></data>
+  <data name="MontageCopyEffects" xml:space="preserve"><value>Копировать эффекты</value></data>
+  <data name="MontagePasteEffects" xml:space="preserve"><value>Вставить эффекты</value></data>
+  <data name="MontageEffectsCopied" xml:space="preserve"><value>Эффекты куска скопированы.</value></data>
+  <data name="MontageEffectsPasted" xml:space="preserve"><value>Эффекты вставлены.</value></data>
+  <data name="MontageNoEffectsCopied" xml:space="preserve"><value>Сначала скопируйте эффекты какого-нибудь куска.</value></data>
+  <data name="MontageNextMarkTip" xml:space="preserve"><value>К следующей метке</value></data>
+  <data name="MontagePrevMarkTip" xml:space="preserve"><value>К предыдущей метке</value></data>
+  <data name="MontageStyleCinema" xml:space="preserve"><value>Кино</value></data>
+  <data name="MontageStyleBleach" xml:space="preserve"><value>Выбеленное</value></data>
+  <data name="MontageStylePastel" xml:space="preserve"><value>Пастель</value></data>
+  <data name="MontageStyleMatte" xml:space="preserve"><value>Матовая плёнка</value></data>
+  <data name="MontageStylePunch" xml:space="preserve"><value>Резкий контраст</value></data>
+  <data name="MontageStyleDream" xml:space="preserve"><value>Мягкое свечение</value></data>
+  <data name="MontageStyleComic" xml:space="preserve"><value>Комикс</value></data>
+  <data name="MontageStyleSketch" xml:space="preserve"><value>Рисунок</value></data>
+  <data name="MontageStyleFalseColor" xml:space="preserve"><value>Ложные цвета</value></data>
+  <data name="MontageStyleNightVision" xml:space="preserve"><value>Ночное зрение</value></data>
+  <data name="MontageStyleSummer" xml:space="preserve"><value>Лето</value></data>
+  <data name="MontageStyleOcean" xml:space="preserve"><value>Море</value></data>
+  <data name="TransitionSmoothUp" xml:space="preserve"><value>Плавный вверх</value></data>
+  <data name="TransitionSmoothDown" xml:space="preserve"><value>Плавный вниз</value></data>
+  <data name="TransitionDoorsWideOpen" xml:space="preserve"><value>Створки в стороны</value></data>
+  <data name="TransitionDoorsWideClose" xml:space="preserve"><value>Створки внутрь</value></data>
+  <data name="TransitionDiagonalTopRight" xml:space="preserve"><value>Диагональ сверху справа</value></data>
+  <data name="TransitionDiagonalBottomLeft" xml:space="preserve"><value>Диагональ снизу слева</value></data>
+  <data name="TransitionDiagonalBottomRight" xml:space="preserve"><value>Диагональ снизу справа</value></data>
+  <data name="TransitionSliceRight" xml:space="preserve"><value>Полосы вправо</value></data>
+  <data name="TransitionSliceUp" xml:space="preserve"><value>Полосы вверх</value></data>
+  <data name="TransitionSliceDown" xml:space="preserve"><value>Полосы вниз</value></data>
+  <data name="TransitionWipeTopLeft" xml:space="preserve"><value>Шторка из левого угла</value></data>
+  <data name="TransitionWipeTopRight" xml:space="preserve"><value>Шторка из правого угла</value></data>
+  <data name="TransitionWipeBottomLeft" xml:space="preserve"><value>Шторка снизу слева</value></data>
+  <data name="TransitionWipeBottomRight" xml:space="preserve"><value>Шторка снизу справа</value></data>
+  <data name="TransitionFadeFast" xml:space="preserve"><value>Быстрый наплыв</value></data>
+  <data name="TransitionFadeSlow" xml:space="preserve"><value>Медленный наплыв</value></data>
+  <data name="MontagePresetRemoved" xml:space="preserve"><value>Пресет «{0}» удалён.</value></data>
+  <data name="MontageScopes" xml:space="preserve"><value>Графики</value></data>
+  <data name="MontageWaveform" xml:space="preserve"><value>Яркость по кадру</value></data>
+  <data name="MontageHistogram" xml:space="preserve"><value>Гистограмма</value></data>
+  <data name="MontageChroma" xml:space="preserve"><value>Оттенки и насыщенность</value></data>
+  <data name="MontageScopeTogether" xml:space="preserve"><value>Вместе</value></data>
+  <data name="MontageScopeByColour" xml:space="preserve"><value>По цветам</value></data>
+  <data name="MontageScopeHint" xml:space="preserve"><value>Графики показывают кадр, который сейчас в плеере.</value></data>
+  <data name="MontageColourBase" xml:space="preserve"><value>Основа</value></data>
+  <data name="MontageColourWheels" xml:space="preserve"><value>Круги</value></data>
+  <data name="MontageColourCurves" xml:space="preserve"><value>Кривые</value></data>
+  <data name="MontageColourReady" xml:space="preserve"><value>Готовые</value></data>
+  <data name="MontageWheelsHint" xml:space="preserve"><value>Тяните точку к нужному оттенку, ползунок под кругом меняет яркость. Двойной щелчок сбрасывает.</value></data>
+  <data name="MontageWheelStrength" xml:space="preserve"><value>Сила</value></data>
+  <data name="MontageLutHint" xml:space="preserve"><value>Готовая таблица меняет все цвета сразу: культура съёмки задаётся ею, а не ползунками.</value></data>
+  <data name="MontageSound" xml:space="preserve"><value>Звук</value></data>
+  <data name="MontageSoundClip" xml:space="preserve"><value>Кусок</value></data>
+  <data name="MontageSoundMix" xml:space="preserve"><value>Микшер</value></data>
+  <data name="MontageEq" xml:space="preserve"><value>Частоты</value></data>
+  <data name="MontageEqNone" xml:space="preserve"><value>Без изменений</value></data>
+  <data name="MontageEqVoice" xml:space="preserve"><value>Голос чётче</value></data>
+  <data name="MontageEqHum" xml:space="preserve"><value>Меньше гула</value></data>
+  <data name="MontageEqWarm" xml:space="preserve"><value>Теплее</value></data>
+  <data name="MontageEqOwn" xml:space="preserve"><value>Своё</value></data>
+  <data name="MontageEqBandLow" xml:space="preserve"><value>100 Гц</value></data>
+  <data name="MontageEqBandLowMid" xml:space="preserve"><value>300 Гц</value></data>
+  <data name="MontageEqBandMid" xml:space="preserve"><value>1 кГц</value></data>
+  <data name="MontageEqBandHighMid" xml:space="preserve"><value>3 кГц</value></data>
+  <data name="MontageEqBandHigh" xml:space="preserve"><value>8 кГц</value></data>
+  <data name="MontageEqHint" xml:space="preserve"><value>Ползунки меняют частоты по одной. Готовый набор ставит все сразу.</value></data>
+  <data name="MontageCleanup" xml:space="preserve"><value>Очистка</value></data>
+  <data name="MontageNoise" xml:space="preserve"><value>Убрать шум</value></data>
+  <data name="MontageEven" xml:space="preserve"><value>Сгладить тихое и громкое</value></data>
+  <data name="MontageEvenHint" xml:space="preserve"><value>Тихие места становятся слышнее, громкие – тише. Годится для записи с телефона.</value></data>
+  <data name="MontageSoundHint" xml:space="preserve"><value>Громкость и частоты слышны в плеере сразу: сохранять не нужно.</value></data>
+  <data name="MontageSoundNeedSound" xml:space="preserve"><value>У картинки нет звука: менять нечего.</value></data>
+  <data name="MontageMixTitle" xml:space="preserve"><value>Дорожки ролика</value></data>
+  <data name="MontageMixHint" xml:space="preserve"><value>Громкость и тишина каждой дорожки. Роль решает, кто говорит, а кто стихает.</value></data>
+  <data name="MontageRolePlain" xml:space="preserve"><value>Обычная</value></data>
+  <data name="MontageRoleVoice" xml:space="preserve"><value>Говорят</value></data>
+  <data name="MontageRoleDucked" xml:space="preserve"><value>Тише под речь</value></data>
+  <data name="MontageDuck" xml:space="preserve"><value>Тише, когда говорят</value></data>
+  <data name="MontageDuckBy" xml:space="preserve"><value>Тише на</value></data>
+  <data name="MontageDuckHint" xml:space="preserve"><value>Говорят: {0}. Становятся тише: {1}.</value></data>
+  <data name="MontageDuckNone" xml:space="preserve"><value>Чтобы музыка стихала под речь, отметьте дорожку как «Говорят», а музыку – как «Тише под речь».</value></data>
+  <data name="MontageNobody" xml:space="preserve"><value>никто</value></data>
+  <data name="MontageDecibels" xml:space="preserve"><value>дБ</value></data>
+  <data name="MontageSoundMute" xml:space="preserve"><value>Тишина</value></data>
+  <data name="MontageShapeWhole" xml:space="preserve"><value>Весь кадр</value></data>
+  <data name="MontageShapeRounded" xml:space="preserve"><value>Скруглённая</value></data>
+  <data name="MontageShapeCircle" xml:space="preserve"><value>Круг</value></data>
+  <data name="MontageBlend" xml:space="preserve"><value>Наложение</value></data>
+  <data name="MontageBlendNormal" xml:space="preserve"><value>Обычное</value></data>
+  <data name="MontageBlendMultiply" xml:space="preserve"><value>Умножение</value></data>
+  <data name="MontageBlendScreen" xml:space="preserve"><value>Осветление</value></data>
+  <data name="MontageBlendOverlay" xml:space="preserve"><value>Перекрытие</value></data>
+  <data name="MontageBlendSoft" xml:space="preserve"><value>Мягкий свет</value></data>
+  <data name="MontageBlendDifference" xml:space="preserve"><value>Разница</value></data>
+  <data name="MontageShapeHint" xml:space="preserve"><value>Форма и наложение видны на том, что под куском: поставьте его на дорожку выше главной.</value></data>
+  <data name="MontageMask" xml:space="preserve"><value>Форма</value></data>
+  <data name="MontageRecord" xml:space="preserve"><value>Записать голос</value></data>
+  <data name="MontageRecordStop" xml:space="preserve"><value>Остановить запись</value></data>
+  <data name="MontageRecordHint" xml:space="preserve"><value>Микрофон пишется на новую дорожку с того места, где стоит указатель.</value></data>
+  <data name="MontageRecordGoing" xml:space="preserve"><value>Идёт запись. Нажмите ещё раз, чтобы остановить.</value></data>
+  <data name="MontageRecordNoDevice" xml:space="preserve"><value>Микрофон не найден: проверьте, что он подключён и не занят другой программой.</value></data>
+  <data name="MontageRecordEmpty" xml:space="preserve"><value>Запись пустая: микрофон ничего не передал.</value></data>
 </root>

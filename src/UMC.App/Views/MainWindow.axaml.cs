@@ -121,6 +121,12 @@ public partial class MainWindow : Window
         (KeyModifiers.Control, Key.S) => montage.SaveProjectCommand,
         (KeyModifiers.Control | KeyModifiers.Shift, Key.S) => montage.SaveProjectAsCommand,
         (KeyModifiers.Control, Key.D) => montage.DuplicateCommand,
+        // Эффекты одного куска можно повторить на другом.
+        (KeyModifiers.Control | KeyModifiers.Alt, Key.C) => montage.CopyEffectsCommand,
+        (KeyModifiers.Control | KeyModifiers.Alt, Key.V) => montage.PasteEffectsCommand,
+        // Стрелки с управляющей клавишей переводят по меткам, но не мешают править текст.
+        (KeyModifiers.Control, Key.Left) when e.Source is not TextBox => montage.PrevMarkCommand,
+        (KeyModifiers.Control, Key.Right) when e.Source is not TextBox => montage.NextMarkCommand,
         (KeyModifiers.Control, Key.Z) => montage.UndoCommand,
         (KeyModifiers.Control, Key.Y) or (KeyModifiers.Control | KeyModifiers.Shift, Key.Z) => montage.RedoCommand,
         // Буквы нужны и для набора надписи.

@@ -13,6 +13,9 @@ public enum EffectsPart
 {
     Transition,
     Picture,
+    Color,
+    Motion,
+    Sound,
     Caption,
     Speed,
 }
@@ -33,7 +36,13 @@ public sealed partial class MontageViewModel
 
     public bool IsTransitionPart => Part.Value is EffectsPart.Transition;
     public bool IsPicturePart => Part.Value is EffectsPart.Picture;
+    public bool IsColorPart => Part.Value is EffectsPart.Color;
+
+    /// <summary>Открыта часть, которая меняет вид кадра: у неё есть «до и после».</summary>
+    public bool IsLookPart => IsPicturePart || IsColorPart;
+    public bool IsMotionPart => Part.Value is EffectsPart.Motion;
     public bool IsCaptionPart => Part.Value is EffectsPart.Caption;
+    public bool IsSoundPart => Part.Value is EffectsPart.Sound;
     public bool IsSpeedPart => Part.Value is EffectsPart.Speed;
 
     /// <summary>В открытой части есть что сбрасывать.</summary>
@@ -51,19 +60,22 @@ public sealed partial class MontageViewModel
         }
     }
 
-    /// <summary>У куска изменена сама картинка, есть что сравнивать.</summary>
+    /// <summary>У куска изменена сама картинка или цвет, есть что сравнивать.</summary>
     public bool CanCompare => Item is null && Clip is { } clip && IsLookChanged(clip);
 
     /// <summary>Сейчас на экране обе половины.</summary>
     [ObservableProperty]
     public partial bool IsCompareSeen { get; private set; }
 
-    private bool IsComparing => IsCompared && Item is null && IsEffectsTab && IsPicturePart;
+    private bool IsComparing => IsCompared && Item is null && IsEffectsTab && (IsPicturePart || IsColorPart);
 
     /// <summary>Стык, которому принадлежит переход: после выбранного куска, а у последнего – перед ним.</summary>
     private int Joint => Math.Min(Selected, _montage.Clips.Count - 2);
 
     private static bool IsLookChanged(MontageClip clip) => clip.Effects with { Caption = null, Volume = 100 } != ClipEffects.None;
+
+    /// <summary>Картинка изменена без цвета: у части «Картинка» своя точка.</summary>
+    private static bool IsPictureChanged(MontageClip clip) => clip.Effects.WithoutColor().WithoutMotion() with { Caption = null, Volume = 100 } != ClipEffects.None;
 
     private void CreatePreviews()
     {
@@ -73,10 +85,12 @@ public sealed partial class MontageViewModel
         Part = new Picker(
             [
                 new(EffectsPart.Transition, Strings.MontageJoint), new(EffectsPart.Picture, Strings.MontagePicture),
-                new(EffectsPart.Caption, Strings.MontageCaption), new(EffectsPart.Speed, Strings.SubSpeed),
+                new(EffectsPart.Color, Strings.MontageColorPart), new(EffectsPart.Motion, Strings.MontageMotion),
+                new(EffectsPart.Sound, Strings.MontageSound), new(EffectsPart.Caption, Strings.MontageCaption), new(EffectsPart.Speed, Strings.SubSpeed),
             ],
             EffectsPart.Transition,
             _ => ShowPart());
+        ShowPresets(null);
         Player.Moved += OnMoved;
         Player.PropertyChanged += (_, e) =>
         {
@@ -115,6 +129,7 @@ public sealed partial class MontageViewModel
 
     private void OnMoved()
     {
+        ShowMotionNow();
         if (_playUntil is { } end && (!Player.IsPlaying || Player.Position >= end))
         {
             var isShown = Player.IsPlaying;
@@ -136,6 +151,10 @@ public sealed partial class MontageViewModel
     {
         OnPropertyChanged(nameof(IsTransitionPart));
         OnPropertyChanged(nameof(IsPicturePart));
+        OnPropertyChanged(nameof(IsColorPart));
+        OnPropertyChanged(nameof(IsMotionPart));
+        OnPropertyChanged(nameof(IsSoundPart));
+        OnPropertyChanged(nameof(IsLookPart));
         OnPropertyChanged(nameof(IsCaptionPart));
         OnPropertyChanged(nameof(IsSpeedPart));
         OnPropertyChanged(nameof(IsPartChanged));
@@ -162,7 +181,15 @@ public sealed partial class MontageViewModel
     /// <summary>Переносит на кусок только то, что настраивают в открытой части.</summary>
     private MontageClip CopyPart(MontageClip from, MontageClip to) => Part.Value switch
     {
-        EffectsPart.Picture => to with { Effects = from.Effects with { Caption = to.Effects.Caption, Volume = to.Effects.Volume } },
+        // Картинка и цвет переносятся порознь: «Повторить везде» в части «Цвет» не трогает яркость и поворот.
+        EffectsPart.Picture => to with { Effects = from.Effects.WithoutColor() with { Caption = to.Effects.Caption, Volume = to.Effects.Volume } },
+        EffectsPart.Color => to with { Effects = to.Effects.WithColorOf(from.Effects) },
+        EffectsPart.Motion => to with { Effects = to.Effects with { Motion = from.Effects.Motion } },
+        // Звук переносится вместе с микшером: громкость и плавность – часть звука.
+        EffectsPart.Sound => to with
+        {
+            Effects = to.Effects.WithSoundOf(from.Effects) with { Volume = from.Effects.Volume, SoundFadeIn = from.Effects.SoundFadeIn, SoundFadeOut = from.Effects.SoundFadeOut },
+        },
         EffectsPart.Caption => to with { Effects = to.Effects with { Caption = from.Effects.Caption } },
         _ => to with { Speed = from.Speed, Effects = to.Effects with { Volume = from.Effects.Volume } },
     };
@@ -173,9 +200,13 @@ public sealed partial class MontageViewModel
     private void MarkParts(MontageClip clip)
     {
         Part.Find(EffectsPart.Transition).IsMarked = HasTransition;
-        Part.Find(EffectsPart.Picture).IsMarked = IsLookChanged(clip);
+        Part.Find(EffectsPart.Picture).IsMarked = IsPictureChanged(clip);
+        Part.Find(EffectsPart.Color).IsMarked = clip.Effects.IsColorChanged;
+        Part.Find(EffectsPart.Motion).IsMarked = Item is { } item ? item.HasMotion || item.Key.IsOn || item.Frame.IsShaped : clip.Effects.IsMotionChanged;
         Part.Find(EffectsPart.Caption).IsMarked = HasCaption;
-        Part.Find(EffectsPart.Speed).IsMarked = clip.Speed != 1 || clip.Effects.Volume != 100;
+        Part.Find(EffectsPart.Sound).IsMarked = clip.Effects.Volume != 100 || clip.Effects.SoundFadeIn > TimeSpan.Zero
+            || clip.Effects.SoundFadeOut > TimeSpan.Zero || clip.Effects.IsSoundChanged;
+        Part.Find(EffectsPart.Speed).IsMarked = clip.Speed != 1;
     }
 
     /// <summary>Обновляет миниатюры, если они сейчас видны.</summary>

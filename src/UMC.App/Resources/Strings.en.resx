@@ -1020,4 +1020,176 @@
   <data name="MontageViewTitle" xml:space="preserve"><value>Preview in the app</value></data>
   <data name="MontageViewLines" xml:space="preserve"><value>In the player</value></data>
   <data name="MontageViewHint" xml:space="preserve"><value>Only affects the player. The finished file is always made from the original video in full quality.</value></data>
+  <data name="MontageMotion" xml:space="preserve"><value>Motion</value></data>
+  <data name="MontageMotionNeedVideo" xml:space="preserve"><value>Only video can move: select a piece with video.</value></data>
+  <data name="MontageMotionPlace" xml:space="preserve"><value>Place</value></data>
+  <data name="MontageMotionKey" xml:space="preserve"><value>Background</value></data>
+  <data name="MontageRotate" xml:space="preserve"><value>Rotation</value></data>
+  <data name="MontageMotionHint" xml:space="preserve"><value>Put a diamond where the motion starts, go further and change the value: the picture will move by itself.</value></data>
+  <data name="MontageMotionKeysHint" xml:space="preserve"><value>The slider changes the value where the playhead is. The diamond removes the point.</value></data>
+  <data name="MontageMotionEase" xml:space="preserve"><value>Moves</value></data>
+  <data name="MontageEaseSmooth" xml:space="preserve"><value>Smooth</value></data>
+  <data name="MontageEaseEven" xml:space="preserve"><value>Even</value></data>
+  <data name="MontageEaseHold" xml:space="preserve"><value>Step</value></data>
+  <data name="MontageInCorner" xml:space="preserve"><value>Corner</value></data>
+  <data name="MontagePutHalf" xml:space="preserve"><value>Half</value></data>
+  <data name="MontageWholeFrame" xml:space="preserve"><value>Whole frame</value></data>
+  <data name="MontageMotionReset" xml:space="preserve"><value>Remove all points</value></data>
+  <data name="MontageKeyNeedLayer" xml:space="preserve"><value>The background is cut out of video on an extra track: what lies below shows through. Add a track and put video with a green or blue background on it.</value></data>
+  <data name="MontageKeyHint" xml:space="preserve"><value>An evenly lit flat background is cut out best. What lies below shows through the cut-out place.</value></data>
+  <data name="MontageKeyColour" xml:space="preserve"><value>Background colour</value></data>
+  <data name="MontageKeyGreen" xml:space="preserve"><value>Green</value></data>
+  <data name="MontageKeyBlue" xml:space="preserve"><value>Blue</value></data>
+  <data name="MontageKeyBright" xml:space="preserve"><value>Bright green</value></data>
+  <data name="MontageKeyTolerance" xml:space="preserve"><value>Grab</value></data>
+  <data name="MontageKeySoftness" xml:space="preserve"><value>Edge softness</value></data>
+  <data name="MontageKeySpill" xml:space="preserve"><value>Remove spill</value></data>
+  <data name="MontageKeyPointTip" xml:space="preserve"><value>Put a point here or remove it</value></data>
+  <data name="MontageMotionPrevTip" xml:space="preserve"><value>Previous point</value></data>
+  <data name="MontageMotionNextTip" xml:space="preserve"><value>Next point</value></data>
+  <data name="MontageColorPart" xml:space="preserve"><value>Colour</value></data>
+  <data name="MontageExposure" xml:space="preserve"><value>Exposure</value></data>
+  <data name="MontageTemperature" xml:space="preserve"><value>Temperature</value></data>
+  <data name="MontageTint" xml:space="preserve"><value>Tint</value></data>
+  <data name="MontageHue" xml:space="preserve"><value>Rotate colours</value></data>
+  <data name="MontageVignette" xml:space="preserve"><value>Vignette</value></data>
+  <data name="MontageGrain" xml:space="preserve"><value>Film grain</value></data>
+  <data name="MontageWheels" xml:space="preserve"><value>Colour in shadows, midtones and highlights</value></data>
+  <data name="MontageShadows" xml:space="preserve"><value>Shadows</value></data>
+  <data name="MontageMidtones" xml:space="preserve"><value>Mids</value></data>
+  <data name="MontageHighlights" xml:space="preserve"><value>Highlights</value></data>
+  <data name="MontageCurve" xml:space="preserve"><value>Brightness curve</value></data>
+  <data name="MontageCurveShadows" xml:space="preserve"><value>Dark places</value></data>
+  <data name="MontageCurveLights" xml:space="preserve"><value>Light places</value></data>
+  <data name="MontageLut" xml:space="preserve"><value>Colour table</value></data>
+  <data name="MontageLutNone" xml:space="preserve"><value>Without a table</value></data>
+  <data name="MontageLutOwn" xml:space="preserve"><value>Own file...</value></data>
+  <data name="MontageLutPick" xml:space="preserve"><value>Colour table (.cube)</value></data>
+  <data name="MontageLutFilter" xml:space="preserve"><value>Colour tables</value></data>
+  <data name="MontageLutCinema" xml:space="preserve"><value>Cinema</value></data>
+  <data name="MontageLutWarm" xml:space="preserve"><value>Warm film</value></data>
+  <data name="MontageLutCold" xml:space="preserve"><value>Cold film</value></data>
+  <data name="MontageLutRetro" xml:space="preserve"><value>Retro</value></data>
+  <data name="MontageLutNight" xml:space="preserve"><value>Night</value></data>
+  <data name="MontageLutSoft" xml:space="preserve"><value>Soft light</value></data>
+  <data name="MontageLutPunch" xml:space="preserve"><value>Punchy</value></data>
+  <data name="MontageLutBleach" xml:space="preserve"><value>Bleached</value></data>
+  <data name="MontageResetColor" xml:space="preserve"><value>Reset colour</value></data>
+  <data name="MontageColorHint" xml:space="preserve"><value>The middle of the wheel is neutral, the edge is stronger. Double click puts the wheel back.</value></data>
+  <data name="MontageCurveHint" xml:space="preserve"><value>Drag the points of the curve up or down: dark places of the frame on the left, light ones on the right.</value></data>
+  <data name="MontageEffectsOff" xml:space="preserve"><value>Effects are off</value></data>
+  <data name="MontageEffectsOffTip" xml:space="preserve"><value>The original picture and sound are shown, but nothing is lost</value></data>
+  <data name="MontageSoundFades" xml:space="preserve"><value>Smooth sound</value></data>
+  <data name="MontageSoundFadeIn" xml:space="preserve"><value>Fade in</value></data>
+  <data name="MontageSoundFadeOut" xml:space="preserve"><value>Fade out</value></data>
+  <data name="MontagePresets" xml:space="preserve"><value>My presets</value></data>
+  <data name="MontagePresetNone" xml:space="preserve"><value>None</value></data>
+  <data name="MontagePresetSave" xml:space="preserve"><value>Save...</value></data>
+  <data name="MontagePresetRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="MontagePresetName" xml:space="preserve"><value>Preset name</value></data>
+  <data name="MontagePresetSaved" xml:space="preserve"><value>Preset "{0}" is saved.</value></data>
+  <data name="MontagePresetApplied" xml:space="preserve"><value>Preset "{0}" is applied.</value></data>
+  <data name="MontagePresetExists" xml:space="preserve"><value>A preset with this name already exists.</value></data>
+  <data name="MontagePresetHint" xml:space="preserve"><value>A preset remembers the effects, colour and speed of the chosen clip.</value></data>
+  <data name="MontageCopyEffects" xml:space="preserve"><value>Copy effects</value></data>
+  <data name="MontagePasteEffects" xml:space="preserve"><value>Paste effects</value></data>
+  <data name="MontageEffectsCopied" xml:space="preserve"><value>Clip effects are copied.</value></data>
+  <data name="MontageEffectsPasted" xml:space="preserve"><value>Effects are pasted.</value></data>
+  <data name="MontageNoEffectsCopied" xml:space="preserve"><value>Copy the effects of some clip first.</value></data>
+  <data name="MontageNextMarkTip" xml:space="preserve"><value>To the next marker</value></data>
+  <data name="MontagePrevMarkTip" xml:space="preserve"><value>To the previous marker</value></data>
+  <data name="MontageStyleCinema" xml:space="preserve"><value>Cinema</value></data>
+  <data name="MontageStyleBleach" xml:space="preserve"><value>Bleached</value></data>
+  <data name="MontageStylePastel" xml:space="preserve"><value>Pastel</value></data>
+  <data name="MontageStyleMatte" xml:space="preserve"><value>Matte film</value></data>
+  <data name="MontageStylePunch" xml:space="preserve"><value>Punchy contrast</value></data>
+  <data name="MontageStyleDream" xml:space="preserve"><value>Soft glow</value></data>
+  <data name="MontageStyleComic" xml:space="preserve"><value>Comic</value></data>
+  <data name="MontageStyleSketch" xml:space="preserve"><value>Drawing</value></data>
+  <data name="MontageStyleFalseColor" xml:space="preserve"><value>False colours</value></data>
+  <data name="MontageStyleNightVision" xml:space="preserve"><value>Night vision</value></data>
+  <data name="MontageStyleSummer" xml:space="preserve"><value>Summer</value></data>
+  <data name="MontageStyleOcean" xml:space="preserve"><value>Sea</value></data>
+  <data name="TransitionSmoothUp" xml:space="preserve"><value>Smooth up</value></data>
+  <data name="TransitionSmoothDown" xml:space="preserve"><value>Smooth down</value></data>
+  <data name="TransitionDoorsWideOpen" xml:space="preserve"><value>Doors to the sides</value></data>
+  <data name="TransitionDoorsWideClose" xml:space="preserve"><value>Doors inwards</value></data>
+  <data name="TransitionDiagonalTopRight" xml:space="preserve"><value>Diagonal from the top right</value></data>
+  <data name="TransitionDiagonalBottomLeft" xml:space="preserve"><value>Diagonal from the bottom left</value></data>
+  <data name="TransitionDiagonalBottomRight" xml:space="preserve"><value>Diagonal from the bottom right</value></data>
+  <data name="TransitionSliceRight" xml:space="preserve"><value>Slices to the right</value></data>
+  <data name="TransitionSliceUp" xml:space="preserve"><value>Slices up</value></data>
+  <data name="TransitionSliceDown" xml:space="preserve"><value>Slices down</value></data>
+  <data name="TransitionWipeTopLeft" xml:space="preserve"><value>Curtain from the left corner</value></data>
+  <data name="TransitionWipeTopRight" xml:space="preserve"><value>Curtain from the right corner</value></data>
+  <data name="TransitionWipeBottomLeft" xml:space="preserve"><value>Curtain from the bottom left</value></data>
+  <data name="TransitionWipeBottomRight" xml:space="preserve"><value>Curtain from the bottom right</value></data>
+  <data name="TransitionFadeFast" xml:space="preserve"><value>Fast fade</value></data>
+  <data name="TransitionFadeSlow" xml:space="preserve"><value>Slow fade</value></data>
+  <data name="MontagePresetRemoved" xml:space="preserve"><value>Preset "{0}" is removed.</value></data>
+  <data name="MontageScopes" xml:space="preserve"><value>Graphs</value></data>
+  <data name="MontageWaveform" xml:space="preserve"><value>Brightness across the frame</value></data>
+  <data name="MontageHistogram" xml:space="preserve"><value>Histogram</value></data>
+  <data name="MontageChroma" xml:space="preserve"><value>Hues and saturation</value></data>
+  <data name="MontageScopeTogether" xml:space="preserve"><value>Together</value></data>
+  <data name="MontageScopeByColour" xml:space="preserve"><value>By colour</value></data>
+  <data name="MontageScopeHint" xml:space="preserve"><value>The graphs show the frame that is in the player now.</value></data>
+  <data name="MontageColourBase" xml:space="preserve"><value>Basic</value></data>
+  <data name="MontageColourWheels" xml:space="preserve"><value>Wheels</value></data>
+  <data name="MontageColourCurves" xml:space="preserve"><value>Curves</value></data>
+  <data name="MontageColourReady" xml:space="preserve"><value>Ready-made</value></data>
+  <data name="MontageWheelsHint" xml:space="preserve"><value>Drag the point to the hue you want, the slider under the wheel changes brightness. Double click resets.</value></data>
+  <data name="MontageWheelStrength" xml:space="preserve"><value>Strength</value></data>
+  <data name="MontageLutHint" xml:space="preserve"><value>A ready-made table changes all colours at once: it sets the look of the footage instead of the sliders.</value></data>
+  <data name="MontageSound" xml:space="preserve"><value>Sound</value></data>
+  <data name="MontageSoundClip" xml:space="preserve"><value>Clip</value></data>
+  <data name="MontageSoundMix" xml:space="preserve"><value>Mixer</value></data>
+  <data name="MontageEq" xml:space="preserve"><value>Frequencies</value></data>
+  <data name="MontageEqNone" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="MontageEqVoice" xml:space="preserve"><value>Clearer voice</value></data>
+  <data name="MontageEqHum" xml:space="preserve"><value>Less rumble</value></data>
+  <data name="MontageEqWarm" xml:space="preserve"><value>Warmer</value></data>
+  <data name="MontageEqOwn" xml:space="preserve"><value>Custom</value></data>
+  <data name="MontageEqBandLow" xml:space="preserve"><value>100 Hz</value></data>
+  <data name="MontageEqBandLowMid" xml:space="preserve"><value>300 Hz</value></data>
+  <data name="MontageEqBandMid" xml:space="preserve"><value>1 kHz</value></data>
+  <data name="MontageEqBandHighMid" xml:space="preserve"><value>3 kHz</value></data>
+  <data name="MontageEqBandHigh" xml:space="preserve"><value>8 kHz</value></data>
+  <data name="MontageEqHint" xml:space="preserve"><value>Sliders change one band at a time. A ready-made set moves them all at once.</value></data>
+  <data name="MontageCleanup" xml:space="preserve"><value>Cleanup</value></data>
+  <data name="MontageNoise" xml:space="preserve"><value>Remove noise</value></data>
+  <data name="MontageEven" xml:space="preserve"><value>Even out quiet and loud</value></data>
+  <data name="MontageEvenHint" xml:space="preserve"><value>Quiet parts get louder and loud parts quieter. Good for phone recordings.</value></data>
+  <data name="MontageSoundHint" xml:space="preserve"><value>Volume and frequencies are heard in the player right away: no need to save.</value></data>
+  <data name="MontageSoundNeedSound" xml:space="preserve"><value>A picture has no sound: nothing to change.</value></data>
+  <data name="MontageMixTitle" xml:space="preserve"><value>Tracks of the film</value></data>
+  <data name="MontageMixHint" xml:space="preserve"><value>Volume and silence of each track. The role decides who speaks and who fades.</value></data>
+  <data name="MontageRolePlain" xml:space="preserve"><value>Plain</value></data>
+  <data name="MontageRoleVoice" xml:space="preserve"><value>Speaks</value></data>
+  <data name="MontageRoleDucked" xml:space="preserve"><value>Fades under speech</value></data>
+  <data name="MontageDuck" xml:space="preserve"><value>Quieter when someone speaks</value></data>
+  <data name="MontageDuckBy" xml:space="preserve"><value>Quieter by</value></data>
+  <data name="MontageDuckHint" xml:space="preserve"><value>Speaking: {0}. Fading: {1}.</value></data>
+  <data name="MontageDuckNone" xml:space="preserve"><value>To make music fade under speech, mark a track as “Speaks” and the music as “Fades under speech”.</value></data>
+  <data name="MontageNobody" xml:space="preserve"><value>nobody</value></data>
+  <data name="MontageDecibels" xml:space="preserve"><value>dB</value></data>
+  <data name="MontageSoundMute" xml:space="preserve"><value>Silence</value></data>
+  <data name="MontageShapeWhole" xml:space="preserve"><value>Whole frame</value></data>
+  <data name="MontageShapeRounded" xml:space="preserve"><value>Rounded</value></data>
+  <data name="MontageShapeCircle" xml:space="preserve"><value>Circle</value></data>
+  <data name="MontageBlend" xml:space="preserve"><value>Blending</value></data>
+  <data name="MontageBlendNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="MontageBlendMultiply" xml:space="preserve"><value>Multiply</value></data>
+  <data name="MontageBlendScreen" xml:space="preserve"><value>Screen</value></data>
+  <data name="MontageBlendOverlay" xml:space="preserve"><value>Overlay</value></data>
+  <data name="MontageBlendSoft" xml:space="preserve"><value>Soft light</value></data>
+  <data name="MontageBlendDifference" xml:space="preserve"><value>Difference</value></data>
+  <data name="MontageShapeHint" xml:space="preserve"><value>Shape and blending show against what is under the clip: put it on a track above the main one.</value></data>
+  <data name="MontageMask" xml:space="preserve"><value>Shape</value></data>
+  <data name="MontageRecord" xml:space="preserve"><value>Record voice</value></data>
+  <data name="MontageRecordStop" xml:space="preserve"><value>Stop recording</value></data>
+  <data name="MontageRecordHint" xml:space="preserve"><value>The microphone goes to a new track from the playhead.</value></data>
+  <data name="MontageRecordGoing" xml:space="preserve"><value>Recording. Press again to stop.</value></data>
+  <data name="MontageRecordNoDevice" xml:space="preserve"><value>No microphone found: check that it is plugged in and not taken by another program.</value></data>
+  <data name="MontageRecordEmpty" xml:space="preserve"><value>The recording is empty: the microphone sent nothing.</value></data>
 </root>

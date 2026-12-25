@@ -73,7 +73,16 @@ public sealed partial class MontageViewModel
     public bool IsBinOpen
     {
         get => _app.Settings.MontageFiles;
-        set { _app.Settings.MontageFiles = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsBinSeen)); }
+        set
+        {
+            _app.Settings.MontageFiles = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsBinSeen));
+            OnPropertyChanged(nameof(IsFilesSeen));
+            OnPropertyChanged(nameof(IsScopesSeen));
+            // Графики читают кадр из плеера: пока панель закрыта, его незачем разбирать.
+            ReadScope(isForced: true);
+        }
     }
 
     public bool IsBinSeen => IsExtended && IsBinOpen;
@@ -161,8 +170,8 @@ public sealed partial class MontageViewModel
             (_item, _mark, _lastChange) = (id, null, null);
             if (Clip is not null && !MontagePlanner.Accepts(Clip.Source))
             {
-                // У звука менять можно только скорость и громкость.
-                Part.Show(EffectsPart.Speed);
+                // У звука меняются скорость и сам звук.
+                Part.Show(MontagePlanner.HasSound(Clip.Source) ? EffectsPart.Sound : EffectsPart.Speed);
             }
 
             ShowPart();
@@ -584,6 +593,7 @@ public sealed partial class MontageViewModel
         {
             nameof(IsMarkSeen), nameof(IsTextSeen), nameof(IsClipSeen), nameof(IsItemSeen), nameof(IsPlaceSeen), nameof(IsFadeSeen), nameof(IsNoteSeen), nameof(IsOutputSeen),
             nameof(IsEffectsSeen), nameof(IsPartSeen), nameof(IsSaySeen), nameof(IsClipNeeded), nameof(IsMainClip), nameof(CanShift), nameof(IsCaptionSeen), nameof(IsManyTextsSeen), nameof(IsAddTextSeen), nameof(IsMoreHidden),
+            nameof(IsFilesSeen), nameof(IsScopesSeen), nameof(IsMotionPlace), nameof(IsMotionKey), nameof(IsMotionSeen), nameof(IsKeySeen), nameof(HasMotionKeys),
         })
         {
             OnPropertyChanged(name);
@@ -601,10 +611,12 @@ public sealed partial class MontageViewModel
             ItemOpacity.Show(item.Frame.Opacity);
             ItemFadeIn.Show(item.FadeIn.TotalSeconds);
             ItemFadeOut.Show(item.FadeOut.TotalSeconds);
+            Mask.Show(item.Frame.Shape);
+            Blend.Show(item.Frame.Blend);
         }
 
         var isPicture = Clip is null || MontagePlanner.Accepts(Clip.Source);
-        Part.Find(EffectsPart.Picture).IsEnabled = Part.Find(EffectsPart.Caption).IsEnabled = isPicture;
+        Part.Find(EffectsPart.Picture).IsEnabled = Part.Find(EffectsPart.Color).IsEnabled = Part.Find(EffectsPart.Caption).IsEnabled = Part.Find(EffectsPart.Motion).IsEnabled = isPicture;
         NoteColor.Show(Mark?.Color ?? Clip?.NoteColor);
         OnPropertyChanged(nameof(MarkTitle));
         OnPropertyChanged(nameof(NoteText));

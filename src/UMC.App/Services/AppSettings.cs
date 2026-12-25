@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using UMC.Core.Conversion;
+using UMC.Core.Montages;
 
 namespace UMC.App.Services;
 
@@ -46,6 +47,16 @@ public sealed class DeviceSettings
 
     /// <summary>Сколько задач дать устройству одновременно.</summary>
     public int Jobs { get; set; } = 1;
+}
+
+/// <summary>Свой набор эффектов монтажа, названный пользователем.</summary>
+public sealed class EffectPreset
+{
+    public string Name { get; set; } = "";
+
+    public ClipEffects Effects { get; set; } = ClipEffects.None;
+
+    public double Speed { get; set; } = 1;
 }
 
 /// <summary>Настройки программы. Хранятся в settings.json.</summary>
@@ -113,6 +124,9 @@ public sealed class AppSettings
 
     /// <summary>Высота дорожек; null – по их числу.</summary>
     public double? MontageHeight { get; set; }
+
+    /// <summary>Свои пресеты эффектов монтажа.</summary>
+    public List<EffectPreset> MontagePresets { get; set; } = [];
 
     public DeviceSettings For(VideoDevice device)
     {

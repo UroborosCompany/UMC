@@ -127,18 +127,32 @@ internal static partial class MontageGraph
 
             var clip = item.Clip!;
             var (track, frame) = (clip.Video, item.Frame);
-            inputs.AddRange(Input(clip, clip.Start.TotalSeconds + (Math.Max(0, at - item.At.TotalSeconds) * clip.Speed) - 0.001, seconds, video));
+            // Сколько куска прошло к началу отрезка: точки движения считаются в секундах от начала куска.
+            var gone = Math.Max(0, at - item.At.TotalSeconds);
+            inputs.AddRange(Input(clip, clip.Start.TotalSeconds + (gone * clip.Speed) - 0.001, seconds, video));
+            if (item.HasMotion)
+            {
+                layer = AddMoving(item, clip, layer);
+                continue;
+            }
+
             var box = video with { Size = new(MontageFormat.Even(video.Size.Width * frame.Size / 100.0), MontageFormat.Even(video.Size.Height * frame.Size / 100.0)) };
-            var look = Look(montage, track, clip.Effects, box, $"l{layer}", isLayer: true);
+            var look = Look(montage, track, clip.Applied, box, $"l{layer}", isLayer: true);
             List<string> filters = [$"{Timing(clip, rate, video)}{look}", "tpad=stop=-1:stop_mode=clone", $"trim=end_frame={Number(frames)}", stamp, "format=yuva420p"];
+            if (item.Key.IsOn)
+            {
+                filters.AddRange(Key(item.Key));
+            }
+
+            filters.AddRange(Shape(frame.Shape));
             if (frame.Opacity < 100)
             {
                 filters.Add($"lut=a=val*{Number(frame.Opacity / 100.0)}");
             }
 
-            filters.AddRange(Fades(item.FadeIn.TotalSeconds, item.FadeOut.TotalSeconds, item.Length.TotalSeconds, at - item.At.TotalSeconds, seconds, ":alpha=1"));
+            filters.AddRange(Fades(item.FadeIn.TotalSeconds, item.FadeOut.TotalSeconds, item.Length.TotalSeconds, gone, seconds, ":alpha=1"));
             graph.Add($"[{Number(count++)}:{Number(track.Index)}]{string.Join(',', filters)}[l{layer}]");
-            graph.Add($"[b{layer}][l{layer}]overlay=x=(W-w)/2+W*{Number(frame.X / 100.0)}:y=(H-h)/2+H*{Number(frame.Y / 100.0)}:format=auto,format={video.PixelFormat}[b{++layer}]");
+            layer = Compose(layer, item, $"overlay=x=(W-w)/2+W*{Number(frame.X / 100.0)}:y=(H-h)/2+H*{Number(frame.Y / 100.0)}:format=auto");
         }
 
         List<string> last = [];
@@ -164,17 +178,158 @@ internal static partial class MontageGraph
         graph.Add($"{result}[v]");
         return (inputs, string.Join(';', graph));
 
+        // Видео на дорожке двигается: сдвиг, размер и поворот считаются на каждом кадре.
+        int AddMoving(LayerItem item, MontageClip clip, int layer)
+        {
+            var (track, frame, motion) = (clip.Video, item.Frame, item.Motion);
+            var look = Look(montage, track, clip.Applied, video, $"l{layer}", isLayer: true);
+            List<string> filters = [$"{Timing(clip, rate, video)}{look}"];
+            if (item.Key.IsOn)
+            {
+                filters.AddRange(Key(item.Key));
+            }
+
+            filters.AddRange(["tpad=stop=-1:stop_mode=clone", $"trim=end_frame={Number(frames)}", stamp, "format=yuva420p"]);
+            filters.AddRange(Shape(frame.Shape));
+            var gone = Math.Max(0, at - item.At.TotalSeconds);
+            if (motion.Rotate.IsMoved || frame.Rotate != 0)
+            {
+                filters.Add(TurnTo(MotionText(motion.Rotate, motion.Ease, frame.Rotate, gone), video.Size.Width, video.Size.Height, motion.Rotate, frame.Rotate));
+            }
+
+            if (motion.Size.IsMoved)
+            {
+                filters.Add(Stretch(MotionText(motion.Size, motion.Ease, frame.Size, gone)));
+            }
+            else if (frame.Size != 100)
+            {
+                filters.Add(StretchTo(frame.Size));
+            }
+
+            if (motion.Opacity.IsMoved)
+            {
+                filters.Add(Shade(MotionText(motion.Opacity, motion.Ease, frame.Opacity, gone)));
+            }
+            else if (frame.Opacity < 100)
+            {
+                filters.Add($"lut=a=val*{Number(frame.Opacity / 100.0)}");
+            }
+
+            filters.AddRange(Fades(item.FadeIn.TotalSeconds, item.FadeOut.TotalSeconds, item.Length.TotalSeconds, gone, seconds, ":alpha=1"));
+            graph.Add($"[{Number(count++)}:{Number(track.Index)}]{string.Join(',', filters)}[l{layer}]");
+            return Compose(layer, item, Place(MotionText(motion.X, motion.Ease, frame.X, gone), MotionText(motion.Y, motion.Ease, frame.Y, gone)));
+        }
+
+        // Кладёт слой на кадр: обычное наложение или выбранный способ смешивания.
+        int Compose(int layer, LayerItem item, string place)
+        {
+            var frame = item.Frame;
+            if (frame.Blend is BlendMode.Normal)
+            {
+                graph.Add($"[b{layer}][l{layer}]{place},format={video.PixelFormat}[b{layer + 1}]");
+                return layer + 1;
+            }
+
+            // Наложение идёт по всему кадру, поэтому слой сперва кладётся на прозрачный кадр той же величины.
+            graph.Add($"color=c=black@0:s={video.Size.Width}x{video.Size.Height}:r={Number(rate)},format=yuva420p,colorchannelmixer=aa=0[cv{layer}]");
+            graph.Add($"[cv{layer}][l{layer}]{place},format=yuva420p,split[pm{layer}][pa{layer}]");
+            // Смешивать можно только в цвете без прозрачности, поэтому прозрачность идёт отдельно – маской.
+            graph.Add($"[b{layer}]split[bu{layer}][bg{layer}]");
+            graph.Add($"[bu{layer}]format=gbrp[bc{layer}]");
+            graph.Add($"[pm{layer}]format=gbrp[pc{layer}]");
+            graph.Add($"[bc{layer}][pc{layer}]blend=all_mode={BlendName(frame.Blend)}[bx{layer}]");
+            graph.Add($"[pa{layer}]alphaextract[am{layer}]");
+            graph.Add($"[bg{layer}]format=gbrp[ba{layer}]");
+            graph.Add($"[ba{layer}][bx{layer}][am{layer}]maskedmerge,format={video.PixelFormat}[b{layer + 1}]");
+            return layer + 1;
+        }
+
         void AddClip(MontageClip clip, double start, double from, int length, string name)
         {
             inputs.AddRange(Input(clip, clip.Start.TotalSeconds + (Math.Max(0, from - start) * clip.Speed) - 0.001, length / rate, video));
-            graph.Add($"{Picture(montage, clip, count, rate, video, $"g{count}")},tpad=stop=-1:stop_mode=clone,trim=end_frame={Number(length)},{stamp}{name}");
+            var chain = $"{Picture(montage, clip, count, rate, video, $"g{count}")},tpad=stop=-1:stop_mode=clone,trim=end_frame={Number(length)},{stamp}";
+            if (clip.Applied.Motion is var motion && motion.IsChanged)
+            {
+                AddDriven(chain, clip, motion, Math.Max(0, from - start), length, name);
+            }
+            else
+            {
+                graph.Add($"{chain}{name}");
+            }
+
             count++;
+        }
+
+        // Кусок главной дорожки, который двигается: кадр становится слоем над чёрным фоном.
+        void AddDriven(string chain, MontageClip clip, Motion motion, double gone, int length, string name)
+        {
+            var (w, h) = (Number(video.Size.Width), Number(video.Size.Height));
+            var (x, y) = (MotionText(motion.X, motion.Ease, motion.X.Start, gone), MotionText(motion.Y, motion.Ease, motion.Y.Start, gone));
+            var (size, rotate, opacity) = (MotionText(motion.Size, motion.Ease, motion.Size.Start, gone), MotionText(motion.Rotate, motion.Ease, motion.Rotate.Start, gone),
+                MotionText(motion.Opacity, motion.Ease, motion.Opacity.Start, gone));
+            List<string> steps = [];
+            if (motion.Rotate.IsMoved || motion.Rotate.Start != 0)
+            {
+                steps.Add(TurnTo(rotate, video.Size.Width, video.Size.Height, motion.Rotate, motion.Rotate.Start));
+            }
+
+            if (motion.Size.IsMoved)
+            {
+                steps.Add(Stretch(size));
+            }
+            else if (Math.Abs(motion.Size.Start - 100) > 0.001)
+            {
+                steps.Add(StretchTo(motion.Size.Start));
+            }
+
+            if (motion.Opacity.IsMoved)
+            {
+                steps.Add(Shade(opacity));
+            }
+            else if (motion.Opacity.Start < 100)
+            {
+                steps.Add($"lut=a=val*{Number(motion.Opacity.Start / 100.0)}");
+            }
+
+            var (inner, black) = ($"m{count}", $"bg{count}");
+            graph.Add($"{chain}[{inner}]");
+            graph.Add(steps.Count > 0 ? $"[{inner}]{string.Join(',', steps)}[{inner}s]" : $"[{inner}]null[{inner}s]");
+            graph.Add($"color=black:s={w}x{h}:r={RateText(rate)},format={video.PixelFormat},trim=end_frame={Number(length)}[{black}]");
+            graph.Add($"[{black}][{inner}s]{Place(x, y)},format={video.PixelFormat}{name}");
         }
     }
 
     /// <summary>Появление и исчезновение, если они попадают в этот отрезок.</summary>
     /// <param name="length">Сколько длится то, что появляется.</param>
     /// <param name="at">Сколько его уже прошло к началу отрезка.</param>
+    /// <summary>Что видно от куска: форма задаётся прозрачностью по краям.</summary>
+    private static IEnumerable<string> Shape(ItemShape shape)
+    {
+        const string Keep = "lum='lum(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)'";
+        // Скругление – восьмая часть меньшей стороны, как у плашек в макете.
+        const string Corner = "(min(W,H)*0.12)";
+        return shape switch
+        {
+            ItemShape.Circle => [$"geq={Keep}:a='255*clip((min(W,H)*0.5-hypot(X-W/2,Y-H/2))/2,0,1)'"],
+            ItemShape.Rounded =>
+            [
+                $"geq={Keep}:a='255*clip(({Corner}-hypot(max(abs(X-W/2)-(W/2-{Corner}),0),max(abs(Y-H/2)-(H/2-{Corner}),0)))/2,0,1)'",
+            ],
+            _ => [],
+        };
+    }
+
+    /// <summary>Название наложения для ffmpeg.</summary>
+    private static string BlendName(BlendMode blend) => blend switch
+    {
+        BlendMode.Multiply => "multiply",
+        BlendMode.Screen => "screen",
+        BlendMode.Overlay => "overlay",
+        BlendMode.SoftLight => "softlight",
+        BlendMode.Difference => "difference",
+        _ => "normal",
+    };
+
     private static IEnumerable<string> Fades(double fadeIn, double fadeOut, double length, double at, double seconds, string more)
     {
         var isStart = fadeIn > 0 && at < fadeIn;

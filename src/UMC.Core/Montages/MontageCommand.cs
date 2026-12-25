@@ -104,9 +104,9 @@ internal static class MontageCommand
 
     /// <summary>Сводит звук всего ролика в один файл без потерь.</summary>
     /// <param name="film">null – только часть кусков: их потом сведёт <see cref="JoinSounds"/>.</param>
-    public static IReadOnlyList<string> MixSound(Montage? film, IReadOnlyList<SoundPiece> pieces, TimeSpan length, string layout, string path)
+    public static IReadOnlyList<string> MixSound(Montage? film, IReadOnlyList<SoundPiece> pieces, TimeSpan length, string layout, string path, int duck = 0)
     {
-        var (inputs, graph) = SoundMix.Build(pieces, film, 0, length.TotalSeconds, layout);
+        var (inputs, graph) = SoundMix.Build(pieces, film, 0, length.TotalSeconds, layout, duck);
         // Сумма части кусков может быть громче предела, поэтому пишем её тише.
         return [.. Common, .. inputs, "-filter_complex", film is null ? $"{graph};[a]volume={MontageGraph.Number(Quiet)}[out]" : graph, "-map", film is null ? "[out]" : "[a]", .. Flac(path)];
     }

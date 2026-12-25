@@ -168,7 +168,7 @@ internal sealed class MontageSource : PlaybackSource
                 length /= 2;
             }
 
-            var (inputs, graph) = SoundMix.Build(pieces, _montage, start, length, "stereo");
+            var (inputs, graph) = SoundMix.Build(pieces, _montage, start, length, "stereo", _montage.Duck);
             if (Math.Abs(speed - 1) > 0.001)
             {
                 graph += $";[a]atempo={Number(speed)},{MontageGraph.Lasting(length / speed)}[out]";

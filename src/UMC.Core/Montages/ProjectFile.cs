@@ -65,7 +65,7 @@ public static partial class ProjectFile
         path = Path.GetFullPath(path);
         var folder = Path.GetDirectoryName(path)!;
         var files = project.Files.Concat(project.Montage.Sources).Select(m => m.Path)
-            .Concat(project.Montage.Watermark is { } mark ? [mark.Path] : []).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Concat(project.Montage.Watermark is { } mark ? [mark.Path] : []).Concat(project.Montage.LutFiles).Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(p => new Entry(p, Path.GetRelativePath(folder, p))).ToList();
         var text = JsonSerializer.Serialize(new Content(Mark, Version, files, project), Options(null));
         Directory.CreateDirectory(folder);
@@ -116,10 +116,12 @@ public static partial class ProjectFile
             }
         }
 
-        // Картинку-знак как видео не читаем: проверяем только, что она на месте.
-        var found = places.Where(p => p.Value is not null).ToList();
+        // Картинку-знак как видео не читаем: проверяем только, что она на месте. Таблицу цвета прочитать и нельзя.
+        var found = places.Where(p => p.Value is not null).Where(p => !IsTable(p.Value!)).ToList();
         var media = await read([.. found.Select(p => p.Value!)]).ConfigureAwait(false);
         var sources = found.Zip(media).Where(p => p.Second is not null).ToDictionary(p => p.First.Key, p => p.Second!);
+
+        static bool IsTable(string path) => path.EndsWith(".cube", StringComparison.OrdinalIgnoreCase);
 
         MontageProject project;
         try
@@ -140,7 +142,33 @@ public static partial class ProjectFile
             montage = montage with { Watermark = place is null ? null : picture with { Path = place } };
         }
 
+        // Свои таблицы цвета могли переехать вместе с проектом.
         List<string> lost = [.. project.Files.Concat(montage.Sources).Where(IsLost).Select(m => m.Path).Distinct()];
+        var lostTables = new List<string>();
+        montage = montage with
+        {
+            Clips = [.. montage.Clips.Select(Table)],
+            Layers = [.. montage.Layers.Select(l => l with { Items = [.. l.Items.Select(i => i.Clip is null ? i : i with { Clip = Table(i.Clip) })] })],
+        };
+        lost.AddRange(lostTables);
+
+        MontageClip Table(MontageClip clip)
+        {
+            var lut = clip.Effects.Lut;
+            if (lut.Length == 0 || LutTables.IsBuiltIn(lut))
+            {
+                return clip;
+            }
+
+            var place = places.GetValueOrDefault(lut) ?? (File.Exists(lut) ? lut : null);
+            if (place is null)
+            {
+                lostTables.Add(lut);
+            }
+
+            return clip with { Effects = clip.Effects with { Lut = place ?? "" } };
+        }
+
         if (isMarkLost)
         {
             lost.Add(project.Montage.Watermark!.Path);
@@ -216,7 +244,7 @@ public static partial class ProjectFile
                                 Clip = i.Clip is null ? null : Clip(i.Clip),
                                 Text = i.Text is null ? null : Caption(i.Text),
                                 Frame = i.Frame is not { } f ? ItemFrame.Full
-                                    : new ItemFrame(Math.Clamp(f.Size, 5, 400), Math.Clamp(f.X, -200, 200), Math.Clamp(f.Y, -200, 200), Math.Clamp(f.Opacity, 0, 100)),
+                                    : new ItemFrame(Math.Clamp(f.Size, 5, 400), Math.Clamp(f.X, -200, 200), Math.Clamp(f.Y, -200, 200), Math.Clamp(f.Opacity, 0, 100), Math.Clamp(f.Rotate, -180, 180)),
                             }).OrderBy(i => i.At),
                     ],
                 }),
@@ -239,6 +267,7 @@ public static partial class ProjectFile
                 TransitionLength = Range(clip.TransitionLength, 0.1, 60),
                 Note = clip.Note ?? "",
                 NoteColor = Color(clip.NoteColor, MontageMark.DefaultColor),
+                IsEffectsOff = clip.IsEffectsOff,
                 Effects = effects with
                 {
                     Turn = effects.Turn is 90 or 180 or 270 ? effects.Turn : 0,
@@ -250,6 +279,20 @@ public static partial class ProjectFile
                     Denoise = Math.Clamp(effects.Denoise, 0, 100),
                     Volume = Math.Clamp(effects.Volume, 0, 200),
                     Caption = effects.Caption is { } caption ? Caption(caption) : null,
+                    Exposure = Math.Clamp(effects.Exposure, -100, 100),
+                    Temperature = Math.Clamp(effects.Temperature, -100, 100),
+                    Tint = Math.Clamp(effects.Tint, -100, 100),
+                    Hue = Math.Clamp(effects.Hue, -180, 180),
+                    Shadows = Wheel(effects.Shadows),
+                    Midtones = Wheel(effects.Midtones),
+                    Highlights = Wheel(effects.Highlights),
+                    CurveShadows = Math.Clamp(effects.CurveShadows, -100, 100),
+                    CurveLights = Math.Clamp(effects.CurveLights, -100, 100),
+                    Vignette = Math.Clamp(effects.Vignette, 0, 100),
+                    Grain = Math.Clamp(effects.Grain, 0, 100),
+                    Lut = effects.Lut ?? "",
+                    SoundFadeIn = Range(effects.SoundFadeIn, 0, 60),
+                    SoundFadeOut = Range(effects.SoundFadeOut, 0, 60),
                 },
             };
         }
@@ -264,6 +307,9 @@ public static partial class ProjectFile
         };
 
         static string Color(string? color, string usual) => ColorName().IsMatch(color ?? "") ? color! : usual;
+
+        static ColorWheel Wheel(ColorWheel? wheel) => wheel is null ? ColorWheel.None
+            : new ColorWheel(Math.Clamp(wheel.X, -100, 100), Math.Clamp(wheel.Y, -100, 100));
 
         static TimeSpan Range(TimeSpan time, double from, double to) => TimeSpan.FromSeconds(Math.Clamp(time.TotalSeconds, from, to));
     }

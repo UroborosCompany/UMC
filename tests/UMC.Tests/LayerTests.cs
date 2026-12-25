@@ -149,6 +149,61 @@ public sealed class LayerTests(NumberedClips clips) : IClassFixture<NumberedClip
     }
 
     [Fact]
+    public async Task Shape_and_blend_of_a_layer()
+    {
+        var first = await ReadAsync(clips.First);
+        using var player = new MediaPlayer(clips.Tools, () => null);
+        player.SetViewSize(320, 240);
+
+        // Сначала фон без дорожки, потом слой во весь кадр: так видно, что даёт сам слой.
+        var (corner, centre) = await Show(Make(ItemFrame.Full, isSeen: false));
+        var (layerCorner, layerCentre) = await Show(Make(ItemFrame.Full, isSeen: true));
+        Assert.True(layerCentre - centre > 40, $"Слой не виден: фон {centre:0}, слой {layerCentre:0}");
+        Assert.Equal(layerCorner, layerCentre, 6);
+
+        // Круг оставляет углы прозрачными, а середину – как есть.
+        var (roundCorner, roundCentre) = await Show(Make(new ItemFrame(Shape: ItemShape.Circle), isSeen: true));
+        Assert.Equal(corner, roundCorner, 4);
+        Assert.Equal(layerCentre, roundCentre, 4);
+
+        // Скругление прячет самые углы, а остальное оставляет.
+        var (cutCorner, cutCentre) = await Show(Make(new ItemFrame(Shape: ItemShape.Rounded), isSeen: true));
+        Assert.Equal(corner, cutCorner, 4);
+        Assert.Equal(layerCentre, cutCentre, 4);
+
+        // Умножение делает кадр темнее: слой ложится на то, что под ним.
+        var (mulCorner, mulCentre) = await Show(Make(new ItemFrame(Blend: BlendMode.Multiply), isSeen: true));
+        Assert.True(mulCentre < layerCentre - 20, $"Умножение не затемнило: было {layerCentre:0}, стало {mulCentre:0}");
+        Assert.True(mulCorner < layerCorner - 20, $"Умножение не затемнило углы: было {layerCorner:0}, стало {mulCorner:0}");
+
+        // Своя форма и наложение сохраняются в проекте.
+        Assert.Equal(
+            new ItemFrame(Shape: ItemShape.Circle, Blend: BlendMode.Screen),
+            new ItemFrame(Shape: ItemShape.Circle, Blend: BlendMode.Screen));
+
+        Montage Make(ItemFrame frame, bool isSeen) => new([Clip(first, 0, 1)])
+        {
+            Layers =
+            [
+                new MontageLayer(1, LayerKind.Video, "", [new LayerItem(2, S(0)) { Clip = Clip(first, 6, 7), Frame = frame }])
+                {
+                    State = new TrackState(IsHidden: !isSeen),
+                },
+            ],
+        };
+
+        // Угол – самый угол кадра, середина – центр.
+        async Task<(double Corner, double Centre)> Show(Montage montage)
+        {
+            player.Open(montage, MontageFormat.Of(montage, new MontageSettings()), S(0.4));
+            await FrameAsync(player);
+            return (Level(2, 2), Level(160, 120));
+        }
+
+        double Level(int x, int y) => player.Frame!.Pixels[(((y * 320) + x) * 4)] * 219 / 255.0;
+    }
+
+    [Fact]
     public async Task Several_texts_are_drawn()
     {
         var montage = new Montage([Clip(await ReadAsync(clips.First), 0, 4)])

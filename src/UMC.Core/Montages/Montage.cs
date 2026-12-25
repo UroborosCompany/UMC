@@ -42,6 +42,22 @@ public enum TransitionKind
     Cover,
     Reveal,
     Slices,
+    SmoothUp,
+    SmoothDown,
+    DoorsWideOpen,
+    DoorsWideClose,
+    DiagonalTopRight,
+    DiagonalBottomLeft,
+    DiagonalBottomRight,
+    SliceRight,
+    SliceUp,
+    SliceDown,
+    WipeTopLeft,
+    WipeTopRight,
+    WipeBottomLeft,
+    WipeBottomRight,
+    FadeFast,
+    FadeSlow,
 }
 
 /// <summary>Что делать, если форма кадра куска не такая, как у ролика.</summary>
@@ -79,6 +95,18 @@ public enum PictureStyle
     ColorShift,
     Negative,
     Neon,
+    Cinema,
+    Bleach,
+    Pastel,
+    Matte,
+    Punch,
+    Dream,
+    Comic,
+    Sketch,
+    FalseColor,
+    NightVision,
+    Summer,
+    Ocean,
 }
 
 public enum CaptionPlace
@@ -109,6 +137,16 @@ public sealed record MontageCaption(string Text, CaptionPlace Place = CaptionPla
 /// <param name="Size">Ширина в процентах ширины кадра.</param>
 /// <param name="Opacity">Непрозрачность в процентах.</param>
 public sealed record Watermark(string Path, CaptionPlace Place = CaptionPlace.TopRight, int Size = 15, int Opacity = 80);
+
+/// <summary>Цвет в тенях, полутонах или светах: его выбирают кружком.</summary>
+/// <param name="X">От −100 (синий) до 100 (красный).</param>
+/// <param name="Y">От −100 (пурпурный) до 100 (зелёный).</param>
+public sealed record ColorWheel(int X = 0, int Y = 0)
+{
+    public static ColorWheel None { get; } = new();
+
+    public bool IsNone => X == 0 && Y == 0;
+}
 
 /// <summary>Изменения картинки и звука одного куска. Значения по умолчанию ничего не меняют.</summary>
 public sealed record ClipEffects
@@ -144,6 +182,105 @@ public sealed record ClipEffects
 
     /// <summary>Громкость в процентах: 0 – без звука, 200 – вдвое громче.</summary>
     public int Volume { get; init; } = 100;
+
+    /// <summary>Экспозиция: от −100 (темнее) до 100 (светлее).</summary>
+    public int Exposure { get; init; }
+
+    /// <summary>Баланс белого: от −100 (холоднее) до 100 (теплее).</summary>
+    public int Temperature { get; init; }
+
+    /// <summary>Оттенок баланса белого: от −100 (пурпурный) до 100 (зелёный).</summary>
+    public int Tint { get; init; }
+
+    /// <summary>Поворот всех цветов, градусы от −180 до 180.</summary>
+    public int Hue { get; init; }
+
+    /// <summary>Цвет в тёмных, средних и светлых местах кадра.</summary>
+    public ColorWheel Shadows { get; init; } = ColorWheel.None;
+
+    public ColorWheel Midtones { get; init; } = ColorWheel.None;
+    public ColorWheel Highlights { get; init; } = ColorWheel.None;
+
+    /// <summary>Кривая яркости: тёмные места от −100 (глубже) до 100 (светлее).</summary>
+    public int CurveShadows { get; init; }
+
+    /// <summary>Кривая яркости: светлые места от −100 (темнее) до 100 (ярче).</summary>
+    public int CurveLights { get; init; }
+
+    /// <summary>Движение куска по ходу времени: сдвиг, размер, поворот и плотность.</summary>
+    public Motion Motion { get; init; } = Motion.None;
+
+    /// <summary>Затемнение краёв кадра: от 0 до 100.</summary>
+    public int Vignette { get; init; }
+
+    /// <summary>Плёночное зерно: от 0 до 100.</summary>
+    public int Grain { get; init; }
+
+    /// <summary>Таблица цвета: пусто – без неё, имя готовой из <see cref="LutTables"/> или путь к своему файлу .cube.</summary>
+    public string Lut { get; init; } = "";
+
+    /// <summary>Пять полос частот куска в децибелах: 100, 300, 1000, 3000 и 8000 Гц.</summary>
+    public int EqLow { get; init; }
+    public int EqLowMid { get; init; }
+    public int EqMid { get; init; }
+    public int EqHighMid { get; init; }
+    public int EqHigh { get; init; }
+
+    /// <summary>Убрать шум: от 0 до 100.</summary>
+    public int AudioNoise { get; init; }
+
+    /// <summary>Сгладить тихое и громкое.</summary>
+    public bool IsAudioEvened { get; init; }
+
+    /// <summary>Частоты куска по порядку: 100, 300, 1000, 3000 и 8000 Гц.</summary>
+    public int[] Eq => [EqLow, EqLowMid, EqMid, EqHighMid, EqHigh];
+
+    /// <summary>Частоты менялись.</summary>
+    public bool IsEqChanged => EqLow != 0 || EqLowMid != 0 || EqMid != 0 || EqHighMid != 0 || EqHigh != 0;
+
+    /// <summary>Звук куска менялся: шум, частоты или сглаживание.</summary>
+    public bool IsSoundChanged => IsEqChanged || AudioNoise > 0 || IsAudioEvened;
+
+    /// <summary>Взять частоты и очистку из другого набора.</summary>
+    public ClipEffects WithSoundOf(ClipEffects other) => this with
+    {
+        EqLow = other.EqLow, EqLowMid = other.EqLowMid, EqMid = other.EqMid, EqHighMid = other.EqHighMid, EqHigh = other.EqHigh,
+        AudioNoise = other.AudioNoise, IsAudioEvened = other.IsAudioEvened,
+    };
+
+    /// <summary>Плавное появление звука куска; ноль – сразу.</summary>
+    public TimeSpan SoundFadeIn { get; init; }
+
+    /// <summary>Плавный уход звука куска; ноль – сразу.</summary>
+    public TimeSpan SoundFadeOut { get; init; }
+
+    /// <summary>Цвет настроен не так, как в исходном видео.</summary>
+    public bool IsColorChanged => Exposure != 0 || Temperature != 0 || Tint != 0 || Hue != 0
+        || !Shadows.IsNone || !Midtones.IsNone || !Highlights.IsNone || CurveShadows != 0 || CurveLights != 0
+        || Vignette != 0 || Grain != 0 || Lut.Length > 0;
+
+    /// <summary>Взять цвет из другого набора, остальные настройки оставить как есть.</summary>
+    public ClipEffects WithColorOf(ClipEffects other) => this with
+    {
+        Exposure = other.Exposure, Temperature = other.Temperature, Tint = other.Tint, Hue = other.Hue,
+        Shadows = other.Shadows, Midtones = other.Midtones, Highlights = other.Highlights,
+        CurveShadows = other.CurveShadows, CurveLights = other.CurveLights,
+        Vignette = other.Vignette, Grain = other.Grain, Lut = other.Lut,
+    };
+
+    /// <summary>Кусок двигается по ходу времени.</summary>
+    public bool IsMotionChanged => Motion.IsChanged;
+
+    /// <summary>Движение как в исходном видео, остальное остаётся.</summary>
+    public ClipEffects WithoutMotion() => this with { Motion = Motion.None };
+
+    /// <summary>Всё, что относится к цвету куска, как в исходном видео.</summary>
+    public ClipEffects WithoutColor() => this with
+    {
+        Exposure = 0, Temperature = 0, Tint = 0, Hue = 0,
+        Shadows = ColorWheel.None, Midtones = ColorWheel.None, Highlights = ColorWheel.None,
+        CurveShadows = 0, CurveLights = 0, Vignette = 0, Grain = 0, Lut = "",
+    };
 }
 
 /// <summary>Кусок одного видео. Время – от начала исходного файла.</summary>
@@ -153,6 +290,12 @@ public sealed record MontageClip(MediaInfo Source, TimeSpan Start, TimeSpan End)
     public double Speed { get; init; } = 1;
 
     public ClipEffects Effects { get; init; } = ClipEffects.None;
+
+    /// <summary>Эффекты куска выключены на время: видно исходную картинку, но настройки не потеряны.</summary>
+    public bool IsEffectsOff { get; init; }
+
+    /// <summary>Что на самом деле применяется: выключенные эффекты не трогают ничего, кроме громкости.</summary>
+    internal ClipEffects Applied => IsEffectsOff ? ClipEffects.None with { Volume = Effects.Volume } : Effects;
 
     /// <summary>Переход к следующему куску. У последнего не используется.</summary>
     public TransitionKind Transition { get; init; }
@@ -176,7 +319,7 @@ public sealed record MontageClip(MediaInfo Source, TimeSpan Start, TimeSpan End)
     internal IEnumerable<MediaTrack> Subtitles => Source.Tracks.Where(t => t is { Kind: TrackKind.Subtitle, IsForeign: false });
 
     /// <summary>Картинка или звук меняются, скопировать кусок как есть нельзя.</summary>
-    public bool IsChanged => Speed != 1 || Effects != ClipEffects.None;
+    public bool IsChanged => Speed != 1 || Applied != ClipEffects.None;
 
     /// <summary>Тот же кусок без пометки: на картинку и звук она не влияет.</summary>
     internal MontageClip Plain => this with { Note = "", NoteColor = "" };
@@ -207,7 +350,12 @@ public sealed partial record Montage(IReadOnlyList<MontageClip> Clips)
     public bool HasEffects => FadeIn > TimeSpan.Zero || FadeOut > TimeSpan.Zero || Watermark is not null || EvenLoudness || IsLayered
         || Clips.Any(c => c.IsChanged) || Enumerable.Range(0, Clips.Count).Any(i => Overlap(i) > TimeSpan.Zero);
 
-    public IEnumerable<string> Files => Sources.SelectMany(s => s.Files).Concat(Watermark is { } mark ? [mark.Path] : []).Distinct();
+    public IEnumerable<string> Files => Sources.SelectMany(s => s.Files).Concat(Watermark is { } mark ? [mark.Path] : [])
+        .Concat(Sources.Select(s => s.Path)).Concat(LutFiles).Distinct();
+
+    /// <summary>Свои таблицы цвета: их тоже нельзя потерять, поэтому они едут вместе с проектом и задачей.</summary>
+    public IEnumerable<string> LutFiles => Clips.Concat(Layers.SelectMany(l => l.Items).Select(i => i.Clip).OfType<MontageClip>())
+        .Select(c => c.Effects.Lut).Where(l => l.Length > 0 && !LutTables.IsBuiltIn(l)).Distinct(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Сколько времени кусок виден вместе со следующим. Переход не длиннее половины каждого из них.</summary>
     public TimeSpan Overlap(int index)

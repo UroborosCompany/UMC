@@ -132,6 +132,12 @@ public sealed partial class MontageViewModel
                 new TileChoice(PictureStyle.OldMovie, Strings.MontageStyleOld, 14), new TileChoice(PictureStyle.Blur, Strings.MontageStyleBlur, 15),
                 new TileChoice(PictureStyle.Mosaic, Strings.MontageStyleMosaic, 16), new TileChoice(PictureStyle.ColorShift, Strings.MontageStyleShift, 17),
                 new TileChoice(PictureStyle.Negative, Strings.MontageStyleNegative, 18), new TileChoice(PictureStyle.Neon, Strings.MontageStyleNeon, 19),
+                new TileChoice(PictureStyle.Cinema, Strings.MontageStyleCinema, 20), new TileChoice(PictureStyle.Bleach, Strings.MontageStyleBleach, 21),
+                new TileChoice(PictureStyle.Pastel, Strings.MontageStylePastel, 22), new TileChoice(PictureStyle.Matte, Strings.MontageStyleMatte, 23),
+                new TileChoice(PictureStyle.Punch, Strings.MontageStylePunch, 24), new TileChoice(PictureStyle.Dream, Strings.MontageStyleDream, 25),
+                new TileChoice(PictureStyle.Comic, Strings.MontageStyleComic, 26), new TileChoice(PictureStyle.Sketch, Strings.MontageStyleSketch, 27),
+                new TileChoice(PictureStyle.FalseColor, Strings.MontageStyleFalseColor, 28), new TileChoice(PictureStyle.NightVision, Strings.MontageStyleNightVision, 29),
+                new TileChoice(PictureStyle.Summer, Strings.MontageStyleSummer, 30), new TileChoice(PictureStyle.Ocean, Strings.MontageStyleOcean, 31),
             ],
             PictureStyle.None,
             v => Change(e => e with { Style = (PictureStyle)v! }));
@@ -259,6 +265,22 @@ public sealed partial class MontageViewModel
         TransitionKind.Cover => Strings.TransitionCover,
         TransitionKind.Reveal => Strings.TransitionReveal,
         TransitionKind.Slices => Strings.TransitionSlices,
+        TransitionKind.SmoothUp => Strings.TransitionSmoothUp,
+        TransitionKind.SmoothDown => Strings.TransitionSmoothDown,
+        TransitionKind.DoorsWideOpen => Strings.TransitionDoorsWideOpen,
+        TransitionKind.DoorsWideClose => Strings.TransitionDoorsWideClose,
+        TransitionKind.DiagonalTopRight => Strings.TransitionDiagonalTopRight,
+        TransitionKind.DiagonalBottomLeft => Strings.TransitionDiagonalBottomLeft,
+        TransitionKind.DiagonalBottomRight => Strings.TransitionDiagonalBottomRight,
+        TransitionKind.SliceRight => Strings.TransitionSliceRight,
+        TransitionKind.SliceUp => Strings.TransitionSliceUp,
+        TransitionKind.SliceDown => Strings.TransitionSliceDown,
+        TransitionKind.WipeTopLeft => Strings.TransitionWipeTopLeft,
+        TransitionKind.WipeTopRight => Strings.TransitionWipeTopRight,
+        TransitionKind.WipeBottomLeft => Strings.TransitionWipeBottomLeft,
+        TransitionKind.WipeBottomRight => Strings.TransitionWipeBottomRight,
+        TransitionKind.FadeFast => Strings.TransitionFadeFast,
+        TransitionKind.FadeSlow => Strings.TransitionFadeSlow,
         _ => Strings.TransitionBlur,
     };
 
@@ -383,5 +405,8 @@ public sealed partial class MontageViewModel
 
         Turn.Show(effects.Turn);
         Style.Show(effects.Style);
+        ShowColor(clip);
+        ShowMotion(clip);
+        ShowSound(clip);
     }
 }

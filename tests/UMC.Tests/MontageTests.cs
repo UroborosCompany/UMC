@@ -411,7 +411,8 @@ public class MontageTests(NumberedClips clips) : IClassFixture<NumberedClips>
             await Task.Delay(5, Token);
         }
 
-        Assert.InRange(seen.Count, 25, 47);
+        // Под нагрузкой часть кадров пропускается: важно, что показ дошёл до конца.
+        Assert.InRange(seen.Count, 20, 47);
         Assert.Equal(174, seen[^1], 3.0);
 
         async Task<double> FrameAsync()

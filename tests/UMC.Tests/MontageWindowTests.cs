@@ -156,7 +156,7 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         await WaitAsync(() => montage.Transition.Choices.OfType<TileChoice>().All(c => c.Sheet is not null));
         Settle();
         var tiles = Tiles("TransitionBox");
-        Assert.Equal(32, tiles.Count);
+        Assert.Equal(48, tiles.Count);
 
         // Под мышью переход движется, без неё стоит.
         window.MouseMove(Center(tiles[1]));
@@ -197,7 +197,7 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         await WaitAsync(() => montage.Style.Choices.OfType<TileChoice>().All(c => c.Sheet is not null));
         Settle();
         tiles = Tiles("StyleBox");
-        Assert.Equal(20, tiles.Count);
+        Assert.Equal(32, tiles.Count);
         window.MouseDown(Center(tiles[2]), MouseButton.Left);
         window.MouseUp(Center(tiles[2]), MouseButton.Left);
         Assert.Equal(PictureStyle.Sepia, montage.Clip!.Effects.Style);
@@ -335,6 +335,25 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
             Pick(montage.Style, PictureStyle.Sepia);
             montage.IsCompared = true;
             await ShootPartAsync("picture");
+            // Части цвета нужно больше места по высоте, поэтому окно для снимка делаем выше.
+            var shortHeight = window.Height;
+            window.Height = 1010;
+            Pick(montage.Part, EffectsPart.Color);
+            montage.ColorKnobs[0].Value = 25;
+            montage.ShadowsWheel.X = 30;
+            montage.ShadowsWheel.Y = -15;
+            montage.Curve.Shadows = -40;
+            Pick(montage.Lut, "warm");
+            await ShootPartAsync("color");
+            // Второй снимок – ниже по панели: кривая яркости и сброс цвета.
+            if (window.GetVisualDescendants().OfType<ToneCurveBox>().FirstOrDefault()?.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault() is { } panel)
+            {
+                panel.Offset = new Vector(0, 340);
+                await ShootPartAsync("color-curve");
+                panel.Offset = new Vector(0, 0);
+            }
+
+            window.Height = shortHeight;
             Pick(montage.Part, EffectsPart.Caption);
             await ShootPartAsync("caption");
             Pick(montage.Part, EffectsPart.Speed);
@@ -357,6 +376,17 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
             await Task.Delay(1500, TestContext.Current.CancellationToken);
             Settle();
             Shoot(window, "Montage-whole" + name);
+
+            // Графики слева и цвет справа: так это выглядит на макете.
+            montage.IsExtended = true;
+            await WaitAsync(() => montage.Player.Frame is not null);
+            Pick(montage.LeftTab, LeftPane.Scopes);
+            Pick(montage.Tab, MontageTab.Effects);
+            Pick(montage.Part, EffectsPart.Color);
+            Pick(montage.ColorTab, ColorPage.Wheels);
+            await WaitAsync(() => montage.Scope is { } scope && scope.Luma.Sum() > 100);
+            await ShootPartAsync("scopes");
+            montage.IsExtended = false;
         }
 
         Assert.Equal(pictures.Length + 1, montage.Shown.Clips.Count);

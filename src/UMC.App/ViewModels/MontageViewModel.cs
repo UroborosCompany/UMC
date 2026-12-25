@@ -92,6 +92,10 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
             true,
             v => Set(s => s with { KeepSubtitles = (bool)v! }));
         CreateEffects();
+        CreateColor();
+        CreateMotion();
+        CreateSound();
+        CreateScopes();
         CreatePreviews();
         CreateLayers();
         CreateProject();

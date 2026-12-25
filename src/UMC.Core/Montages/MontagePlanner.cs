@@ -199,7 +199,7 @@ public readonly record struct MontageFormat(FrameSize Size, double Rate)
         var clip = montage.Clips[0];
         var video = clip.Video;
         var (width, height) = ((video.Width ?? 1280) * video.PixelRatio, (double)(video.Height ?? 720));
-        if (clip.Effects.Turn % 180 != 0)
+        if (clip.Applied.Turn % 180 != 0)
         {
             (width, height) = (height, width);
         }

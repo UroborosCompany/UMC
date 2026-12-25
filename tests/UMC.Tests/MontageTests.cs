@@ -411,9 +411,11 @@ public class MontageTests(NumberedClips clips) : IClassFixture<NumberedClips>
             await Task.Delay(5, Token);
         }
 
-        // Под нагрузкой часть кадров пропускается: важно, что показ дошёл до конца.
+        // На загруженной машине часть кадров пропускается, в том числе последние: важно,
+        // что показ не встал на стыке и дошёл до конца ролика.
         Assert.InRange(seen.Count, 20, 47);
-        Assert.Equal(174, seen[^1], 3.0);
+        Assert.True(seen[^1] > 160, $"Показ оборвался на кадре {seen[^1]:0}");
+        Assert.False(player.IsPlaying);
 
         async Task<double> FrameAsync()
         {

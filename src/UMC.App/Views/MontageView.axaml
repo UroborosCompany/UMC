@@ -151,7 +151,8 @@
       </Grid>
     </DataTemplate>
     <DataTemplate x:DataType="vm:Knob">
-      <Grid ColumnDefinitions="106,*,52" ColumnSpacing="8" MinHeight="30" IsEnabled="{Binding IsEnabled}">
+      <Grid ColumnDefinitions="106,*,52" ColumnSpacing="8" MinHeight="30" IsEnabled="{Binding IsEnabled}"
+            ToolTip.Tip="{Binding Hint}" ToolTip.ShowOnDisabled="True">
         <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" />
         <Slider Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" SmallChange="{Binding Step}" LargeChange="{Binding Step}"
                 Value="{Binding Value}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label}" />
@@ -774,6 +775,7 @@
                                 <ItemsControl.ItemTemplate>
                                   <DataTemplate x:DataType="vm:Choice">
                                     <Button Classes="fxpick" Content="{Binding Text}"
+                                            ToolTip.Tip="{x:Static res:Strings.MontageFxDragTitle}"
                                             Command="{Binding $parent[UserControl].((vm:MontageViewModel)DataContext).AddEffectCommand}" CommandParameter="{Binding}" />
                                   </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -841,6 +843,7 @@
                                 <ItemsControl.ItemTemplate>
                                   <DataTemplate x:DataType="vm:Choice">
                                     <Button Classes="fxpick" Content="{Binding Text}"
+                                            ToolTip.Tip="{x:Static res:Strings.MontageFxDragTitle}"
                                             Command="{Binding $parent[UserControl].((vm:MontageViewModel)DataContext).AddEffectCommand}" CommandParameter="{Binding}" />
                                   </DataTemplate>
                                 </ItemsControl.ItemTemplate>

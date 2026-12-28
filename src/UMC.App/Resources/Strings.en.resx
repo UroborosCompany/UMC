@@ -1375,4 +1375,19 @@
   <data name="TrChooseTitle" xml:space="preserve"><value>Translation model</value></data>
   <data name="TrChoose" xml:space="preserve"><value>Which model should translate? The language comes from the model itself: opus-mt-ru-en translates Russian into English.</value></data>
   <data name="TrGo" xml:space="preserve"><value>Translate</value></data>
+  <data name="SubStyleMarginSide" xml:space="preserve"><value>Side margins</value></data>
+  <data name="SubStyleMarginEdge" xml:space="preserve"><value>Edge margin</value></data>
+  <data name="SubStyleMarginSideHint" xml:space="preserve"><value>How much room to leave at the sides of the frame. Moves the text when it is pushed to the left or right edge, otherwise limits where lines wrap.</value></data>
+  <data name="SubStyleMarginEdgeHint" xml:space="preserve"><value>How far to keep the text from the bottom or top edge of the frame.</value></data>
+  <data name="SubStyleSpacingHint" xml:space="preserve"><value>Space between letters: more — wider. Goes into the finished file the same way.</value></data>
+  <data name="SubStyleWidthHint" xml:space="preserve"><value>Letter width: 100 % is normal, less is narrower, more is wider.</value></data>
+  <data name="SubStyleBlurHint" xml:space="preserve"><value>Outline blur: 0 is sharp, more is softer, like in the movies.</value></data>
+  <data name="MontageFxDragHint" xml:space="preserve"><value>Effect “{0}”: drag it onto the clip you want.</value></data>
+  <data name="MontageFxDragCancel" xml:space="preserve"><value>Effect not added: it was dropped away from a clip.</value></data>
+  <data name="MontageFxAlready" xml:space="preserve"><value>The effect “{0}” is already on this clip.</value></data>
+  <data name="MontageFxAdded" xml:space="preserve"><value>Effect “{0}” added to the clip.</value></data>
+  <data name="MontageFxChip" xml:space="preserve"><value>Fx</value></data>
+  <data name="MontageFxOnClip" xml:space="preserve"><value>Clip effects: {0}</value></data>
+  <data name="MontageFxDragTitle" xml:space="preserve"><value>Drag onto a clip</value></data>
+  <data name="MontageFxNone" xml:space="preserve"><value>no effects</value></data>
 </root>

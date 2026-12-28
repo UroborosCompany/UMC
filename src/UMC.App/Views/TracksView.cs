@@ -67,6 +67,18 @@ public sealed class TracksView : TimelineBase
 
     private double RowsTop => RulerHeight + (Model?.Timeline.MarkLane ?? 0);
 
+    /// <summary>Номер куска главной дорожки под точкой; null — не кусок.</summary>
+    public int? ClipUnder(Point point)
+    {
+        if (Model is not { HasClips: true } || point.Y < RowsTop)
+        {
+            return null;
+        }
+
+        var what = Hit(point);
+        return what.Item is null && what.Part is Part.Body or Part.Start or Part.End ? what.Index : null;
+    }
+
     public override void Render(DrawingContext context)
     {
         context.FillRectangle(Find("Bg"), new Rect(Bounds.Size));
@@ -308,6 +320,11 @@ public sealed class TracksView : TimelineBase
         else if (what.Part is Part.Body or Part.Empty)
         {
             model.Seek(model.Timeline.At(press.Point.X));
+            // На куске с эффектами сразу показываем, что на него наложено.
+            if (what.Item is null && model.ClipEffectsAt(what.Index) > 0)
+            {
+                model.OpenEffects();
+            }
         }
 
         InvalidateVisual();
@@ -324,8 +341,20 @@ public sealed class TracksView : TimelineBase
         }
     }
 
-    private static string? NoteOf(MontageViewModel model, Found what) =>
-        what.Item is { } id ? model.Shown.Find(id)?.Clip?.Note : model.Shown.Clips.ElementAtOrDefault(what.Index)?.Note;
+    /// <summary>Что написать в подсказке над куском: заметка и наложенные эффекты.</summary>
+    private static string? NoteOf(MontageViewModel model, Found what)
+    {
+        var clip = what.Item is { } id ? model.Shown.Find(id)?.Clip : model.Shown.Clips.ElementAtOrDefault(what.Index);
+        if (clip is null)
+        {
+            return null;
+        }
+
+        var effects = clip.EffectStack.Items.Where(item => item.IsEnabled).Select(item => model.EffectNameOf(item.Kind)).ToList();
+        var list = effects.Count == 0 ? Strings.MontageFxNone : string.Join(", ", effects);
+        var about = Texts.Fill(Strings.MontageFxOnClip, list);
+        return clip.Note.Length == 0 ? about : clip.Note + "\n" + about;
+    }
 
     private static string NameOf(LayerItem item) => item.Text is { } text ? text.Text.ReplaceLineEndings(" ") : Path.GetFileName(item.Clip!.Source.Path);
 
@@ -575,6 +604,11 @@ public sealed class TracksView : TimelineBase
             {
                 var isSelected = i == model.Selected && model.Item is null && model.Mark is null;
                 DrawClip(context, model, montage.Clips[i], montage.StartOf(i).TotalSeconds, place, isSelected, hasPicture: true, IsLifted(null, i));
+                if (model.DraggedEffect is not null && model.EffectDropClip == i)
+                {
+                    // Сюда встанет эффект, если отпустить мышь.
+                    context.DrawRectangle(null, new Pen(Find("SelBar"), 3), new RoundedRect(place, 4));
+                }
             }
         }
 
@@ -636,6 +670,20 @@ public sealed class TracksView : TimelineBase
             context.DrawRectangle(Brush.Parse("#" + clip.NoteColor), null, new RoundedRect(box, 3));
             context.DrawText(note, new Point(left + 2, place.Top));
             left = box.Right + 6;
+        }
+
+        var count = clip.EffectStack.Items.Count(item => item.IsEnabled);
+        if (count > 0)
+        {
+            // Сколько эффектов наложено на кусок — видно прямо на дорожке.
+            var badge = Format($"{Strings.MontageFxChip} {count}", Dark, FontWeight.SemiBold);
+            var box = new Rect(right - badge.Width - 8, place.Top + 2, badge.Width + 8, HeaderHeight - 4);
+            if (box.Left > left + 6)
+            {
+                context.DrawRectangle(Find("Acc"), null, new RoundedRect(box, 3));
+                context.DrawText(badge, new Point(box.Left + 4, place.Top + 1));
+                right = box.Left - 6;
+            }
         }
 
         if (right - left > 30)

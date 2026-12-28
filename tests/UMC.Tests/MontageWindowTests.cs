@@ -771,6 +771,87 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         window.Close();
     }
 
+    [AvaloniaFact]
+    public async Task Effect_is_dragged_from_the_list_onto_another_clip()
+    {
+        var (window, main, montage) = await OpenAsync(clips.First, clips.Second);
+        montage.IsExtended = true;
+        Settle();
+        Pick(montage.Tab, MontageTab.Effects);
+        Pick(montage.Part, EffectsPart.Picture);
+        Settle();
+
+        var tracks = window.GetVisualDescendants().OfType<TracksView>().First(t => t.IsEffectivelyVisible);
+        var line = montage.Timeline;
+        var vignette = montage.EffectNameOf(EffectKind.Vignette);
+
+        // Второй кусок пока чист: на нём ничего нет.
+        Assert.Equal(0, montage.ClipEffectsAt(1));
+
+        // Открыли список видов и взяли виньетку мышью.
+        montage.ShowAddVideoCommand.Execute(null);
+        montage.FxSearch = vignette;
+        Settle();
+        var kind = window.GetVisualDescendants().OfType<Button>()
+            .First(b => b.Classes.Contains("fxpick") && b.IsEffectivelyVisible && b.DataContext is Choice { Value: EffectKind.Vignette });
+        // Список длинный: прокручиваем панель к самой кнопке, иначе она за краем.
+        kind.BringIntoView();
+        Settle();
+        var from = Center(kind);
+        var to = At(line.X(montage.Shown.StartOf(1).TotalSeconds + 0.5), Y(0));
+
+        window.MouseDown(from, MouseButton.Left);
+        Settle();
+        Assert.Equal(EffectKind.Vignette, montage.DraggedEffect);
+        window.MouseMove(from + new Point(12, 8));
+        window.MouseMove(to);
+        Settle();
+
+        // Пока эффект в руке, подсвечен кусок, на который он встанет.
+        Assert.Equal(EffectKind.Vignette, montage.DraggedEffect);
+        Assert.Equal(1, montage.EffectDropClip);
+        Shoot(window, "Montage-fx-drag");
+
+        window.MouseUp(to, MouseButton.Left);
+        Settle();
+
+        // Эффект лёг на второй кусок и открылся его список.
+        Assert.Null(montage.DraggedEffect);
+        Assert.Equal(1, montage.Selected);
+        Assert.Contains(montage.Shown.Clips[1].EffectStack.Items, item => item.Kind == EffectKind.Vignette);
+        Assert.Empty(montage.Shown.Clips[0].EffectStack.Items);
+        Assert.Contains(montage.VideoEffects, row => row.Name == vignette);
+        Assert.Equal("1", montage.VideoFxCount);
+        window.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "EffectsScroll").Offset = new Vector(0, 0);
+        Settle();
+        Shoot(window, "Montage-fx-dropped");
+
+        // Второй раз тот же эффект не кладётся: он уже есть на куске.
+        montage.BeginEffectDrag(EffectKind.Vignette);
+        montage.DropEffect(1);
+        Assert.Single(montage.Shown.Clips[1].EffectStack.Items);
+
+        // Бросили мимо куска — ничего не меняется.
+        montage.BeginEffectDrag(EffectKind.Grain);
+        Assert.False(montage.DropEffect(null));
+        Assert.Null(montage.DraggedEffect);
+        Assert.Single(montage.Shown.Clips[1].EffectStack.Items);
+
+        // Щелчок по куску с эффектами сам показывает, что на него наложено.
+        Pick(montage.Tab, MontageTab.Cut);
+        Settle();
+        window.MouseDown(At(line.X(montage.Shown.StartOf(1).TotalSeconds + 0.5), Y(0)), MouseButton.Left);
+        window.MouseUp(At(line.X(montage.Shown.StartOf(1).TotalSeconds + 0.5), Y(0)), MouseButton.Left);
+        Settle();
+        Assert.Equal(MontageTab.Effects, montage.Tab.Selected!.Value);
+
+        window.Close();
+
+        Point Center(Visual what) => what.TranslatePoint(new Point(what.Bounds.Width / 2, what.Bounds.Height / 2), window)!.Value;
+        double Y(int row) => 26 + line.MarkLane - line.Top + montage.Rows[row].Top + (montage.Rows[row].Height / 2);
+        Point At(double x, double y) => tracks.TranslatePoint(new Point(x, y), window)!.Value;
+    }
+
     private async Task<(MainWindow Window, MainViewModel Main, MontageViewModel Montage)> OpenAsync(params string[] files)
     {
         var (window, main) = await OpenAsync(clips.Tools);

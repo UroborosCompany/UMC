@@ -71,6 +71,38 @@ public sealed class AssWindowTests(SampleMedia samples) : WindowTests
         var screen = window.GetVisualDescendants().OfType<VideoScreen>().First(s => s.IsEffectivelyVisible);
         Assert.Same(editor.Style, screen.CaptionStyle);
 
+        // Подчёркивание, разрядка, ширина букв и размытие обводки видны в плеере, а не только в файле.
+        editor.IsStyleUnderline = true;
+        editor.StyleSpacing.Value = 6;
+        editor.StyleWidth.Value = 120;
+        editor.StyleBlur.Value = 3;
+        Settle();
+        Assert.True(editor.Style!.Underline);
+        Assert.Equal(6, editor.Style.Spacing);
+        Assert.Equal(120, editor.Style.Width);
+        Assert.Equal(3, editor.Style.Blur);
+        Shoot(window, "Sub-style-spacing");
+
+        // Поля слева-справа и от края — два разных ползунка с разными подписями.
+        Assert.NotEqual(editor.StyleMarginSide.Label, editor.StyleMarginEdge.Label);
+        editor.StyleMarginSide.Value = 48;
+        editor.StyleMarginEdge.Value = 60;
+        Assert.Equal((48, 48, 60), (editor.Style!.MarginLeft, editor.Style.MarginRight, editor.Style.MarginVertical));
+        Assert.Equal(1.0, editor.Style.MarginLeft / 48);
+        Shoot(window, "Sub-style-margins");
+
+        // Всё это уходит и в готовый файл ASS.
+        // Поля идут по порядку формата: ширина букв, растяжение по высоте, разрядка.
+        var fields = editor.Style.ToLine().Split(',');
+        Assert.Equal(("120", "100", "6"), (fields[11], fields[12], fields[13]));
+        // Подчёркивание — поле 9, как в формате ASS.
+        Assert.Equal("-1", fields[9]);
+
+        // Размытия в разделе стилей нет: оно уходит тегом в каждую строку.
+        var written = AssWriter.Build([new SubtitleLine(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), "Туман")],
+            [editor.Style], editor.Style);
+        Assert.Contains("{\\blur3}Туман", written);
+
         // Караоке: подсветка слов и свой набор.
         editor.IsKaraoke = true;
         Assert.Equal(AssPresets.Karaoke.Name, editor.StyleName);

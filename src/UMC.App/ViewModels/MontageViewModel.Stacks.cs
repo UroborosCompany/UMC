@@ -21,6 +21,8 @@ public sealed partial class MontageViewModel
     private bool _isAddingVideo;
     private bool _isAddingAudio;
     private string _fxSearch = "";
+    private EffectKind? _draggedEffect;
+    private int? _effectDropClip;
 
     /// <summary>Эффекты видео выбранного куска, сверху вниз — порядок применения.</summary>
     public IReadOnlyList<EffectRow> VideoEffects => _videoEffects;
@@ -177,6 +179,115 @@ public sealed partial class MontageViewModel
         EffectKind.Volume or EffectKind.Equalizer or EffectKind.NoiseReduction or EffectKind.Evenness or EffectKind.Fades => EffectsPart.Sound,
         _ => EffectsPart.Picture,
     });
+
+    /// <summary>Вид эффекта, который тянут мышью на кусок; null — ничего не тянут.</summary>
+    public EffectKind? DraggedEffect
+    {
+        get => _draggedEffect;
+        private set => SetProperty(ref _draggedEffect, value);
+    }
+
+    /// <summary>Кусок, над которым сейчас мышь с эффектом: его подсвечиваем.</summary>
+    public int? EffectDropClip
+    {
+        get => _effectDropClip;
+        set => SetProperty(ref _effectDropClip, value);
+    }
+
+    /// <summary>Какой эффект тащат словами: подсказка в строке состояния.</summary>
+    public string? DraggedEffectName => _draggedEffect is { } kind ? EffectNameOf(kind) : null;
+
+    /// <summary>Взяли эффект из списка: теперь его можно бросить на кусок дорожки.</summary>
+    public void BeginEffectDrag(EffectKind kind)
+    {
+        DraggedEffect = kind;
+        EffectDropClip = null;
+        OnPropertyChanged(nameof(DraggedEffectName));
+    }
+
+    /// <summary>Подсказка, когда эффект уже потащили: куда его бросать.</summary>
+    public void AnnounceEffectDrag()
+    {
+        if (DraggedEffect is { } kind)
+        {
+            _app.Show(Texts.Fill(Strings.MontageFxDragHint, EffectNameOf(kind)));
+        }
+    }
+
+    /// <summary>Отпустили эффект над куском: он встаёт в стопку этого куска.</summary>
+    /// <returns>true, если эффект добавлен.</returns>
+    public bool DropEffect(int? clip)
+    {
+        if (DraggedEffect is not { } kind)
+        {
+            return false;
+        }
+
+        DraggedEffect = null;
+        EffectDropClip = null;
+        OnPropertyChanged(nameof(DraggedEffectName));
+        if (clip is not { } index || index < 0 || index >= Shown.Clips.Count)
+        {
+            _app.Show(Strings.MontageFxDragCancel);
+            return false;
+        }
+
+        AddEffectToClip(index, kind);
+        return true;
+    }
+
+    /// <summary>Бросили мимо: ничего не меняется.</summary>
+    public void CancelEffectDrag()
+    {
+        if (DraggedEffect is null)
+        {
+            return;
+        }
+
+        DraggedEffect = null;
+        EffectDropClip = null;
+        OnPropertyChanged(nameof(DraggedEffectName));
+    }
+
+    /// <summary>Сколько включённых эффектов на куске с этим номером.</summary>
+    public int ClipEffectsAt(int index) =>
+        index >= 0 && index < Shown.Clips.Count ? Shown.Clips[index].EffectStack.Items.Count(item => item.IsEnabled) : 0;
+
+    /// <summary>Открывает вкладку эффектов: на куске видно, что на него наложено.</summary>
+    public void OpenEffects()
+    {
+        Tab.Show(MontageTab.Effects);
+        ShowTab();
+    }
+
+    /// <summary>Кладёт эффект в стопку куска с этим номером: так же, как «＋ добавить», но без выбора куска.</summary>
+    public void AddEffectToClip(int index, EffectKind kind)
+    {
+        if (index < 0 || index >= Shown.Clips.Count)
+        {
+            return;
+        }
+
+        var clip = Shown.Clips[index];
+        if (clip.EffectStack.Items.Any(i => i.Kind == kind))
+        {
+            // Один вид — один эффект в стопке: иначе настройки перекрыли бы друг друга.
+            _app.Show(Texts.Fill(Strings.MontageFxAlready, EffectNameOf(kind)));
+            Select(index);
+            return;
+        }
+
+        var item = EffectItem.Of(kind, EffectKinds.Take(kind, clip.Effects));
+        var stack = clip.EffectStack.Add(item);
+        EditMain(
+            m => m.With(index, m.Clips[index].WithStack(stack)),
+            index,
+            key: $"Fx {index} {kind}");
+        Select(index);
+        IsAddingVideo = IsAddingAudio = false;
+        FillFxKinds();
+        _app.Show(Texts.Fill(Strings.MontageFxAdded, EffectNameOf(kind)));
+    }
 
     /// <summary>Включить или выключить эффект стопки.</summary>
     public void SetEffectEnabled(int index, bool enabled) => EditStack(stack => stack.WithEnabled(index, enabled));

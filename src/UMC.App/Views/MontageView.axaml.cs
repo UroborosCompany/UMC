@@ -18,6 +18,14 @@ public partial class MontageView : UserControl
     // Ниже этого у дорожки остаётся меньше места под звук, чтобы видео не стало совсем маленьким.
     private const double LowHeight = 640;
 
+    // С какого расстояния нажатие на вид эффекта становится перетаскиванием.
+    private const double DragReach = 6;
+
+    // Вид эффекта, за который взялись мышью, и потащили ли его.
+    private EffectKind? _fxPick;
+    private Point _fxStart;
+    private bool _fxMoved;
+
     public MontageView()
     {
         InitializeComponent();
@@ -33,6 +41,12 @@ public partial class MontageView : UserControl
         {
             box.PointerMoved += OnEffectGripMoved;
         }
+
+        // Эффект тащат из списка на кусок: слушаем окно целиком, потому что кнопка держит указатель
+        // и сама помечает нажатие обработанным — поэтому смотрим туннель и уже обработанные события.
+        AddHandler(PointerPressedEvent, OnFxPickPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerMovedEvent, OnFxDragMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerReleasedEvent, OnFxDragReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
 
         BinBox.AddHandler(PointerPressedEvent, OnBinPressed, RoutingStrategies.Tunnel);
         BinBox.PointerMoved += OnBinMoved;
@@ -161,6 +175,82 @@ public partial class MontageView : UserControl
             menu.ShowAt(button);
         }
     }
+
+    /// <summary>Взялись за вид эффекта в списке: с этого начинается перетаскивание на дорожку.</summary>
+    private void OnFxPickPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _fxPick = null;
+        _fxMoved = false;
+        if (Model is not { } model || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        // Кнопка вида эффекта в списке «добавить».
+        if ((e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is not { } button ||
+            !button.Classes.Contains("fxpick") || button.DataContext is not Choice { Value: EffectKind kind })
+        {
+            return;
+        }
+
+        // Взялись за вид: если дальше поведут мышь, эффект поедет на дорожку.
+        (_fxPick, _fxStart) = (kind, e.GetPosition(this));
+        model.BeginEffectDrag(kind);
+    }
+
+    /// <summary>Пока тащат эффект, под куском под мышью загорается рамка: туда он и встанет.</summary>
+    private void OnFxDragMoved(object? sender, PointerEventArgs e)
+    {
+        if (Model is not { } model)
+        {
+            return;
+        }
+
+        if (_fxPick is { } picked && !_fxMoved)
+        {
+            var at = e.GetPosition(this);
+            if (Math.Abs(at.X - _fxStart.X) < DragReach && Math.Abs(at.Y - _fxStart.Y) < DragReach)
+            {
+                return;
+            }
+
+            _fxMoved = true;
+            model.BeginEffectDrag(picked);
+            model.AnnounceEffectDrag();
+        }
+
+        if (model.DraggedEffect is not null)
+        {
+            model.EffectDropClip = ClipUnder(e);
+        }
+    }
+
+    /// <summary>Отпустили эффект: он встаёт в стопку куска, над которым отпустили.</summary>
+    private void OnFxDragReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        var (picked, moved) = (_fxPick is not null, _fxMoved);
+        _fxPick = null;
+        _fxMoved = false;
+        if (Model is not { DraggedEffect: not null } model)
+        {
+            return;
+        }
+
+        // Просто щёлкнули по виду: добавление в текущий кусок делает сама кнопка.
+        if (!picked || !moved)
+        {
+            model.CancelEffectDrag();
+            return;
+        }
+
+        model.DropEffect(ClipUnder(e));
+    }
+
+    /// <summary>Кусок дорожки под мышью; null — мышь не над куском.</summary>
+    private int? ClipUnder(PointerEventArgs e) =>
+        this.GetVisualDescendants().OfType<TracksView>().FirstOrDefault(track => track.IsEffectivelyVisible) is { } view
+            ? view.ClipUnder(e.GetPosition(view))
+            : null;
 
     private void OnBinPressed(object? sender, PointerPressedEventArgs e)
     {

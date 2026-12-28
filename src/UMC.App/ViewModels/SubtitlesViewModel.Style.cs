@@ -331,19 +331,34 @@ public sealed partial class SubtitlesViewModel
         StyleOutline = new Knob(Strings.SubStyleOutline, 0, 8, 0.2, v => v.ToString("0.0", CultureInfo.CurrentCulture),
             v => Change(style => style with { OutlineWidth = v }));
         StyleBlur = new Knob(Strings.SubStyleBlur, 0, 8, 0.5, v => v.ToString("0.0", CultureInfo.CurrentCulture),
-            v => Change(style => style with { Blur = v }));
+            v => Change(style => style with { Blur = v }))
+        {
+            Hint = Strings.SubStyleBlurHint,
+        };
         StyleShadow = new Knob(Strings.SubStyleShadow, 0, 12, 0.5, v => v.ToString("0.0", CultureInfo.CurrentCulture),
             v => Change(style => style with { ShadowOffset = v }));
         StyleOpacity = new Knob(Strings.SubStyleOpacity, 10, 100, 5, v => v.ToString("0", CultureInfo.CurrentCulture) + "%",
             v => Change(style => style with { Opacity = v / 100 }));
         StyleSpacing = new Knob(Strings.SubStyleSpacing, -5, 10, 0.5, v => v.ToString("0.0", CultureInfo.CurrentCulture),
-            v => Change(style => style with { Spacing = v }));
+            v => Change(style => style with { Spacing = v }))
+        {
+            Hint = Strings.SubStyleSpacingHint,
+        };
         StyleWidth = new Knob(Strings.SubStyleWidth, 50, 150, 5, v => v.ToString("0", CultureInfo.CurrentCulture) + "%",
-            v => Change(style => style with { Width = v }));
-        StyleMarginSide = new Knob(Strings.SubStyleMargins, 0, 96, 2, v => v.ToString("0", CultureInfo.CurrentCulture),
-            v => Change(style => style with { MarginLeft = (int)v, MarginRight = (int)v }));
-        StyleMarginEdge = new Knob(Strings.SubStyleMargins, 0, 96, 2, v => v.ToString("0", CultureInfo.CurrentCulture),
-            v => Change(style => style with { MarginVertical = (int)v }));
+            v => Change(style => style with { Width = v }))
+        {
+            Hint = Strings.SubStyleWidthHint,
+        };
+        StyleMarginSide = new Knob(Strings.SubStyleMarginSide, 0, 96, 2, v => v.ToString("0", CultureInfo.CurrentCulture),
+            v => Change(style => style with { MarginLeft = (int)v, MarginRight = (int)v }))
+        {
+            Hint = Strings.SubStyleMarginSideHint,
+        };
+        StyleMarginEdge = new Knob(Strings.SubStyleMarginEdge, 0, 96, 2, v => v.ToString("0", CultureInfo.CurrentCulture),
+            v => Change(style => style with { MarginVertical = (int)v }))
+        {
+            Hint = Strings.SubStyleMarginEdgeHint,
+        };
         WrapPicker = new Picker(
             [
                 new Choice(AssWrap.Smart, Strings.SubStyleWrapSmart),

@@ -1375,4 +1375,19 @@
   <data name="TrChooseTitle" xml:space="preserve"><value>Модель перевода</value></data>
   <data name="TrChoose" xml:space="preserve"><value>Какой моделью переводить? Язык задан самой моделью: opus-mt-ru-en — с русского на английский.</value></data>
   <data name="TrGo" xml:space="preserve"><value>Перевести</value></data>
+  <data name="SubStyleMarginSide" xml:space="preserve"><value>Поля слева и справа</value></data>
+  <data name="SubStyleMarginEdge" xml:space="preserve"><value>Поле от края</value></data>
+  <data name="SubStyleMarginSideHint" xml:space="preserve"><value>Сколько места оставить по бокам кадра. Двигает текст, когда он прижат к левому или правому краю, иначе сужает место для переноса.</value></data>
+  <data name="SubStyleMarginEdgeHint" xml:space="preserve"><value>На сколько отодвинуть текст от нижнего или верхнего края кадра.</value></data>
+  <data name="SubStyleSpacingHint" xml:space="preserve"><value>Расстояние между буквами: больше — буквы реже. Так же уходит и в готовый файл.</value></data>
+  <data name="SubStyleWidthHint" xml:space="preserve"><value>Ширина букв: 100 % — обычная, меньше — уже, больше — шире.</value></data>
+  <data name="SubStyleBlurHint" xml:space="preserve"><value>Размытие обводки: 0 — резкая, больше — мягкая, как в кино.</value></data>
+  <data name="MontageFxDragHint" xml:space="preserve"><value>Эффект «{0}»: перетащите его на нужный кусок дорожки.</value></data>
+  <data name="MontageFxDragCancel" xml:space="preserve"><value>Эффект не добавлен: бросили мимо куска.</value></data>
+  <data name="MontageFxAlready" xml:space="preserve"><value>Эффект «{0}» на этом куске уже есть.</value></data>
+  <data name="MontageFxAdded" xml:space="preserve"><value>Эффект «{0}» добавлен на кусок.</value></data>
+  <data name="MontageFxChip" xml:space="preserve"><value>Эфф.</value></data>
+  <data name="MontageFxOnClip" xml:space="preserve"><value>Эффекты куска: {0}</value></data>
+  <data name="MontageFxDragTitle" xml:space="preserve"><value>Перетащите на кусок</value></data>
+  <data name="MontageFxNone" xml:space="preserve"><value>эффектов нет</value></data>
 </root>

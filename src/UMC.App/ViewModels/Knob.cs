@@ -21,6 +21,9 @@ public sealed partial class Knob(string label, double minimum, double maximum, d
     [ObservableProperty]
     public partial bool IsEnabled { get; set; } = true;
 
+    /// <summary>Что делает ползунок; null — подсказки нет.</summary>
+    public string? Hint { get; init; }
+
     public double Value
     {
         get => _value;

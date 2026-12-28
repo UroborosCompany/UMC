@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -313,6 +314,47 @@ public partial class MontageView : UserControl
         {
             (e.ClickCount == 2 ? player.ToggleFullScreenCommand : player.PlayCommand).Execute(null);
         }
+    }
+
+    /// <summary>
+    /// Строку эффекта берут нажатием на неё саму, а не только за ручку: так перетаскивание
+    /// работает в любом окне, где у ручки бывает своя область нажатия.
+    /// </summary>
+    private void OnEffectRowPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is Control { DataContext: EffectRow row } && !IsByButton(e.Source as Visual))
+        {
+            _draggedEffect = row.Kind;
+        }
+    }
+
+    /// <summary>Отпустили на строке: если вели эффект, он меняется местами со строкой под указателем.</summary>
+    private void OnEffectRowReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_draggedEffect is { } kind)
+        {
+            MoveEffectUnder(e, kind);
+            _draggedEffect = null;
+        }
+    }
+
+    /// <summary>Нажали на кнопку или флажок строки: это их дело, а не перетаскивание.</summary>
+    private static bool IsByButton(Visual? source)
+    {
+        for (var at = source; at is not null; at = at.GetVisualParent())
+        {
+            if (at is Button or ToggleButton)
+            {
+                return true;
+            }
+
+            if (at is Border border && border.Classes.Contains("fx"))
+            {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     private void OnEffectGripPressed(object? sender, PointerPressedEventArgs e)

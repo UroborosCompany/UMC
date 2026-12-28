@@ -797,7 +797,8 @@
                           <ItemsControl x:Name="VideoEffectsBox" ItemsSource="{Binding VideoEffects}">
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:EffectRow">
-                                <Border Classes="fx" Classes.off="{Binding IsOff}">
+                                <Border Classes="fx" Classes.off="{Binding IsOff}"
+                                        PointerPressed="OnEffectRowPressed" PointerReleased="OnEffectRowReleased">
                                   <Grid ColumnDefinitions="18,15,*,Auto" ColumnSpacing="6">
                                     <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" MinWidth="0" Padding="0"
                                               AutomationProperties.Name="{Binding Name}" />
@@ -847,7 +848,8 @@
                           <ItemsControl x:Name="AudioEffectsBox" ItemsSource="{Binding AudioEffects}">
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:EffectRow">
-                                <Border Classes="fx" Classes.off="{Binding IsOff}">
+                                <Border Classes="fx" Classes.off="{Binding IsOff}"
+                                        PointerPressed="OnEffectRowPressed" PointerReleased="OnEffectRowReleased">
                                   <Grid ColumnDefinitions="18,15,*,Auto" ColumnSpacing="6">
                                     <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" MinWidth="0" Padding="0"
                                               AutomationProperties.Name="{Binding Name}" />

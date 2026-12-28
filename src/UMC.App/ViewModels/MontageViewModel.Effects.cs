@@ -200,19 +200,31 @@ public sealed partial class MontageViewModel
         {
             if (Item is { } item)
             {
-                EditItem(item.Id, m => m.LayerOf(item.Id)!.Items.Aggregate(m, (now, i) => now.Replace(now.Find(i.Id)! with { Clip = CopyPart(clip, i.Clip!) })), item.Id);
+                EditItem(item.Id, m => m.LayerOf(item.Id)!.Items.Aggregate(m, (now, i) => now.Replace(now.Find(i.Id)! with { Clip = CopyAll(clip, i.Clip!) })), item.Id);
             }
             else
             {
-                EditMain(m => m with { Clips = [.. m.Clips.Select(c => CopyPart(clip, c))] }, Selected);
+                EditMain(m => m with { Clips = [.. m.Clips.Select(c => CopyAll(clip, c))] }, Selected);
             }
 
             _app.Show(Strings.MontageDoneEverywhere);
         }
     }
 
+    /// <summary>Повторяет открытую часть эффектов у другого куска вместе со стопкой.</summary>
+    private MontageClip CopyAll(MontageClip from, MontageClip to)
+    {
+        var copy = CopyPart(from, to);
+        return copy.WithEffects(to.Effects, copy.Effects);
+    }
+
     [RelayCommand]
-    private void ResetEffects() => EditClip(c => CopyPart(c with { Speed = 1, Effects = ClipEffects.None }, c));
+    private void ResetEffects() => EditClip(c =>
+    {
+        // Сброс — только открытая часть: стопка догоняет изменения, остальные эффекты остаются.
+        var reset = CopyPart(c with { Speed = 1, Effects = ClipEffects.None }, c);
+        return reset.WithEffects(c.Effects, reset.Effects);
+    });
 
     [RelayCommand]
     private async Task PickWatermark()
@@ -323,7 +335,8 @@ public sealed partial class MontageViewModel
             key is null ? null : $"{key} {index}");
     }
 
-    private void Change(Func<ClipEffects, ClipEffects> change, string? key = null) => EditClip(c => c with { Effects = change(c.Effects) }, key);
+    // Правка настроек: изменённые группы попадают в стопку эффектов, набор для рендера собирается из неё.
+    private void Change(Func<ClipEffects, ClipEffects> change, string? key = null) => EditClip(c => c.WithEffects(change(c.Effects)), key);
 
     private MontageCaption Caption(string text) =>
         new(text, (CaptionPlace)CaptionPlaces.Value!, (int)CaptionSize.Value, (string)CaptionColor.Value!)

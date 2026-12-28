@@ -38,19 +38,27 @@ public static class SubtitleEmbedding
     /// <summary>Субтитры рисуются на кадрах, видео перекодируется в MP4.</summary>
     /// <param name="fontSize">Размер букв, если высота кадра — 288; null — обычный. Стили ASS важнее.</param>
     /// <param name="device">null — выберет планировщик.</param>
+    /// <param name="style">Наш стиль из редактора; null — взять стиль из файла.</param>
+    /// <param name="karaoke">Подсвечивать слова по мере произнесения.</param>
     public static ConversionPlan Burned(
         MediaInfo media,
         SubtitleContent content,
         string name,
         int? fontSize,
         ConversionPlanner planner,
-        VideoDevice? device)
+        VideoDevice? device,
+        AssStyle? style = null,
+        bool karaoke = false)
     {
-        var added = Prepare(content, name, keepStyles: true);
+        var added = style is null ? Prepare(content, name, keepStyles: true) : Styled(content, name, style, karaoke);
         var source = media.With(added.HasStyles ? added : added with { FontSize = fontSize }, language: null);
         var choices = new Dictionary<int, TrackChoice> { [source.Tracks[^1].Index] = new(Action: TrackAction.Burn) };
         return planner.Plan(source, new ConversionSettings { Device = device }, choices);
     }
+
+    /// <summary>Субтитры с нашим стилем: файл собираем сами, поэтому в готовом видео ровно то, что в редакторе.</summary>
+    public static AddedSubtitle Styled(SubtitleContent content, string name, AssStyle style, bool karaoke = false) =>
+        new(name, AssWriter.Build(content.Lines, AssStyle.Read(content.Header ?? ""), style, karaoke: karaoke), HasStyles: true);
 
     /// <param name="keepStyles">Сохранить стили ASS, если они есть.</param>
     public static AddedSubtitle Prepare(SubtitleContent content, string name, bool keepStyles)

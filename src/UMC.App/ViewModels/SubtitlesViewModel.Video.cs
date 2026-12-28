@@ -8,6 +8,7 @@ using UMC.App.Resources;
 using UMC.App.Services;
 using UMC.Core.Conversion;
 using UMC.Core.Media;
+using UMC.Core.Ocr;
 using UMC.Core.Subtitles;
 
 namespace UMC.App.ViewModels;
@@ -27,7 +28,7 @@ public sealed partial class SubtitlesViewModel
     public async Task OpenTrackAsync(MediaInfo media, MediaTrack track)
     {
         var file = Path.GetFileName(media.Path);
-        if (!track.IsTextSubtitle)
+        if (!track.IsTextSubtitle && !track.IsImageSubtitle)
         {
             await TellAsync(Texts.Fill(Strings.ExtractError, file), Texts.Error(new SubtitleException(SubtitleError.Pictures)));
             return;
@@ -39,9 +40,18 @@ public sealed partial class SubtitlesViewModel
         }
 
         SubtitleContent? content;
+        OcrResult? recognised = null;
         try
         {
-            content = await _loader.ExtractAsync(media, track);
+            if (track.IsImageSubtitle)
+            {
+                recognised = await _loader.RecogniseAsync(media, track);
+                content = recognised?.Content;
+            }
+            else
+            {
+                content = await _loader.ExtractAsync(media, track);
+            }
         }
         catch (Exception e) when (e is SubtitleException or ConversionException or IOException or UnauthorizedAccessException or Win32Exception)
         {
@@ -69,7 +79,9 @@ public sealed partial class SubtitlesViewModel
             Language = track.Language,
         });
         ShowVideo(media);
-        Say(Texts.Fill(Strings.Extracted, SubtitleLoader.TrackName(media, track), file));
+        Say(recognised is { } done
+            ? Texts.Fill(Strings.OcrDone, done.Content.Lines.Count, done.Frames)
+            : Texts.Fill(Strings.Extracted, SubtitleLoader.TrackName(media, track), file));
     }
 
     /// <summary>Открывает видео в плеере. Субтитры остаются прежними.</summary>
@@ -137,6 +149,8 @@ public sealed partial class SubtitlesViewModel
         {
             Player.Open(media);
             _ = Wave.ReadAsync();
+            // Миниатюры стилей рисуются на настоящем кадре этого видео.
+            _ = LoadFrames();
         }
 
         SeekToSelected();
@@ -158,15 +172,22 @@ public sealed partial class SubtitlesViewModel
         while (media is not null)
         {
             var tracks = media.Tracks.Where(t => t.Kind == TrackKind.Subtitle).ToList();
+            var canRecognise = _app.Ocr is { IsReady: true };
             var options = tracks.Count == 0 ? null : new Picker(
-                tracks.Select(t => new Choice(t, SubtitleLoader.TrackName(media, t)) { Note = SubtitleLoader.Describe(t), IsEnabled = t.IsTextSubtitle }),
-                tracks.Find(t => t is { IsTextSubtitle: true, IsDefault: true }) ?? tracks.Find(t => t.IsTextSubtitle));
+                tracks.Select(t => new Choice(t, SubtitleLoader.TrackName(media, t))
+                {
+                    Note = SubtitleLoader.Describe(t, canRecognise),
+                    IsEnabled = t.IsTextSubtitle || (t.IsImageSubtitle && canRecognise),
+                }),
+                tracks.Find(t => t is { IsTextSubtitle: true, IsDefault: true })
+                    ?? tracks.Find(t => t.IsTextSubtitle)
+                    ?? tracks.Find(t => t.IsImageSubtitle && canRecognise));
             var dialog = new DialogViewModel(Strings.ExtractTitle)
             {
                 Message = Path.GetFileName(media.Path) + (options is null ? $"\n{Strings.ExtractNone}" : ""),
                 Options = options,
             }.With("other", Strings.OtherVideo).With("cancel", Strings.Cancel);
-            if (tracks.Exists(t => t.IsTextSubtitle))
+            if (tracks.Exists(t => t.IsTextSubtitle || (t.IsImageSubtitle && canRecognise)))
             {
                 dialog.With("ok", Strings.ExtractOk, isPrimary: true);
             }
@@ -194,7 +215,8 @@ public sealed partial class SubtitlesViewModel
         while (media is not null)
         {
             var document = _document;
-            var body = new EmbedViewModel(_app, media, document.Content, document.FileName, document.Language);
+            var body = new EmbedViewModel(
+                _app, media, document.Content, document.FileName, document.Language, Style, IsKaraoke);
             var answer = await _app.AskAsync(new DialogViewModel(Strings.EmbedTitle)
             {
                 Message = Path.GetFileName(media.Path),

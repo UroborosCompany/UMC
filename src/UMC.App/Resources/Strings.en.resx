@@ -403,7 +403,7 @@
   <data name="SubRate" xml:space="preserve"><value>Change frame rate…</value></data>
   <data name="SubSetAll" xml:space="preserve"><value>Start here, shift the rest</value></data>
   <data name="SubTwoPoints" xml:space="preserve"><value>Two-point synchronization</value></data>
-  <data name="SubTranslate" xml:space="preserve"><value>Machine translation</value></data>
+  <data name="SubTranslate" xml:space="preserve"><value>Translate…</value></data>
   <data name="SubOptions" xml:space="preserve"><value>Subtitle settings</value></data>
   <data name="SubLayout" xml:space="preserve"><value>Panel layout…</value></data>
   <data name="SubLayoutTip" xml:space="preserve"><value>Panel layout</value></data>
@@ -742,8 +742,9 @@
   <data name="MontageEmpty" xml:space="preserve"><value>Trim one, join several.</value></data>
   <data name="MontageAdded" xml:space="preserve"><value>Added to the end: {0}</value></data>
   <data name="MontageNoVideo" xml:space="preserve"><value>{0}: there is no video to edit</value></data>
-  <data name="MontageTabCut" xml:space="preserve"><value>Trim</value></data>
+  <data name="MontageTabCut" xml:space="preserve"><value>Info</value></data>
   <data name="MontageTabEffects" xml:space="preserve"><value>Effects</value></data>
+  <data name="MontageTabTransitions" xml:space="preserve"><value>Transitions</value></data>
   <data name="MontageTabWhole" xml:space="preserve"><value>Whole video</value></data>
   <data name="MontageCut" xml:space="preserve"><value>Cut</value></data>
   <data name="MontageCutTip" xml:space="preserve"><value>Cut at the pointer (S)</value></data>
@@ -940,6 +941,8 @@
   <data name="MontageMagnet" xml:space="preserve"><value>Magnet: clips snap to the playhead, markers and neighbours (N)</value></data>
   <data name="MontageRipple" xml:space="preserve"><value>Ripple: editing the main track moves text, sound and markers along and closes gaps (R)</value></data>
   <data name="MontageMarkTip" xml:space="preserve"><value>Add or remove a marker at the playhead (M)</value></data>
+  <data name="MontageClipMonitor" xml:space="preserve"><value>Clip monitor</value></data>
+  <data name="MontageClipMonitorTip" xml:space="preserve"><value>Look at a file without putting it on a track</value></data>
   <data name="MontageLeftPanel" xml:space="preserve"><value>Show or hide the file list</value></data>
   <data name="MontageMark" xml:space="preserve"><value>Marker</value></data>
   <data name="MontageMarkHint" xml:space="preserve"><value>For example, “use this for the intro” or “join with the sunset”</value></data>
@@ -1162,6 +1165,8 @@
   <data name="MontageEvenHint" xml:space="preserve"><value>Quiet parts get louder and loud parts quieter. Good for phone recordings.</value></data>
   <data name="MontageSoundHint" xml:space="preserve"><value>Volume and frequencies are heard in the player right away: no need to save.</value></data>
   <data name="MontageSoundNeedSound" xml:space="preserve"><value>A picture has no sound: nothing to change.</value></data>
+  <data name="MontageMixVolumeHint" xml:space="preserve"><value>The fader sets the track volume in decibels, M mutes it.</value></data>
+  <data name="MontageMixPane" xml:space="preserve"><value>Mixer</value></data>
   <data name="MontageMixTitle" xml:space="preserve"><value>Tracks of the film</value></data>
   <data name="MontageMixHint" xml:space="preserve"><value>Volume and silence of each track. The role decides who speaks and who fades.</value></data>
   <data name="MontageRolePlain" xml:space="preserve"><value>Plain</value></data>
@@ -1192,4 +1197,182 @@
   <data name="MontageRecordGoing" xml:space="preserve"><value>Recording. Press again to stop.</value></data>
   <data name="MontageRecordNoDevice" xml:space="preserve"><value>No microphone found: check that it is plugged in and not taken by another program.</value></data>
   <data name="MontageRecordEmpty" xml:space="preserve"><value>The recording is empty: the microphone sent nothing.</value></data>
+  <data name="MontageFxVideo" xml:space="preserve"><value>Video effects</value></data>
+  <data name="MontageFxAudio" xml:space="preserve"><value>Sound effects</value></data>
+  <data name="MontageFxAdd" xml:space="preserve"><value>＋ add</value></data>
+  <data name="MontageFxAddVideo" xml:space="preserve"><value>＋ Add a video effect</value></data>
+  <data name="MontageFxAddAudio" xml:space="preserve"><value>＋ Add a sound effect</value></data>
+  <data name="MontageFxFind" xml:space="preserve"><value>Find an effect…</value></data>
+  <data name="MontageFxEmptyVideo" xml:space="preserve"><value>The stack is empty: press “add” to take an effect from the list.</value></data>
+  <data name="MontageFxEmptyAudio" xml:space="preserve"><value>Nothing is done to the sound yet: press “add”.</value></data>
+  <data name="MontageFxTip" xml:space="preserve"><value>The stack goes from top to bottom. A switched-off effect stays in the stack but changes nothing.</value></data>
+  <data name="MontageFxUp" xml:space="preserve"><value>Up</value></data>
+  <data name="MontageFxDown" xml:space="preserve"><value>Down</value></data>
+  <data name="MontageFxRemove" xml:space="preserve"><value>Remove from the stack</value></data>
+  <data name="MontageFxGrip" xml:space="preserve"><value>Drag: hold and move up or down</value></data>
+  <data name="MontageFxNothingFound" xml:space="preserve"><value>No such effect.</value></data>
+  <data name="MontageFxCopied" xml:space="preserve"><value>The effect stack is copied</value></data>
+  <data name="MontageFxPasted" xml:space="preserve"><value>The effect stack is pasted</value></data>
+  <data name="FxPicture" xml:space="preserve"><value>Base</value></data>
+  <data name="FxLut" xml:space="preserve"><value>Cinema</value></data>
+  <data name="FxVignette" xml:space="preserve"><value>Vignette</value></data>
+  <data name="FxGrain" xml:space="preserve"><value>Grain</value></data>
+  <data name="FxDenoise" xml:space="preserve"><value>Denoise</value></data>
+  <data name="FxCaption" xml:space="preserve"><value>Caption</value></data>
+  <data name="FxMotion" xml:space="preserve"><value>Motion</value></data>
+  <data name="FxVolume" xml:space="preserve"><value>Volume</value></data>
+  <data name="FxEq" xml:space="preserve"><value>Equalizer</value></data>
+  <data name="FxAudioNoise" xml:space="preserve"><value>Audio denoise</value></data>
+  <data name="FxEvenness" xml:space="preserve"><value>Even sound</value></data>
+  <data name="FxFades" xml:space="preserve"><value>Fade in and out</value></data>
+  <data name="MontageFxAsIs" xml:space="preserve"><value>as in the source video</value></data>
+  <data name="MontageFxOn" xml:space="preserve"><value>on</value></data>
+  <data name="InfoVideo" xml:space="preserve"><value>VIDEO</value></data>
+  <data name="InfoSound" xml:space="preserve"><value>SOUND</value></data>
+  <data name="InfoFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="InfoFrame" xml:space="preserve"><value>Frame</value></data>
+  <data name="InfoLength" xml:space="preserve"><value>Duration</value></data>
+  <data name="InfoBitrate" xml:space="preserve"><value>Bitrate</value></data>
+  <data name="InfoSize" xml:space="preserve"><value>Size</value></data>
+  <data name="InfoShot" xml:space="preserve"><value>Shot</value></data>
+  <data name="InfoCodec" xml:space="preserve"><value>Codec</value></data>
+  <data name="InfoChannels" xml:space="preserve"><value>Channels</value></data>
+  <data name="InfoLoudness" xml:space="preserve"><value>Loudness</value></data>
+  <data name="InfoPeak" xml:space="preserve"><value>Peak</value></data>
+  <data name="InfoMono" xml:space="preserve"><value>mono</value></data>
+  <data name="InfoStereo" xml:space="preserve"><value>stereo</value></data>
+  <data name="InfoMulti" xml:space="preserve"><value>multichannel</value></data>
+  <data name="InfoGraphs" xml:space="preserve"><value>Graph view</value></data>
+  <data name="InfoGraphLuma" xml:space="preserve"><value>Brightness per frame</value></data>
+  <data name="InfoGraphHues" xml:space="preserve"><value>Hue and saturation</value></data>
+  <data name="InfoGraphHuesHint" xml:space="preserve"><value>R · M · Y · B</value></data>
+  <data name="InfoNoSound" xml:space="preserve"><value>no sound</value></data>
+  <data name="InfoNoGraph" xml:space="preserve"><value>The frame appears once the player shows it.</value></data>
+  <data name="GraphWave" xml:space="preserve"><value>Wave</value></data>
+  <data name="GraphBars" xml:space="preserve"><value>Bars</value></data>
+  <data name="GraphRose" xml:space="preserve"><value>Rose</value></data>
+  <data name="GraphRing" xml:space="preserve"><value>Ring</value></data>
+  <data name="UnitLufs" xml:space="preserve"><value>LUFS</value></data>
+  <data name="InfoKHz" xml:space="preserve"><value>{0} kHz</value></data>
+  <data name="InfoLevelStereo" xml:space="preserve"><value>L · R</value></data>
+  <data name="InfoLevelMono" xml:space="preserve"><value>M</value></data>
+  <data name="InfoLevel" xml:space="preserve"><value>Sound level</value></data>
+  <data name="InfoView" xml:space="preserve"><value>View</value></data>
+  <data name="MontageMarkToggle" xml:space="preserve"><value>Add/remove marker</value></data>
+  <data name="MontageMarkEdit" xml:space="preserve"><value>Edit marker…</value></data>
+  <data name="MontageMarkLock" xml:space="preserve"><value>Lock markers</value></data>
+  <data name="MontageMarkExport" xml:space="preserve"><value>Export markers…</value></data>
+  <data name="MontageMarkGo" xml:space="preserve"><value>Go to marker…</value></data>
+  <data name="MontageMarkSaved" xml:space="preserve"><value>Markers saved: {0}</value></data>
+  <data name="MontageMarkNone" xml:space="preserve"><value>No markers</value></data>
+  <data name="MontageMarkSaveKind" xml:space="preserve"><value>Chapter list</value></data>
+  <data name="MontageMarkLocked" xml:space="preserve"><value>Markers are locked</value></data>
+  <data name="MontageSetIn" xml:space="preserve"><value>Set zone in</value></data>
+  <data name="MontageSetOut" xml:space="preserve"><value>Set zone out</value></data>
+  <data name="MontageSplitSound" xml:space="preserve"><value>Detach audio</value></data>
+  <data name="MontageSplitSoundHint" xml:space="preserve"><value>audio goes to track A1</value></data>
+  <data name="MontageFreeze" xml:space="preserve"><value>Freeze frame</value></data>
+  <data name="MontageFreezeHint" xml:space="preserve"><value>the frame stays for 2 seconds</value></data>
+  <data name="MontageFreezeGoing" xml:space="preserve"><value>Making the freeze frame…</value></data>
+  <data name="MontageSpeedMenu" xml:space="preserve"><value>Speed…</value></data>
+  <data name="MontageMenuMarkTitle" xml:space="preserve"><value>Marker</value></data>
+  <data name="SubStyle" xml:space="preserve"><value>Style</value></data>
+  <data name="SubStyleTip" xml:space="preserve"><value>How the subtitles look</value></data>
+  <data name="SubStyleUsual" xml:space="preserve"><value>Usual style</value></data>
+  <data name="SubStyleChosen" xml:space="preserve"><value>Style “{0}”</value></data>
+  <data name="SubStyleSets" xml:space="preserve"><value>Presets</value></data>
+  <data name="SubStyleFont" xml:space="preserve"><value>Font</value></data>
+  <data name="SubStyleSize" xml:space="preserve"><value>Size</value></data>
+  <data name="SubStyleBold" xml:space="preserve"><value>Bold</value></data>
+  <data name="SubStyleItalic" xml:space="preserve"><value>Italic</value></data>
+  <data name="SubStyleUnderline" xml:space="preserve"><value>Underline</value></data>
+  <data name="SubStyleSpacing" xml:space="preserve"><value>Letter spacing</value></data>
+  <data name="SubStyleWidth" xml:space="preserve"><value>Letter width</value></data>
+  <data name="SubStylePrimary" xml:space="preserve"><value>Text colour</value></data>
+  <data name="SubStyleOutlineColor" xml:space="preserve"><value>Outline colour</value></data>
+  <data name="SubStyleShadowColor" xml:space="preserve"><value>Shadow colour</value></data>
+  <data name="SubStyleOutline" xml:space="preserve"><value>Outline width</value></data>
+  <data name="SubStyleBlur" xml:space="preserve"><value>Outline blur</value></data>
+  <data name="SubStyleShadow" xml:space="preserve"><value>Shadow offset</value></data>
+  <data name="SubStyleOpacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="SubStyleAlignment" xml:space="preserve"><value>Place on the frame</value></data>
+  <data name="SubStyleMargins" xml:space="preserve"><value>Margins</value></data>
+  <data name="SubStyleWrap" xml:space="preserve"><value>Line wrap</value></data>
+  <data name="SubStyleWrapSmart" xml:space="preserve"><value>Smart</value></data>
+  <data name="SubStyleWrapWords" xml:space="preserve"><value>By words</value></data>
+  <data name="SubStyleWrapNone" xml:space="preserve"><value>No wrap</value></data>
+  <data name="SubStyleKaraoke" xml:space="preserve"><value>Karaoke</value></data>
+  <data name="SubStyleKaraokeHint" xml:space="preserve"><value>highlights each word as it is spoken</value></data>
+  <data name="SubStyleBoxed" xml:space="preserve"><value>In a box</value></data>
+  <data name="SubStyleHint" xml:space="preserve"><value>The same style goes into the result: the player and the video match.</value></data>
+  <data name="SubStyleColorTip" xml:space="preserve"><value>Click to pick a colour</value></data>
+  <data name="SubStyleBoldTip" xml:space="preserve"><value>Bold letters (Ctrl+B)</value></data>
+  <data name="SubStyleTake" xml:space="preserve"><value>Take styles from a file…</value></data>
+  <data name="SubStyleFileKind" xml:space="preserve"><value>ASS styles</value></data>
+  <data name="SubStyleTaken" xml:space="preserve"><value>Styles taken: {0}</value></data>
+  <data name="SubStyleTakenNone" xml:space="preserve"><value>No new styles in that file</value></data>
+  <data name="SubStyleSave" xml:space="preserve"><value>Save style to a file…</value></data>
+  <data name="SubStyleSaved" xml:space="preserve"><value>Style saved to “{0}”</value></data>
+  <data name="SubStyleTakeShort" xml:space="preserve"><value>Take styles</value></data>
+  <data name="SubStyleSaveShort" xml:space="preserve"><value>Save style</value></data>
+  <data name="SubStyleMine" xml:space="preserve"><value>mine</value></data>
+  <data name="SubStyleRemove" xml:space="preserve"><value>Remove from the list</value></data>
+  <data name="SyncSummary" xml:space="preserve"><value>Points: {0}, shift {1}, stretch ×{2}</value></data>
+  <data name="SyncSummaryShift" xml:space="preserve"><value>Points: {0}, shift {1}</value></data>
+  <data name="SyncPreview" xml:space="preserve"><value>Line {0}: {1} → {2}</value></data>
+  <data name="SyncBind" xml:space="preserve"><value>Bind</value></data>
+  <data name="SyncBindNone" xml:space="preserve"><value>Select a line in the table</value></data>
+  <data name="SyncBindTo" xml:space="preserve"><value>Bind line {0} to {1}</value></data>
+  <data name="SyncRun" xml:space="preserve"><value>Synchronise</value></data>
+  <data name="SyncDone" xml:space="preserve"><value>Timing set from points: {0}</value></data>
+  <data name="SyncEmpty" xml:space="preserve"><value>No points yet</value></data>
+  <data name="SyncBad" xml:space="preserve"><value>Video time must grow, or lines would move backwards</value></data>
+  <data name="SyncHint" xml:space="preserve"><value>Put the playhead where the line is heard, select the line and press Bind. Two points are enough to stretch the whole file; extra points are for video with a cut-out piece.</value></data>
+  <data name="SyncSubtitle" xml:space="preserve"><value>In subtitles</value></data>
+  <data name="SyncVideo" xml:space="preserve"><value>In video</value></data>
+  <data name="SyncLine" xml:space="preserve"><value>Line</value></data>
+  <data name="SyncRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="SyncSort" xml:space="preserve"><value>In order</value></data>
+  <data name="SpellTitle" xml:space="preserve"><value>Spell check</value></data>
+  <data name="SpellRun" xml:space="preserve"><value>Done</value></data>
+  <data name="SpellNone" xml:space="preserve"><value>No mistakes: everything is spelled correctly.</value></data>
+  <data name="SpellAllFixed" xml:space="preserve"><value>Words fixed: {0}. Nothing left.</value></data>
+  <data name="SpellSummary" xml:space="preserve"><value>Mistakes: {0} in {1} words</value></data>
+  <data name="SpellTimes" xml:space="preserve"><value>{0} times</value></data>
+  <data name="SpellWord" xml:space="preserve"><value>Word</value></data>
+  <data name="SpellLine" xml:space="preserve"><value>Line</value></data>
+  <data name="SpellWhere" xml:space="preserve"><value>Start</value></data>
+  <data name="SpellReplace" xml:space="preserve"><value>Replace with:</value></data>
+  <data name="SpellOne" xml:space="preserve"><value>Replace</value></data>
+  <data name="SpellAll" xml:space="preserve"><value>Replace all</value></data>
+  <data name="SpellOwnWord" xml:space="preserve"><value>Add to my words</value></data>
+  <data name="SpellSkip" xml:space="preserve"><value>Skip</value></data>
+  <data name="SpellVariants" xml:space="preserve"><value>Suggestions</value></data>
+  <data name="SpellNoDictTitle" xml:space="preserve"><value>No dictionaries</value></data>
+  <data name="SpellNoDict" xml:space="preserve"><value>Put .aff and .dic dictionaries into the folder {0} next to the program: Russian and English already ship with it. Your own words are in “Spelling → My words”.</value></data>
+  <data name="SpellDone" xml:space="preserve"><value>Words fixed: {0}</value></data>
+  <data name="SpellOwned" xml:space="preserve"><value>My words added: {0}</value></data>
+  <data name="SpellOwnTitle" xml:space="preserve"><value>My words</value></data>
+  <data name="SpellOwnHint" xml:space="preserve"><value>One word per line: names, places, terms. The checker skips them.</value></data>
+  <data name="SpellOwnSaved" xml:space="preserve"><value>My words: {0}</value></data>
+  <data name="SubSpellingOwn" xml:space="preserve"><value>My words…</value></data>
+  <data name="OcrTitle" xml:space="preserve"><value>Recognising subtitles</value></data>
+  <data name="OcrStart" xml:space="preserve"><value>Reading the pictures from {0}. It is slow: about a minute per ten minutes of video.</value></data>
+  <data name="OcrProgress" xml:space="preserve"><value>{0}: recognised {1}</value></data>
+  <data name="OcrPictures" xml:space="preserve"><value>{0}, pictures: recognise into text</value></data>
+  <data name="OcrDone" xml:space="preserve"><value>Lines recognised: {0} of {1} pictures</value></data>
+  <data name="OcrMissingTitle" xml:space="preserve"><value>No recognition</value></data>
+  <data name="OcrMissing" xml:space="preserve"><value>Put Tesseract into the folder tesseract next to the program: it must hold tesseract.exe and a tessdata folder with rus.traineddata and eng.traineddata. Without it pictures cannot become text.</value></data>
+  <data name="SubTranslateTip" xml:space="preserve"><value>Translate into another language with a model on this computer: no internet</value></data>
+  <data name="TrTitle" xml:space="preserve"><value>Translation</value></data>
+  <data name="TrStart" xml:space="preserve"><value>Translating {0}. The model runs on this computer, without internet.</value></data>
+  <data name="TrProgress" xml:space="preserve"><value>{0}: translated {1}</value></data>
+  <data name="TrDone" xml:space="preserve"><value>Lines translated: {0}. This is a draft — read it before saving.</value></data>
+  <data name="TrDoubt" xml:space="preserve"><value>Lines translated: {0}. Worth checking: {1} — they do not fit their time or were left untranslated.</value></data>
+  <data name="TrStopped" xml:space="preserve"><value>Translation stopped</value></data>
+  <data name="TrMissingTitle" xml:space="preserve"><value>Nothing to translate with</value></data>
+  <data name="TrMissing" xml:space="preserve"><value>Put a translation model into the folder {0}: it must hold encoder_model_quantized.onnx, decoder_model_quantized.onnx, tokenizer.json and config.json. OPUS-MT models (Helsinki-NLP) are free and work without internet.</value></data>
+  <data name="TrChooseTitle" xml:space="preserve"><value>Translation model</value></data>
+  <data name="TrChoose" xml:space="preserve"><value>Which model should translate? The language comes from the model itself: opus-mt-ru-en translates Russian into English.</value></data>
+  <data name="TrGo" xml:space="preserve"><value>Translate</value></data>
 </root>

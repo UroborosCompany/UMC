@@ -212,13 +212,14 @@ public sealed partial class MontageViewModel
     /// <summary>Обновляет миниатюры, если они сейчас видны.</summary>
     private void ShowTiles()
     {
-        if (!IsEffectsTab || !HasClips || Player.IsPlaying)
+        if (!(IsEffectsTab || IsTransitionsTab) || !HasClips || Player.IsPlaying)
         {
             return;
         }
 
         var (montage, format) = (Shown, _shown.Format);
-        if (IsTransitionPart && CanChangeTransition)
+        // Переходы показываются и своей вкладкой, и прежним разделом внутри эффектов.
+        if ((IsTransitionPart || IsTransitionsTab) && CanChangeTransition)
         {
             var joint = Joint;
             _ = _transitionTiles.ShowAsync(

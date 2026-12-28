@@ -94,15 +94,35 @@ public sealed class TimelineView : TimelineBase
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (Model is not { HasClips: true, IsExtended: false } model || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (Model is not { HasClips: true, IsExtended: false } model)
+        {
+            return;
+        }
+
+        var point = e.GetPosition(this);
+        var (clip, part) = Hit(point);
+        var buttons = e.GetCurrentPoint(this).Properties;
+        if (buttons.IsRightButtonPressed)
+        {
+            // Меню то же, что и у многих дорожек: пункты собирает модель.
+            e.Handled = true;
+            Focus();
+            if (part is Part.Clip or Part.Start or Part.End)
+            {
+                model.Select(clip);
+            }
+
+            ShowMenu(model, part is Part.Clip or Part.Start or Part.End, isMark: false);
+            return;
+        }
+
+        if (!buttons.IsLeftButtonPressed)
         {
             return;
         }
 
         Focus();
         e.Handled = true;
-        var point = e.GetPosition(this);
-        var (clip, part) = Hit(point);
         _press = new Press(point.X, clip, part, model.Timeline.Start);
         switch (part)
         {

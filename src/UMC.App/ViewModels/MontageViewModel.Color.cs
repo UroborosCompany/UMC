@@ -25,7 +25,7 @@ public sealed partial class MontageViewModel
     private static readonly string[] TableFilter = [".cube"];
 
     // Эффекты, скопированные клавишами: их можно вставить в другой кусок.
-    private (ClipEffects Effects, double Speed)? _copiedEffects;
+    private (ClipEffects Effects, double Speed, EffectStack Stack)? _copiedEffects;
 
     // Пресет, который выбрали или только что сохранили: его и убирает кнопка «Удалить».
     private EffectPreset? _recentPreset;
@@ -74,7 +74,7 @@ public sealed partial class MontageViewModel
     {
         if (Clip is { } clip)
         {
-            _copiedEffects = (clip.Effects, clip.Speed);
+            _copiedEffects = (clip.Effects, clip.Speed, clip.EffectStack);
             _app.Show(Strings.MontageEffectsCopied);
         }
     }
@@ -88,7 +88,10 @@ public sealed partial class MontageViewModel
             return;
         }
 
-        EditClip(c => c with { Effects = copied.Effects, Speed = copied.Speed }, nameof(PasteEffects));
+        // Стопка едет вместе с настройками: порядок и выключенные эффекты тоже повторяются.
+        EditClip(
+            c => (copied.Stack.IsEmpty ? c.WithEffects(copied.Effects) : c.WithStack(copied.Stack)) with { Speed = copied.Speed },
+            nameof(PasteEffects));
         _app.Show(Strings.MontageEffectsPasted);
     }
 

@@ -15,6 +15,9 @@ using UMC.Core.Conversion;
 using UMC.Core.FFmpeg;
 using UMC.Core.Hardware;
 using UMC.Core.Media;
+using UMC.Core.Ocr;
+using UMC.Core.Translation;
+using UMC.Core.Text;
 using UMC.Core.Updates;
 
 namespace UMC.App.Services;
@@ -38,6 +41,9 @@ public sealed partial class AppServices : ObservableObject
     private readonly Func<Task<(EncoderSupport, HardwareInfo)>> _findCards;
     private EncoderSupport _found = EncoderSupport.CpuOnly;
     private Task _check = Task.CompletedTask;
+    private SpellChecker? _spelling;
+    private IOcrEngine? _ocr;
+    private ITranslator? _translator;
 
     /// <param name="folder">Папка с настройками и пресетами.</param>
     /// <param name="tools">null, если FFmpeg не найден.</param>
@@ -150,6 +156,68 @@ public sealed partial class AppServices : ObservableObject
         DevicesChanged?.Invoke();
         Queue.StartWaiting();
     }
+
+    /// <summary>Проверка орфографии: словари Hunspell из папки и свои слова из настроек.</summary>
+    public SpellChecker Spelling => _spelling ??= SpellLibrary.Open(Settings.DictionaryFolder, Settings.OwnWords);
+
+    /// <summary>Распознавание субтитров-картинок: Tesseract рядом с программой.</summary>
+    /// <returns>null, если Tesseract не найден.</returns>
+    public IOcrEngine? Ocr => _ocr ??= OcrTools.Find() is { } tools ? new TesseractOcr(tools.Program, Settings.OcrLanguages) : null;
+
+    /// <summary>Подменяет движок распознавания: так тесты проверяют весь путь без Tesseract.</summary>
+    public void SetOcr(IOcrEngine? engine) => _ocr = engine;
+
+    /// <summary>Модели перевода, которые лежат рядом с программой.</summary>
+    public IReadOnlyList<TranslationModel> Translations => TranslationModel.Installed(Settings.TranslateFolder);
+
+    /// <summary>Переводчик выбранной модели; null, если моделей нет.</summary>
+    /// <remarks>Модель читается при первом переводе: полторы сотни мегабайт в память просто так не берём.</remarks>
+    public ITranslator? Translator =>
+        _translator ??= (TranslationModel.Find(Settings.TranslateFolder) is { } model ? new MarianTranslator(model) : null);
+
+    /// <summary>Запоминает выбранную модель.</summary>
+    public void ChooseTranslation(TranslationModel model)
+    {
+        if (Settings.TranslateFolder == model.Folder)
+        {
+            return;
+        }
+
+        (_translator as IDisposable)?.Dispose();
+        _translator = null;
+        Settings.TranslateFolder = model.Folder;
+        SaveSettings();
+    }
+
+    /// <summary>Подменяет переводчика: так тесты проверяют весь путь без моделей.</summary>
+    public void SetTranslator(ITranslator? translator) => _translator = translator;
+
+    /// <summary>Добавляет слово в свои, если его там ещё нет.</summary>
+    /// <returns>true, если слово новое.</returns>
+    public bool AddOwnWord(string word)
+    {
+        var clean = word.Trim();
+        if (clean.Length == 0 || Settings.OwnWords.Contains(clean, StringComparer.CurrentCultureIgnoreCase))
+        {
+            return false;
+        }
+
+        Settings.OwnWords.Add(clean);
+        ForgetSpelling();
+        SaveSettings();
+        return true;
+    }
+
+    /// <summary>Заменяет список своих слов целиком.</summary>
+    public void SetOwnWords(IEnumerable<string> words)
+    {
+        Settings.OwnWords = [.. words.Select(w => w.Trim()).Where(w => w.Length > 0).Distinct(StringComparer.CurrentCultureIgnoreCase)];
+        ForgetSpelling();
+        SaveSettings();
+    }
+
+    /// <summary>Забывает собранную проверку: её надо пересобрать, если сменились словари или свои слова.</summary>
+    public void ForgetSpelling() => _spelling = null;
 
     public void SaveSettings()
     {

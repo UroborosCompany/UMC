@@ -18,6 +18,9 @@ public enum MontageTab
 {
     Cut,
     Effects,
+
+    /// <summary>Переходы между кусками: только в расширенном режиме.</summary>
+    Transitions,
     Whole,
 }
 
@@ -49,13 +52,18 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
         _app = app;
         _queue = queue;
         Player = new PlayerViewModel(app);
+        ClipPlayer = new PlayerViewModel(app);
         Files = new ClipFiles(app);
         Timeline = new TimelineViewModel(Player);
         Player.Moved += Timeline.Follow;
+        CreateMenu();
         Files.Changed += () =>
         {
             ShowPlan();
             Timeline.Refresh();
+            // Волна и ключевые кадры дочитываются потом: без этого уровень звука
+            // остался бы пустым до следующего выбора куска.
+            ShowSoundLevel();
         };
 
         Tab = new Picker(
@@ -96,6 +104,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
         CreateMotion();
         CreateSound();
         CreateScopes();
+        CreateInfo();
         CreatePreviews();
         CreateLayers();
         CreateProject();
@@ -110,6 +119,16 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
 
     public AppServices App => _app;
     public PlayerViewModel Player { get; }
+
+    /// <summary>Второй монитор: в нём файл из списка, а не ролик. Посмотреть исходник, не ставя его на дорожку.</summary>
+    public PlayerViewModel ClipPlayer { get; }
+
+    /// <summary>Монитор клипа показан: файл открыт и включён расширенный режим.</summary>
+    public bool IsClipMonitorSeen => IsExtended && ClipPlayer.HasMedia;
+
+    /// <summary>Имя файла в мониторе клипа.</summary>
+    [ObservableProperty]
+    public partial string ClipName { get; set; } = "";
     public ClipFiles Files { get; }
     public TimelineViewModel Timeline { get; }
 
@@ -424,7 +443,22 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
         _styleTiles.Dispose();
         CloseProject();
         Files.Dispose();
+        ClipPlayer.Dispose();
         Player.Dispose();
+    }
+
+    /// <summary>Открыть файл из списка в мониторе клипа.</summary>
+    [RelayCommand]
+    private void ShowSource(BinFile? file)
+    {
+        if (file is null)
+        {
+            return;
+        }
+
+        ClipName = file.Name;
+        ClipPlayer.Open(file.Media);
+        OnPropertyChanged(nameof(IsClipMonitorSeen));
     }
 
     [RelayCommand]
@@ -844,6 +878,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
                 video?.FrameRate is { } rate ? Texts.Fill(Strings.Fps, Texts.FrameRate(rate)) : null);
             StartText = Texts.TimeCode(clip.Start);
             EndText = Texts.TimeCode(clip.End);
+            ShowInfo();
         }
 
         MoveLeftCommand.NotifyCanExecuteChanged();

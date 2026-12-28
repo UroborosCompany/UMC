@@ -52,6 +52,8 @@ public sealed partial class MontageViewModel
                 (_item, _mark) = (null, null);
                 ShowMode();
                 Refresh();
+                OnPropertyChanged(nameof(IsClipMonitorSeen));
+                OnPropertyChanged(nameof(IsMixerSeen));
             }
         }
     }
@@ -87,6 +89,9 @@ public sealed partial class MontageViewModel
 
     public bool IsBinSeen => IsExtended && IsBinOpen;
 
+    /// <summary>Микшер стоит справа от дорожек; в простом режиме его нет.</summary>
+    public bool IsMixerSeen => IsExtended;
+
     /// <summary>Выбранный кусок дополнительной дорожки.</summary>
     public LayerItem? Item => _item is { } id ? _montage.Find(id) : null;
 
@@ -106,6 +111,21 @@ public sealed partial class MontageViewModel
     public bool IsNoteSeen => IsExtended && IsClipSeen;
     public bool IsOutputSeen => IsExtended ? IsWholeTab : IsCutTab;
     public bool IsEffectsSeen => IsEffectsTab && Clip is not null;
+
+    /// <summary>Открыта вкладка «Переходы».</summary>
+    public bool IsTransitionsTab => Equals(Tab.Value, MontageTab.Transitions);
+
+    /// <summary>Переходы показаны: своей вкладкой или прежним разделом внутри эффектов.</summary>
+    public bool IsTransitionSeen => IsTransitionPart || IsTransitionsTab;
+
+    /// <summary>Полоска разделов эффектов видна, когда это не переходы.</summary>
+    public bool IsPartsBoxSeen => IsEffectsSeen && !IsTransitionsTab;
+
+    /// <summary>Правая колонка свойств показана: и эффекты, и переходы.</summary>
+    public bool IsEffectsBoxSeen => (IsEffectsTab || IsTransitionsTab) && Clip is not null;
+
+    /// <summary>Настройки эффектов видны, когда это не переходы.</summary>
+    public bool IsEffectsBodySeen => IsEffectsSeen && !IsTransitionsTab && !IsTransitionPart;
     /// <summary>В расширенном режиме о способе сохранения говорится, только если начать нельзя.</summary>
     public bool IsSaySeen => !IsExtended || SayTone == Tone.Bad;
 
@@ -457,6 +477,13 @@ public sealed partial class MontageViewModel
         var at = TimeSpan.FromSeconds(Math.Round(Player.Position, 3));
         if (_montage.Marks.Where(m => Math.Abs((m.At - at).TotalSeconds) < MarkReach).MinBy(m => Math.Abs((m.At - at).TotalSeconds)) is { } old)
         {
+            if (IsMarksLocked)
+            {
+                // Запертые метки не убираются, пока их не разблокируют.
+                _app.Show(Strings.MontageMarkLocked);
+                return;
+            }
+
             Edit(m => m with { Marks = [.. m.Marks.Where(x => x != old)] }, Selected);
             _mark = null;
             ShowClip();
@@ -471,6 +498,12 @@ public sealed partial class MontageViewModel
     [RelayCommand]
     private void RemoveMark()
     {
+        if (IsMarksLocked)
+        {
+            _app.Show(Strings.MontageMarkLocked);
+            return;
+        }
+
         if (Mark is { } mark)
         {
             Edit(m => m with { Marks = [.. m.Marks.Where(x => x != mark)] }, Selected);
@@ -582,6 +615,23 @@ public sealed partial class MontageViewModel
     private void ShowMode()
     {
         Tab.Find(MontageTab.Cut).Text = IsExtended ? Strings.MontageTabClip : Strings.MontageTabCut;
+
+        // Переходы бывают только между кусками, поэтому и вкладка есть только в расширенном режиме.
+        var known = Tab.Choices.FirstOrDefault(c => Equals(c.Value, MontageTab.Transitions));
+        if (IsExtended && known is null)
+        {
+            Tab.Choices.Insert(Tab.Choices.Count - 1, new Choice(MontageTab.Transitions, Strings.MontageTabTransitions));
+        }
+        else if (!IsExtended && known is not null)
+        {
+            if (Equals(Tab.Value, MontageTab.Transitions))
+            {
+                Tab.Show(MontageTab.Cut);
+            }
+
+            Tab.Choices.Remove(known);
+        }
+
         OnPropertyChanged(nameof(IsExtended));
         OnPropertyChanged(nameof(IsBinSeen));
         ShowPanels();
@@ -592,12 +642,14 @@ public sealed partial class MontageViewModel
         foreach (var name in new[]
         {
             nameof(IsMarkSeen), nameof(IsTextSeen), nameof(IsClipSeen), nameof(IsItemSeen), nameof(IsPlaceSeen), nameof(IsFadeSeen), nameof(IsNoteSeen), nameof(IsOutputSeen),
-            nameof(IsEffectsSeen), nameof(IsPartSeen), nameof(IsSaySeen), nameof(IsClipNeeded), nameof(IsMainClip), nameof(CanShift), nameof(IsCaptionSeen), nameof(IsManyTextsSeen), nameof(IsAddTextSeen), nameof(IsMoreHidden),
+            nameof(IsEffectsSeen), nameof(IsPartSeen), nameof(IsTransitionsTab), nameof(IsTransitionSeen), nameof(IsPartsBoxSeen), nameof(IsEffectsBodySeen), nameof(IsEffectsBoxSeen), nameof(IsSaySeen), nameof(IsClipNeeded), nameof(IsMainClip), nameof(CanShift), nameof(IsCaptionSeen), nameof(IsManyTextsSeen), nameof(IsAddTextSeen), nameof(IsMoreHidden),
             nameof(IsFilesSeen), nameof(IsScopesSeen), nameof(IsMotionPlace), nameof(IsMotionKey), nameof(IsMotionSeen), nameof(IsKeySeen), nameof(HasMotionKeys),
         })
         {
             OnPropertyChanged(name);
         }
+
+        ShowStacks();
     }
 
     /// <summary>Показывает настройки выбранного куска другой дорожки, его пометку или метку.</summary>
@@ -640,10 +692,23 @@ public sealed partial class MontageViewModel
             }
         }
 
-        var top = 0.0;
-        foreach (var (row, layer) in Rows.Zip(layers))
+        // Значки как в Kdenlive: картинка и текст нумеруются снизу вверх (главная – V1),
+        // звук – сверху вниз (A1, A2).
+        var pictures = layers.Count(l => l.Kind != LayerKind.Audio);
+        var (sound, seen, top) = (0, 0, 0.0);
+        for (var i = 0; i < Rows.Count && i < layers.Count; i++)
         {
+            var (row, layer) = (Rows[i], layers[i]);
             (row.Name, row.State, row.Top) = (layer.Name, layer.State, top);
+            if (layer.Kind == LayerKind.Audio)
+            {
+                row.Badge = "A" + ++sound;
+            }
+            else
+            {
+                row.Badge = "V" + (pictures - ++seen + 1);
+            }
+
             top += row.Height;
         }
 

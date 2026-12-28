@@ -6,7 +6,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <NeutralLanguage>ru</NeutralLanguage>
 
-    <Version>0.1.0-dev</Version>
+    <Version>0.4.0</Version>
     <Product>UrosMovieCore</Product>
     <Company>UroborosCompany</Company>
     <Authors>UroborosCompany</Authors>

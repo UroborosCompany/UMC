@@ -32,6 +32,22 @@ public enum AfterQueue
     Shutdown,
 }
 
+/// <summary>Каким графиком показывать яркость кадра.</summary>
+public enum ScopeView
+{
+    /// <summary>Волна: яркость по времени.</summary>
+    Wave,
+
+    /// <summary>Столбики: сколько пикселей каждой яркости.</summary>
+    Bars,
+
+    /// <summary>Круг: то же по кругу, роза яркости.</summary>
+    Rose,
+
+    /// <summary>Кольцо: та же роза одной замкнутой кривой.</summary>
+    Ring,
+}
+
 /// <summary>Расположение панелей редактора субтитров.</summary>
 public enum EditorLayout
 {
@@ -104,6 +120,21 @@ public sealed class AppSettings
 
     public int PlayerVolume { get; set; } = 70;
 
+    // Орфография.
+    /// <summary>Свои слова: имена, названия, термины — их проверка пропускает.</summary>
+    public List<string> OwnWords { get; set; } = [];
+
+    /// <summary>Папка со словарями .aff и .dic; null — папка dict рядом с программой.</summary>
+    public string? DictionaryFolder { get; set; }
+
+    // Субтитры-картинки.
+    /// <summary>Языки распознавания Tesseract: «rus+eng» — русский и английский сразу.</summary>
+    public string OcrLanguages { get; set; } = "rus+eng";
+
+    // Перевод.
+    /// <summary>Папка выбранной модели перевода; null — папка translate рядом с программой.</summary>
+    public string? TranslateFolder { get; set; }
+
     // Монтаж.
     /// <summary>Расширенный режим: несколько дорожек.</summary>
     public bool MontageExtended { get; set; }
@@ -127,6 +158,15 @@ public sealed class AppSettings
 
     /// <summary>Свои пресеты эффектов монтажа.</summary>
     public List<EffectPreset> MontagePresets { get; set; } = [];
+
+    /// <summary>Вид графиков в «Информации»: волна, столбики, круг или кольцо.</summary>
+    public ScopeView MontageScopeView { get; set; } = ScopeView.Wave;
+
+    /// <summary>Метки заперты: их нельзя ни убрать, ни переименовать.</summary>
+    public bool MontageMarksLocked { get; set; }
+
+    /// <summary>Стиль субтитров в редакторе: название набора, обычный — пусто.</summary>
+    public string? SubtitleStyle { get; set; }
 
     public DeviceSettings For(VideoDevice device)
     {

@@ -14,6 +14,7 @@ Copyright (C) 2026 UroborosCompany.
 | [ANGLE](https://chromium.googlesource.com/angle/angle) | The ANGLE Project Authors | BSD-3-Clause |
 | [MicroCom](https://github.com/kekekeks/MicroCom) | Nikita Tsukanov | MIT |
 | [Tmds.DBus.Protocol](https://github.com/tmds/Tmds.DBus) | Tom Deseyn | MIT |
+| [Microsoft.ML.OnnxRuntime](https://github.com/microsoft/onnxruntime) 1.20.1 | Microsoft | MIT |
 | [UTF.Unknown](https://github.com/CharsetDetector/UTF-unknown) 2.8.0 | Mozilla, Shy Shalom, Rudi Pettazzi, J. Verdurmen | MPL 1.1 / GPL 2.0+ / LGPL 2.1+; здесь используется по GPL 2.0 |
 | [.NET](https://github.com/dotnet/runtime) 10 | .NET Foundation | MIT |
 
@@ -29,6 +30,39 @@ Copyright (C) 2026 UroborosCompany.
 | [FFmpeg](https://ffmpeg.org) 9.1, [сборка BtbN](https://github.com/BtbN/FFmpeg-Builds) `n9.1-7-gb19b76de55` | FFmpeg developers, в составе x264, x265, SVT-AV1 и другие | GPLv3 (сборка с `--enable-gpl --enable-version3`) |
 
 UMC не связывается с FFmpeg, а запускает его как отдельный процесс и общается с ним через командную строку.
+
+### Распознавание текста
+
+Субтитры-картинки распознаёт [Tesseract](https://github.com/tesseract-ocr/tesseract) (Apache 2.0),
+если он установлен в системе или лежит в папке `tesseract` рядом с программой. В сборку UMC
+он не входит и запускается как отдельная программа, как FFmpeg: программе достаются только
+картинки и готовый текст.
+
+### Модели перевода
+
+Переводят модели [OPUS-MT](https://github.com/Helsinki-NLP/OPUS-MT-train) (Helsinki-NLP,
+упакованы для ONNX проектом [Xenova](https://huggingface.co/Xenova)). Они распространяются
+по лицензии [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/): авторство указано здесь,
+а сами модели в сборку UMC не входят — их скачивают один раз и кладут в папку `translate`
+рядом с программой. Условия лицензии от этого не меняются, но и на код UMC они не влияют:
+программа только читает файлы модели.
+
+| Модель | Авторы | Лицензия |
+|---|---|---|
+| `opus-mt-ru-en` (encoder, decoder, tokenizer) | Helsinki-NLP, OPUS; упаковка для ONNX — Xenova | CC-BY-4.0 |
+
+Считает модели [ONNX Runtime](https://github.com/microsoft/onnxruntime) — он входит в программу
+как обычная библиотека (MIT, в таблице выше).
+
+### Словари орфографии
+
+| Словарь | Авторы | Лицензия |
+|---|---|---|
+| `dict/ru_RU.aff`, `dict/ru_RU.dic` | Alexander I. Lebedev и участники [hunspell-ru](https://github.com/LibreOffice/dictionaries/tree/master/ru_RU) | BSD, LGPL 2.1 или MPL 1.1 — на выбор |
+| `dict/en_US.aff`, `dict/en_US.dic` | Kevin Atkinson ([SCOWL](http://wordlist.aspell.net)), поддержка в LibreOffice — Marco A. G. Pinto | BSD-подобная, текст в `en_US.aff` |
+
+Словари — обычные данные: программа читает их своим разбором Hunspell и не связывается
+с библиотекой Hunspell, поэтому их лицензии на UMC не влияют.
 Поэтому GPLv3 у FFmpeg и GPLv2 у UMC не конфликтуют.
 
 Где взять исходный код именно этой сборки, написано в файле `ffmpeg/SOURCE.txt` рядом с `UMC.exe`.

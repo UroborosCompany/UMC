@@ -289,13 +289,50 @@ public sealed record MontageClip(MediaInfo Source, TimeSpan Start, TimeSpan End)
     /// <summary>Во сколько раз быстрее показывать: от 0,25 до 4.</summary>
     public double Speed { get; init; } = 1;
 
+    /// <summary>Настройки куска одним набором: то, что читает рендер и предпросмотр.</summary>
     public ClipEffects Effects { get; init; } = ClipEffects.None;
+
+    /// <summary>Эффекты куска стопкой: сколько угодно, по порядку, каждый можно выключить.</summary>
+    public EffectStack EffectStack { get; init; } = EffectStack.Empty;
+
+    /// <summary>Поставить стопку эффектов; общий набор настроек собирается из неё сразу.</summary>
+    public MontageClip WithStack(EffectStack stack) => this with { EffectStack = stack ?? EffectStack.Empty, Effects = (stack ?? EffectStack.Empty).Merge() };
+
+    /// <summary>
+    /// Правка настроек куска: изменённые группы попадают в стопку, набор для рендера
+    /// собирается заново из включённых эффектов.
+    /// </summary>
+    public MontageClip WithEffects(ClipEffects settings) => WithEffects(Effects, settings);
+
+    /// <summary>
+    /// Правка настроек из другого места: <paramref name="before"/> — что было,
+    /// <paramref name="after"/> — что стало. Изменившиеся группы догоняют стопку.
+    /// </summary>
+    public MontageClip WithEffects(ClipEffects before, ClipEffects after)
+    {
+        var stack = EffectStack.Sync(before, after);
+        return this with { EffectStack = stack, Effects = stack.Merge() };
+    }
 
     /// <summary>Эффекты куска выключены на время: видно исходную картинку, но настройки не потеряны.</summary>
     public bool IsEffectsOff { get; init; }
 
+    /// <summary>
+    /// Звук куска отделён на свою дорожку: сам кусок молчит, звук идёт с отдельной дорожки.
+    /// Настройки звука при этом остаются в куске — вернуть их можно, убрав отметку.
+    /// </summary>
+    public bool IsSoundDetached { get; init; }
+
     /// <summary>Что на самом деле применяется: выключенные эффекты не трогают ничего, кроме громкости.</summary>
-    internal ClipEffects Applied => IsEffectsOff ? ClipEffects.None with { Volume = Effects.Volume } : Effects;
+    internal ClipEffects Applied
+    {
+        get
+        {
+            var effects = IsEffectsOff ? ClipEffects.None with { Volume = Effects.Volume } : Effects;
+            // Отделённый звук молчит при любых настройках: он играет с отдельной дорожки.
+            return IsSoundDetached ? effects with { Volume = 0 } : effects;
+        }
+    }
 
     /// <summary>Переход к следующему куску. У последнего не используется.</summary>
     public TransitionKind Transition { get; init; }

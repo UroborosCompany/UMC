@@ -57,6 +57,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 [InstallDelete]
 ; У новой версии FFmpeg другие имена библиотек: прежние остались бы лежать.
 Type: filesandordirs; Name: "{app}\ffmpeg"
+Type: filesandordirs; Name: "{app}\dict"
 Type: filesandordirs; Name: "{app}\licenses"
 
 [Files]

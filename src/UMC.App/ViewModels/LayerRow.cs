@@ -30,6 +30,13 @@ public sealed partial class LayerRow(MontageViewModel owner, int id, LayerKind k
     [ObservableProperty]
     public partial string Name { get; set; } = "";
 
+    /// <summary>Значок дорожки как в Kdenlive: V1, V2 – картинка и текст, A1, A2 – звук.</summary>
+    [ObservableProperty]
+    public partial string Badge { get; set; } = "";
+
+    /// <summary>Значок относится к картинке, а не к звуку.</summary>
+    public bool IsPictureRow => Kind != LayerKind.Audio;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Eye), nameof(Sound), nameof(Lock), nameof(IsOff))]
     public partial TrackState State { get; set; }

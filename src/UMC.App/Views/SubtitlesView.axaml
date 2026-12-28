@@ -4,9 +4,67 @@
              xmlns:res="using:UMC.App.Resources"
              xmlns:v="using:UMC.App.Views"
              xmlns:vm="using:UMC.App.ViewModels"
+             xmlns:sub="using:UMC.Core.Subtitles"
              x:Class="UMC.App.Views.SubtitlesView"
              x:DataType="vm:SubtitlesViewModel">
+  <UserControl.DataTemplates>
+    <!-- Ползунок с подписью и числом в одной строке -->
+    <DataTemplate x:DataType="vm:Knob">
+      <Grid ColumnDefinitions="120,*,54" ColumnSpacing="8" MinHeight="28" IsEnabled="{Binding IsEnabled}">
+        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" />
+        <Slider Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" SmallChange="{Binding Step}" LargeChange="{Binding Step}"
+                Value="{Binding Value}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label}" />
+        <TextBlock Grid.Column="2" Classes="small" FontSize="12.5" Text="{Binding Text}" VerticalAlignment="Center" TextAlignment="Right" />
+      </Grid>
+    </DataTemplate>
+    <!-- Образец цвета -->
+    <DataTemplate x:DataType="vm:StyleSwatch">
+      <Button Classes="swatch" Classes.on="{Binding IsCurrent}" Command="{Binding Choose}" ToolTip.Tip="{Binding Hex}" AutomationProperties.Name="{Binding Hex}">
+        <Border Background="{Binding Brush}" />
+      </Button>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
   <UserControl.Styles>
+    <Style Selector="Button.swatch">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Padding" Value="2" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="Button.swatch > Border">
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Margin" Value="1" />
+    </Style>
+    <Style Selector="Button.styletile">
+      <Setter Property="Width" Value="102" />
+      <Setter Property="Padding" Value="2" />
+      <Setter Property="Margin" Value="0,0,5,5" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Background" Value="{DynamicResource Ctl}" />
+    </Style>
+    <Style Selector="Button.styletile.on">
+      <Setter Property="BorderBrush" Value="{DynamicResource Acc}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.styletile TextBlock">
+      <Setter Property="Margin" Value="0,2,0,0" />
+      <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+    </Style>
+    <Style Selector="Button.styletile.on TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="Button.swatch.on">
+      <Setter Property="BorderBrush" Value="{DynamicResource Acc}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
     <!-- Меню -->
     <Style Selector="Menu#Bar > MenuItem">
       <Setter Property="Padding" Value="11,5" />
@@ -219,15 +277,8 @@
         <MenuItem Header="{x:Static res:Strings.SubItalic}" InputGesture="Ctrl+I" Command="{Binding ItalicCommand}" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuSpelling}">
-        <!-- TODO (после первой версии): проверка орфографии. -->
-        <MenuItem IsEnabled="False">
-          <MenuItem.Header>
-            <DockPanel>
-              <TextBlock DockPanel.Dock="Right" Classes="later" Text="{x:Static res:Strings.Later}" />
-              <TextBlock Text="{x:Static res:Strings.SubSpelling}" />
-            </DockPanel>
-          </MenuItem.Header>
-        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.SubSpelling}" InputGesture="Ctrl+Shift+O" Command="{Binding SpellCommand}" />
+        <MenuItem Header="{x:Static res:Strings.SubSpellingOwn}" Command="{Binding OwnWordsCommand}" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuVideo}">
         <MenuItem Header="{x:Static res:Strings.SubOpenVideo}" Command="{Binding OpenVideoCommand}" />
@@ -246,26 +297,11 @@
         <MenuItem Header="{x:Static res:Strings.SubSetStart}" InputGesture="F9" Command="{Binding SetStartCommand}" />
         <MenuItem Header="{x:Static res:Strings.SubSetEnd}" InputGesture="F10" Command="{Binding SetEndCommand}" />
         <Separator />
-        <!-- TODO (после первой версии): синхронизация по двум точкам. -->
-        <MenuItem IsEnabled="False">
-          <MenuItem.Header>
-            <DockPanel>
-              <TextBlock DockPanel.Dock="Right" Classes="later" Text="{x:Static res:Strings.Later}" />
-              <TextBlock Text="{x:Static res:Strings.SubTwoPoints}" />
-            </DockPanel>
-          </MenuItem.Header>
-        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.SubTwoPoints}" Command="{Binding SyncCommand}" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuTranslate}">
-        <!-- TODO (после первой версии): автоперевод. -->
-        <MenuItem IsEnabled="False">
-          <MenuItem.Header>
-            <DockPanel>
-              <TextBlock DockPanel.Dock="Right" Classes="later" Text="{x:Static res:Strings.Later}" />
-              <TextBlock Text="{x:Static res:Strings.SubTranslate}" />
-            </DockPanel>
-          </MenuItem.Header>
-        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.SubTranslate}" Command="{Binding TranslateCommand}"
+                  ToolTip.Tip="{x:Static res:Strings.SubTranslateTip}" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuOptions}">
         <MenuItem Header="{x:Static res:Strings.SubOptions}" Command="{Binding OpenOptionsCommand}" />
@@ -368,6 +404,95 @@
             <Button Classes="ib" Command="{Binding WrapCommand}" ToolTip.Tip="{x:Static res:Strings.SubWrap}" AutomationProperties.Name="{x:Static res:Strings.SubWrap}"><c:Icon Classes="s" Kind="Balance" /></Button>
             <Button Classes="ib" Command="{Binding UnwrapCommand}" ToolTip.Tip="{x:Static res:Strings.SubUnwrap}" AutomationProperties.Name="{x:Static res:Strings.SubUnwrap}"><c:Icon Classes="s" Kind="Unbreak" /></Button>
             <Button Classes="ib" Command="{Binding ItalicCommand}" ToolTip.Tip="{x:Static res:Strings.SubItalicTip}" AutomationProperties.Name="{x:Static res:Strings.SubItalicTip}"><c:Icon Classes="s" Kind="Italic" /></Button>
+            <Button x:Name="StyleButton" Classes="ib" ToolTip.Tip="{x:Static res:Strings.SubStyleTip}" AutomationProperties.Name="{x:Static res:Strings.SubStyle}">
+              <Button.Flyout>
+                <Flyout Placement="LeftEdgeAlignedTop">
+                  <ScrollViewer MaxHeight="580">
+                    <StackPanel Width="336" Spacing="9">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Classes="small" Text="{Binding StyleName}" Foreground="{DynamicResource Dim}" />
+                        <TextBlock Classes="b" Text="{x:Static res:Strings.SubStyle}" />
+                      </DockPanel>
+                      <TextBlock Classes="hint" TextWrapping="Wrap" Text="{x:Static res:Strings.SubStyleHint}" />
+
+                      <TextBlock Classes="h2" Text="{x:Static res:Strings.SubStyleSets}" />
+                      <ItemsControl ItemsSource="{Binding Styles}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:StyleChoice">
+                            <Button Classes="styletile" Classes.on="{Binding IsCurrent}" Command="{Binding Choose}" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                              <StackPanel>
+                                <Panel ClipToBounds="True">
+                                  <c:StyleTile Height="82" Style="{Binding Style}" Frame="{Binding Frame}" Sample="Туман" />
+                                </Panel>
+                                <TextBlock Classes="small" Text="{Binding Name}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+                              </StackPanel>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <WrapPanel>
+                        <Button Classes="btn" Margin="0,0,5,0" Command="{Binding TakeStylesCommand}" Content="{x:Static res:Strings.SubStyleTakeShort}" ToolTip.Tip="{x:Static res:Strings.SubStyleTake}" />
+                        <Button Classes="btn" Margin="0,0,5,0" Command="{Binding SaveStyleCommand}" Content="{x:Static res:Strings.SubStyleSaveShort}" ToolTip.Tip="{x:Static res:Strings.SubStyleSave}" />
+                        <Button Classes="btn" Command="{Binding UseUsualCommand}" Content="{x:Static res:Strings.SubStyleUsual}" />
+                      </WrapPanel>
+
+                      <TextBlock Classes="h2" Text="{x:Static res:Strings.SubStyleFont}" Margin="0,4,0,0" />
+                      <Grid ColumnDefinitions="120,*" ColumnSpacing="8">
+                        <TextBlock Text="{x:Static res:Strings.SubStyleFont}" VerticalAlignment="Center" FontSize="13" />
+                        <TextBox Grid.Column="1" Padding="8,5" Text="{Binding StyleFont, Mode=TwoWay}" AutomationProperties.Name="{x:Static res:Strings.SubStyleFont}" />
+                      </Grid>
+                      <WrapPanel>
+                        <ToggleButton Classes="btn" Margin="0,0,5,5" IsChecked="{Binding IsStyleBold, Mode=TwoWay}" Content="{x:Static res:Strings.SubStyleBold}" />
+                        <ToggleButton Classes="btn" Margin="0,0,5,5" IsChecked="{Binding IsStyleItalic, Mode=TwoWay}" Content="{x:Static res:Strings.SubStyleItalic}" />
+                        <ToggleButton Classes="btn" Margin="0,0,5,5" IsChecked="{Binding IsStyleUnderline, Mode=TwoWay}" Content="{x:Static res:Strings.SubStyleUnderline}" />
+                        <ToggleButton Classes="btn" Margin="0,0,5,5" IsChecked="{Binding IsStyleBoxed, Mode=TwoWay}" Content="{x:Static res:Strings.SubStyleBoxed}" />
+                        <ToggleButton Classes="btn" Margin="0,0,5,5" IsChecked="{Binding IsKaraoke, Mode=TwoWay}" Content="{x:Static res:Strings.SubStyleKaraoke}" ToolTip.Tip="{x:Static res:Strings.SubStyleKaraokeHint}" />
+                      </WrapPanel>
+                      <ContentControl Content="{Binding StyleSize}" />
+                      <ContentControl Content="{Binding StyleSpacing}" />
+                      <ContentControl Content="{Binding StyleWidth}" />
+
+                      <TextBlock Classes="h2" Text="{x:Static res:Strings.SubStylePrimary}" Margin="0,4,0,0" />
+                      <ItemsControl ItemsSource="{Binding TextColours}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      </ItemsControl>
+                      <TextBlock Classes="h2" Text="{x:Static res:Strings.SubStyleOutlineColor}" />
+                      <ItemsControl ItemsSource="{Binding OutlineColours}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      </ItemsControl>
+                      <TextBlock Classes="h2" Text="{x:Static res:Strings.SubStyleShadowColor}" />
+                      <ItemsControl ItemsSource="{Binding ShadowColours}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      </ItemsControl>
+                      <ContentControl Content="{Binding StyleOutline}" />
+                      <ContentControl Content="{Binding StyleBlur}" />
+                      <ContentControl Content="{Binding StyleShadow}" />
+                      <ContentControl Content="{Binding StyleOpacity}" />
+
+                      <TextBlock Classes="h2" Text="{x:Static res:Strings.SubStyleAlignment}" Margin="0,4,0,0" />
+                      <ItemsControl ItemsSource="{Binding StylePlaces}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="9" ColumnSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:PlaceChoice">
+                            <Button Classes="btn zone" Classes.on="{Binding IsCurrent}" Command="{Binding Choose}" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}" Height="26">
+                              <Border Classes="mark" HorizontalAlignment="{Binding Horizontal}" VerticalAlignment="{Binding Vertical}" />
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <ContentControl Content="{Binding StyleMarginSide}" />
+                      <ContentControl Content="{Binding StyleMarginEdge}" />
+                      <Grid ColumnDefinitions="120,*" ColumnSpacing="8">
+                        <TextBlock Text="{x:Static res:Strings.SubStyleWrap}" VerticalAlignment="Center" FontSize="13" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding WrapPicker.Choices}" SelectedItem="{Binding WrapPicker.Selected}" />
+                      </Grid>
+                    </StackPanel>
+                  </ScrollViewer>
+                </Flyout>
+              </Button.Flyout>
+              <c:Icon Classes="s" Kind="Text" />
+            </Button>
             <Button x:Name="PlaceButton" Classes="ib" IsEnabled="{Binding CanPlace}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding PlaceTip}" AutomationProperties.Name="{Binding PlaceTip}">
               <Button.Flyout>
                 <Flyout Placement="LeftEdgeAlignedTop">
@@ -450,7 +575,7 @@
                      HorizontalAlignment="Right" MaxWidth="150" />
         </Grid>
         <Panel Background="Black">
-          <c:VideoScreen Player="{Binding Player}" Caption="{Binding Caption}" CaptionCanvas="{Binding Player.CaptionCanvas}" IsActive="{Binding Player.IsInWindow}"
+          <c:VideoScreen Player="{Binding Player}" Caption="{Binding Caption}" CaptionStyle="{Binding Style}" CaptionCanvas="{Binding Player.CaptionCanvas}" IsActive="{Binding Player.IsInWindow}"
                          x:Name="Screen" CanMoveCaption="{Binding HoldsPlace}" PointerPressed="OnVideoPressed" />
           <StackPanel IsVisible="{Binding !Player.HasMedia}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
             <TextBlock Text="{x:Static res:Strings.SubVideoNone}" Foreground="#a8b3ad" HorizontalAlignment="Center" />

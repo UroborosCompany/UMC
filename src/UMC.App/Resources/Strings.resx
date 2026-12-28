@@ -403,7 +403,7 @@
   <data name="SubRate" xml:space="preserve"><value>Сменить частоту кадров…</value></data>
   <data name="SubSetAll" xml:space="preserve"><value>Начало строки здесь, остальные сдвинуть</value></data>
   <data name="SubTwoPoints" xml:space="preserve"><value>Синхронизация по двум точкам</value></data>
-  <data name="SubTranslate" xml:space="preserve"><value>Автоперевод</value></data>
+  <data name="SubTranslate" xml:space="preserve"><value>Перевести…</value></data>
   <data name="SubOptions" xml:space="preserve"><value>Настройки субтитров</value></data>
   <data name="SubLayout" xml:space="preserve"><value>Расположение панелей…</value></data>
   <data name="SubLayoutTip" xml:space="preserve"><value>Расположение панелей</value></data>
@@ -742,8 +742,9 @@
   <data name="MontageEmpty" xml:space="preserve"><value>Одно можно обрезать, несколько – склеить.</value></data>
   <data name="MontageAdded" xml:space="preserve"><value>Добавлено в конец: {0}</value></data>
   <data name="MontageNoVideo" xml:space="preserve"><value>В {0} нет видео, в монтаж добавить нечего</value></data>
-  <data name="MontageTabCut" xml:space="preserve"><value>Резка</value></data>
+  <data name="MontageTabCut" xml:space="preserve"><value>Информация</value></data>
   <data name="MontageTabEffects" xml:space="preserve"><value>Эффекты</value></data>
+  <data name="MontageTabTransitions" xml:space="preserve"><value>Переходы</value></data>
   <data name="MontageTabWhole" xml:space="preserve"><value>Весь ролик</value></data>
   <data name="MontageCut" xml:space="preserve"><value>Разрезать</value></data>
   <data name="MontageCutTip" xml:space="preserve"><value>Разрезать там, где стоит указатель (S)</value></data>
@@ -940,6 +941,8 @@
   <data name="MontageMagnet" xml:space="preserve"><value>Магнит: куски липнут к указателю, меткам и соседям (N)</value></data>
   <data name="MontageRipple" xml:space="preserve"><value>Сдвигать следом: правка главной дорожки двигает текст, звук и метки, а пустое место закрывается (R)</value></data>
   <data name="MontageMarkTip" xml:space="preserve"><value>Поставить или убрать метку там, где стоит указатель (M)</value></data>
+  <data name="MontageClipMonitor" xml:space="preserve"><value>Монитор клипа</value></data>
+  <data name="MontageClipMonitorTip" xml:space="preserve"><value>Посмотреть файл из списка, не ставя его на дорожку</value></data>
   <data name="MontageLeftPanel" xml:space="preserve"><value>Показать или спрятать список файлов</value></data>
   <data name="MontageMark" xml:space="preserve"><value>Метка</value></data>
   <data name="MontageMarkHint" xml:space="preserve"><value>Например: «отсюда взять в начало» или «склеить с закатом»</value></data>
@@ -1162,6 +1165,8 @@
   <data name="MontageEvenHint" xml:space="preserve"><value>Тихие места становятся слышнее, громкие – тише. Годится для записи с телефона.</value></data>
   <data name="MontageSoundHint" xml:space="preserve"><value>Громкость и частоты слышны в плеере сразу: сохранять не нужно.</value></data>
   <data name="MontageSoundNeedSound" xml:space="preserve"><value>У картинки нет звука: менять нечего.</value></data>
+  <data name="MontageMixVolumeHint" xml:space="preserve"><value>Полоса — громкость дорожки в децибелах, M — тишина.</value></data>
+  <data name="MontageMixPane" xml:space="preserve"><value>Микшер</value></data>
   <data name="MontageMixTitle" xml:space="preserve"><value>Дорожки ролика</value></data>
   <data name="MontageMixHint" xml:space="preserve"><value>Громкость и тишина каждой дорожки. Роль решает, кто говорит, а кто стихает.</value></data>
   <data name="MontageRolePlain" xml:space="preserve"><value>Обычная</value></data>
@@ -1192,4 +1197,182 @@
   <data name="MontageRecordGoing" xml:space="preserve"><value>Идёт запись. Нажмите ещё раз, чтобы остановить.</value></data>
   <data name="MontageRecordNoDevice" xml:space="preserve"><value>Микрофон не найден: проверьте, что он подключён и не занят другой программой.</value></data>
   <data name="MontageRecordEmpty" xml:space="preserve"><value>Запись пустая: микрофон ничего не передал.</value></data>
+  <data name="MontageFxVideo" xml:space="preserve"><value>Эффекты видео</value></data>
+  <data name="MontageFxAudio" xml:space="preserve"><value>Эффекты звука</value></data>
+  <data name="MontageFxAdd" xml:space="preserve"><value>＋ добавить</value></data>
+  <data name="MontageFxAddVideo" xml:space="preserve"><value>＋ Добавить эффект к видео</value></data>
+  <data name="MontageFxAddAudio" xml:space="preserve"><value>＋ Добавить эффект к звуку</value></data>
+  <data name="MontageFxFind" xml:space="preserve"><value>Найти эффект…</value></data>
+  <data name="MontageFxEmptyVideo" xml:space="preserve"><value>Стопка пуста: нажмите «добавить», чтобы взять эффект из списка.</value></data>
+  <data name="MontageFxEmptyAudio" xml:space="preserve"><value>Со звуком пока ничего не делаем: нажмите «добавить».</value></data>
+  <data name="MontageFxTip" xml:space="preserve"><value>Стопка идёт сверху вниз. Выключенный эффект лежит в стопке, но ничего не меняет.</value></data>
+  <data name="MontageFxUp" xml:space="preserve"><value>Выше</value></data>
+  <data name="MontageFxDown" xml:space="preserve"><value>Ниже</value></data>
+  <data name="MontageFxRemove" xml:space="preserve"><value>Убрать из стопки</value></data>
+  <data name="MontageFxGrip" xml:space="preserve"><value>Перетащить: держите и ведите вверх или вниз</value></data>
+  <data name="MontageFxNothingFound" xml:space="preserve"><value>Такого эффекта нет.</value></data>
+  <data name="MontageFxCopied" xml:space="preserve"><value>Стопка эффектов скопирована</value></data>
+  <data name="MontageFxPasted" xml:space="preserve"><value>Стопка эффектов вставлена</value></data>
+  <data name="FxPicture" xml:space="preserve"><value>Основа</value></data>
+  <data name="FxLut" xml:space="preserve"><value>Кино</value></data>
+  <data name="FxVignette" xml:space="preserve"><value>Виньетка</value></data>
+  <data name="FxGrain" xml:space="preserve"><value>Зерно</value></data>
+  <data name="FxDenoise" xml:space="preserve"><value>Убрать шум</value></data>
+  <data name="FxCaption" xml:space="preserve"><value>Надпись</value></data>
+  <data name="FxMotion" xml:space="preserve"><value>Движение</value></data>
+  <data name="FxVolume" xml:space="preserve"><value>Громкость</value></data>
+  <data name="FxEq" xml:space="preserve"><value>Частоты</value></data>
+  <data name="FxAudioNoise" xml:space="preserve"><value>Убрать шум звука</value></data>
+  <data name="FxEvenness" xml:space="preserve"><value>Ровный звук</value></data>
+  <data name="FxFades" xml:space="preserve"><value>Появление и уход</value></data>
+  <data name="MontageFxAsIs" xml:space="preserve"><value>как в исходном видео</value></data>
+  <data name="MontageFxOn" xml:space="preserve"><value>включено</value></data>
+  <data name="InfoVideo" xml:space="preserve"><value>ВИДЕО</value></data>
+  <data name="InfoSound" xml:space="preserve"><value>ЗВУК</value></data>
+  <data name="InfoFormat" xml:space="preserve"><value>Формат</value></data>
+  <data name="InfoFrame" xml:space="preserve"><value>Кадр</value></data>
+  <data name="InfoLength" xml:space="preserve"><value>Длительность</value></data>
+  <data name="InfoBitrate" xml:space="preserve"><value>Битрейт</value></data>
+  <data name="InfoSize" xml:space="preserve"><value>Размер</value></data>
+  <data name="InfoShot" xml:space="preserve"><value>Снято</value></data>
+  <data name="InfoCodec" xml:space="preserve"><value>Кодек</value></data>
+  <data name="InfoChannels" xml:space="preserve"><value>Каналы</value></data>
+  <data name="InfoLoudness" xml:space="preserve"><value>Громкость</value></data>
+  <data name="InfoPeak" xml:space="preserve"><value>Пик</value></data>
+  <data name="InfoMono" xml:space="preserve"><value>моно</value></data>
+  <data name="InfoStereo" xml:space="preserve"><value>стерео</value></data>
+  <data name="InfoMulti" xml:space="preserve"><value>многоканальный</value></data>
+  <data name="InfoGraphs" xml:space="preserve"><value>Вид графиков</value></data>
+  <data name="InfoGraphLuma" xml:space="preserve"><value>Яркость по кадру</value></data>
+  <data name="InfoGraphHues" xml:space="preserve"><value>Оттенки и насыщенность</value></data>
+  <data name="InfoGraphHuesHint" xml:space="preserve"><value>К · П · Ж · С</value></data>
+  <data name="InfoNoSound" xml:space="preserve"><value>звука нет</value></data>
+  <data name="InfoNoGraph" xml:space="preserve"><value>Кадр появится, когда плеер его покажет.</value></data>
+  <data name="GraphWave" xml:space="preserve"><value>Волна</value></data>
+  <data name="GraphBars" xml:space="preserve"><value>Столбики</value></data>
+  <data name="GraphRose" xml:space="preserve"><value>Круг</value></data>
+  <data name="GraphRing" xml:space="preserve"><value>Кольцо</value></data>
+  <data name="UnitLufs" xml:space="preserve"><value>LUFS</value></data>
+  <data name="InfoKHz" xml:space="preserve"><value>{0} кГц</value></data>
+  <data name="InfoLevelStereo" xml:space="preserve"><value>L · R</value></data>
+  <data name="InfoLevelMono" xml:space="preserve"><value>М</value></data>
+  <data name="InfoLevel" xml:space="preserve"><value>Уровень звука</value></data>
+  <data name="InfoView" xml:space="preserve"><value>Вид</value></data>
+  <data name="MontageMarkToggle" xml:space="preserve"><value>Добавить/удалить маркер</value></data>
+  <data name="MontageMarkEdit" xml:space="preserve"><value>Изменить маркер…</value></data>
+  <data name="MontageMarkLock" xml:space="preserve"><value>Блокировать маркеры</value></data>
+  <data name="MontageMarkExport" xml:space="preserve"><value>Экспорт маркеров…</value></data>
+  <data name="MontageMarkGo" xml:space="preserve"><value>Перейти к маркеру…</value></data>
+  <data name="MontageMarkSaved" xml:space="preserve"><value>Маркеры сохранены: {0}</value></data>
+  <data name="MontageMarkNone" xml:space="preserve"><value>Маркеров нет</value></data>
+  <data name="MontageMarkSaveKind" xml:space="preserve"><value>Список глав</value></data>
+  <data name="MontageMarkLocked" xml:space="preserve"><value>Маркеры заблокированы</value></data>
+  <data name="MontageSetIn" xml:space="preserve"><value>Установить начало участка</value></data>
+  <data name="MontageSetOut" xml:space="preserve"><value>Установить конец участка</value></data>
+  <data name="MontageSplitSound" xml:space="preserve"><value>Отделить звук</value></data>
+  <data name="MontageSplitSoundHint" xml:space="preserve"><value>звук уйдёт на дорожку A1</value></data>
+  <data name="MontageFreeze" xml:space="preserve"><value>Стоп-кадр</value></data>
+  <data name="MontageFreezeHint" xml:space="preserve"><value>кадр встанет на 2 секунды</value></data>
+  <data name="MontageFreezeGoing" xml:space="preserve"><value>Готовим стоп-кадр…</value></data>
+  <data name="MontageSpeedMenu" xml:space="preserve"><value>Скорость…</value></data>
+  <data name="MontageMenuMarkTitle" xml:space="preserve"><value>Маркер</value></data>
+  <data name="SubStyle" xml:space="preserve"><value>Стиль</value></data>
+  <data name="SubStyleTip" xml:space="preserve"><value>Как выглядят субтитры</value></data>
+  <data name="SubStyleUsual" xml:space="preserve"><value>Обычный стиль</value></data>
+  <data name="SubStyleChosen" xml:space="preserve"><value>Стиль «{0}»</value></data>
+  <data name="SubStyleSets" xml:space="preserve"><value>Готовые наборы</value></data>
+  <data name="SubStyleFont" xml:space="preserve"><value>Гарнитура</value></data>
+  <data name="SubStyleSize" xml:space="preserve"><value>Размер</value></data>
+  <data name="SubStyleBold" xml:space="preserve"><value>Жирный</value></data>
+  <data name="SubStyleItalic" xml:space="preserve"><value>Курсив</value></data>
+  <data name="SubStyleUnderline" xml:space="preserve"><value>Подчёркнутый</value></data>
+  <data name="SubStyleSpacing" xml:space="preserve"><value>Между буквами</value></data>
+  <data name="SubStyleWidth" xml:space="preserve"><value>Ширина букв</value></data>
+  <data name="SubStylePrimary" xml:space="preserve"><value>Цвет букв</value></data>
+  <data name="SubStyleOutlineColor" xml:space="preserve"><value>Цвет обводки</value></data>
+  <data name="SubStyleShadowColor" xml:space="preserve"><value>Цвет тени</value></data>
+  <data name="SubStyleOutline" xml:space="preserve"><value>Толщина обводки</value></data>
+  <data name="SubStyleBlur" xml:space="preserve"><value>Размытие обводки</value></data>
+  <data name="SubStyleShadow" xml:space="preserve"><value>Сдвиг тени</value></data>
+  <data name="SubStyleOpacity" xml:space="preserve"><value>Непрозрачность</value></data>
+  <data name="SubStyleAlignment" xml:space="preserve"><value>Место на кадре</value></data>
+  <data name="SubStyleMargins" xml:space="preserve"><value>Поля по краям</value></data>
+  <data name="SubStyleWrap" xml:space="preserve"><value>Перенос строк</value></data>
+  <data name="SubStyleWrapSmart" xml:space="preserve"><value>Как лучше</value></data>
+  <data name="SubStyleWrapWords" xml:space="preserve"><value>По словам</value></data>
+  <data name="SubStyleWrapNone" xml:space="preserve"><value>Не переносить</value></data>
+  <data name="SubStyleKaraoke" xml:space="preserve"><value>Караоке</value></data>
+  <data name="SubStyleKaraokeHint" xml:space="preserve"><value>подсветка слова по мере произнесения</value></data>
+  <data name="SubStyleBoxed" xml:space="preserve"><value>В рамке</value></data>
+  <data name="SubStyleHint" xml:space="preserve"><value>Тот же стиль уходит в готовый файл: в плеере и в видео буквы одинаковые.</value></data>
+  <data name="SubStyleColorTip" xml:space="preserve"><value>Нажмите, чтобы выбрать цвет</value></data>
+  <data name="SubStyleBoldTip" xml:space="preserve"><value>Жирные буквы (Ctrl+B)</value></data>
+  <data name="SubStyleTake" xml:space="preserve"><value>Взять стили из файла…</value></data>
+  <data name="SubStyleFileKind" xml:space="preserve"><value>Стили ASS</value></data>
+  <data name="SubStyleTaken" xml:space="preserve"><value>Взято стилей: {0}</value></data>
+  <data name="SubStyleTakenNone" xml:space="preserve"><value>Новых стилей в файле нет</value></data>
+  <data name="SubStyleSave" xml:space="preserve"><value>Сохранить стиль в файл…</value></data>
+  <data name="SubStyleSaved" xml:space="preserve"><value>Стиль записан в «{0}»</value></data>
+  <data name="SubStyleTakeShort" xml:space="preserve"><value>Взять стили</value></data>
+  <data name="SubStyleSaveShort" xml:space="preserve"><value>Сохранить стиль</value></data>
+  <data name="SubStyleMine" xml:space="preserve"><value>свой</value></data>
+  <data name="SubStyleRemove" xml:space="preserve"><value>Убрать из списка</value></data>
+  <data name="SyncSummary" xml:space="preserve"><value>Точек: {0}, сдвиг {1}, растяжение ×{2}</value></data>
+  <data name="SyncSummaryShift" xml:space="preserve"><value>Точек: {0}, сдвиг {1}</value></data>
+  <data name="SyncPreview" xml:space="preserve"><value>Строка {0}: {1} → {2}</value></data>
+  <data name="SyncBind" xml:space="preserve"><value>Привязать</value></data>
+  <data name="SyncBindNone" xml:space="preserve"><value>Выберите строку в таблице</value></data>
+  <data name="SyncBindTo" xml:space="preserve"><value>Привязать строку {0} к {1}</value></data>
+  <data name="SyncRun" xml:space="preserve"><value>Синхронизировать</value></data>
+  <data name="SyncDone" xml:space="preserve"><value>Время поставлено по точкам: {0}</value></data>
+  <data name="SyncEmpty" xml:space="preserve"><value>Пока нет ни одной точки</value></data>
+  <data name="SyncBad" xml:space="preserve"><value>Время в видео должно расти: иначе строки поедут назад</value></data>
+  <data name="SyncHint" xml:space="preserve"><value>Поставьте указатель туда, где слышно начало строки, выберите строку и нажмите «Привязать». Двух точек хватит, чтобы растянуть весь файл; лишние точки нужны, если из видео вырезали кусок.</value></data>
+  <data name="SyncSubtitle" xml:space="preserve"><value>В субтитрах</value></data>
+  <data name="SyncVideo" xml:space="preserve"><value>В видео</value></data>
+  <data name="SyncLine" xml:space="preserve"><value>Строка</value></data>
+  <data name="SyncRemove" xml:space="preserve"><value>Убрать</value></data>
+  <data name="SyncSort" xml:space="preserve"><value>По порядку</value></data>
+  <data name="SpellTitle" xml:space="preserve"><value>Проверка орфографии</value></data>
+  <data name="SpellRun" xml:space="preserve"><value>Готово</value></data>
+  <data name="SpellNone" xml:space="preserve"><value>Ошибок нет: всё написано верно.</value></data>
+  <data name="SpellAllFixed" xml:space="preserve"><value>Исправлено слов: {0}. Ошибок больше нет.</value></data>
+  <data name="SpellSummary" xml:space="preserve"><value>Ошибок: {0} в {1} словах</value></data>
+  <data name="SpellTimes" xml:space="preserve"><value>{0} раза</value></data>
+  <data name="SpellWord" xml:space="preserve"><value>Слово</value></data>
+  <data name="SpellLine" xml:space="preserve"><value>Строка</value></data>
+  <data name="SpellWhere" xml:space="preserve"><value>Начало</value></data>
+  <data name="SpellReplace" xml:space="preserve"><value>Заменить на:</value></data>
+  <data name="SpellOne" xml:space="preserve"><value>Заменить</value></data>
+  <data name="SpellAll" xml:space="preserve"><value>Заменить все</value></data>
+  <data name="SpellOwnWord" xml:space="preserve"><value>В свои слова</value></data>
+  <data name="SpellSkip" xml:space="preserve"><value>Пропустить</value></data>
+  <data name="SpellVariants" xml:space="preserve"><value>Варианты замены</value></data>
+  <data name="SpellNoDictTitle" xml:space="preserve"><value>Нет словарей</value></data>
+  <data name="SpellNoDict" xml:space="preserve"><value>Положите словари .aff и .dic в папку {0} рядом с программой: русский и английский уже идут вместе с ней. Свои слова — в меню «Орфография → Свои слова».</value></data>
+  <data name="SpellDone" xml:space="preserve"><value>Исправлено слов: {0}</value></data>
+  <data name="SpellOwned" xml:space="preserve"><value>Своих слов добавлено: {0}</value></data>
+  <data name="SpellOwnTitle" xml:space="preserve"><value>Свои слова</value></data>
+  <data name="SpellOwnHint" xml:space="preserve"><value>По одному слову в строке: имена, названия, термины. Их проверка пропускает.</value></data>
+  <data name="SpellOwnSaved" xml:space="preserve"><value>Своих слов: {0}</value></data>
+  <data name="SubSpellingOwn" xml:space="preserve"><value>Свои слова…</value></data>
+  <data name="OcrTitle" xml:space="preserve"><value>Распознавание субтитров</value></data>
+  <data name="OcrStart" xml:space="preserve"><value>Читаю картинки из {0}. Это долго: примерно минута на десять минут видео.</value></data>
+  <data name="OcrProgress" xml:space="preserve"><value>{0}: распознано {1}</value></data>
+  <data name="OcrPictures" xml:space="preserve"><value>{0}, картинки: распознать в текст</value></data>
+  <data name="OcrDone" xml:space="preserve"><value>Распознано строк: {0} из {1} картинок</value></data>
+  <data name="OcrMissingTitle" xml:space="preserve"><value>Нет распознавания</value></data>
+  <data name="OcrMissing" xml:space="preserve"><value>Положите Tesseract в папку tesseract рядом с программой: в ней должны быть tesseract.exe и папка tessdata с файлами rus.traineddata и eng.traineddata. Без него субтитры-картинки в текст не превратить.</value></data>
+  <data name="SubTranslateTip" xml:space="preserve"><value>Перевод на другой язык моделью на компьютере: без интернета</value></data>
+  <data name="TrTitle" xml:space="preserve"><value>Перевод</value></data>
+  <data name="TrStart" xml:space="preserve"><value>Перевожу {0}. Модель работает на этом компьютере, без интернета.</value></data>
+  <data name="TrProgress" xml:space="preserve"><value>{0}: переведено {1}</value></data>
+  <data name="TrDone" xml:space="preserve"><value>Переведено строк: {0}. Это черновик — прочитайте перед сохранением.</value></data>
+  <data name="TrDoubt" xml:space="preserve"><value>Переведено строк: {0}. Стоит проверить: {1} — не укладываются во время или остались без перевода.</value></data>
+  <data name="TrStopped" xml:space="preserve"><value>Перевод остановлен</value></data>
+  <data name="TrMissingTitle" xml:space="preserve"><value>Нечем переводить</value></data>
+  <data name="TrMissing" xml:space="preserve"><value>Положите модель перевода в папку {0}: в ней должны быть encoder_model_quantized.onnx, decoder_model_quantized.onnx, tokenizer.json и config.json. Модели OPUS-MT (Helsinki-NLP) бесплатны и работают без интернета.</value></data>
+  <data name="TrChooseTitle" xml:space="preserve"><value>Модель перевода</value></data>
+  <data name="TrChoose" xml:space="preserve"><value>Какой моделью переводить? Язык задан самой моделью: opus-mt-ru-en — с русского на английский.</value></data>
+  <data name="TrGo" xml:space="preserve"><value>Перевести</value></data>
 </root>

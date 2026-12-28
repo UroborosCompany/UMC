@@ -94,6 +94,23 @@ public sealed partial class SubtitlesViewModel
         }
     }
 
+    /// <summary>Ставит время всех строк по точкам: строка встаёт туда, где её слышно.</summary>
+    [RelayCommand(CanExecute = nameof(HasLine))]
+    private async Task Sync()
+    {
+        var content = _document.Content;
+        var body = new SyncViewModel(content, Player, () => SelectedIndex, this);
+        if (!await AskAsync(Strings.SubTwoPoints, Strings.SyncRun, body, body.Check, Strings.SyncHint, isWide: true) ||
+            body.Chosen.Count == 0)
+        {
+            return;
+        }
+
+        Edit(content.Anchor(body.Chosen), SelectedIndex);
+        SeekToSelected();
+        Say(Texts.Fill(Strings.SyncDone, body.Chosen.Count));
+    }
+
     /// <summary>Записывает две части рядом с открытым файлом. Сам файл остаётся как был.</summary>
     [RelayCommand(CanExecute = nameof(HasLine))]
     private async Task SplitFile()

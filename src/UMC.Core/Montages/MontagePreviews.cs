@@ -46,7 +46,8 @@ public sealed class MontagePreviews(FfmpegTools tools)
             ? $"[p0_{i}][p1_{i}]overlay=enable='gte(n,{Rate / 2})'[r{i}]"
             : $"[p0_{i}][p1_{i}]xfade=transition={MontageGraph.Name(kind)}:duration=1:offset=0[r{i}]"));
 
-        var last = Math.Max(first.Start.TotalSeconds, first.End.TotalSeconds - (1.5 / Math.Max(1, first.Video.FrameRate ?? 25)));
+        // Три кадра запаса от конца куска: у самого последнего кадра ffmpeg может не отдать ни одного.
+        var last = Math.Max(first.Start.TotalSeconds, first.End.TotalSeconds - (3.0 / Math.Max(1, first.Video.FrameRate ?? 25)));
         return RunAsync([.. Input(first, last), .. Input(second, second.Start.TotalSeconds)], graph, kinds.Length, Rate, cancellationToken);
     }
 

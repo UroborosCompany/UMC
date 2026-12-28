@@ -268,34 +268,46 @@ public static partial class ProjectFile
                 Note = clip.Note ?? "",
                 NoteColor = Color(clip.NoteColor, MontageMark.DefaultColor),
                 IsEffectsOff = clip.IsEffectsOff,
-                Effects = effects with
-                {
-                    Turn = effects.Turn is 90 or 180 or 270 ? effects.Turn : 0,
-                    Zoom = Math.Clamp(effects.Zoom, 100, 1000),
-                    Brightness = Math.Clamp(effects.Brightness, -100, 100),
-                    Contrast = Math.Clamp(effects.Contrast, -100, 100),
-                    Saturation = Math.Clamp(effects.Saturation, -100, 100),
-                    Sharpness = Math.Clamp(effects.Sharpness, 0, 100),
-                    Denoise = Math.Clamp(effects.Denoise, 0, 100),
-                    Volume = Math.Clamp(effects.Volume, 0, 200),
-                    Caption = effects.Caption is { } caption ? Caption(caption) : null,
-                    Exposure = Math.Clamp(effects.Exposure, -100, 100),
-                    Temperature = Math.Clamp(effects.Temperature, -100, 100),
-                    Tint = Math.Clamp(effects.Tint, -100, 100),
-                    Hue = Math.Clamp(effects.Hue, -180, 180),
-                    Shadows = Wheel(effects.Shadows),
-                    Midtones = Wheel(effects.Midtones),
-                    Highlights = Wheel(effects.Highlights),
-                    CurveShadows = Math.Clamp(effects.CurveShadows, -100, 100),
-                    CurveLights = Math.Clamp(effects.CurveLights, -100, 100),
-                    Vignette = Math.Clamp(effects.Vignette, 0, 100),
-                    Grain = Math.Clamp(effects.Grain, 0, 100),
-                    Lut = effects.Lut ?? "",
-                    SoundFadeIn = Range(effects.SoundFadeIn, 0, 60),
-                    SoundFadeOut = Range(effects.SoundFadeOut, 0, 60),
-                },
+                EffectStack = Stack(clip.EffectStack),
+                Effects = Fixed(effects),
             };
         }
+
+        // Стопка эффектов: чужие виды отбрасываются, настройки каждого проверяются, длина ограничена.
+        static EffectStack Stack(EffectStack? stack)
+        {
+            var items = (stack?.Items ?? []).Where(i => i is not null && Enum.IsDefined(i.Kind)).Take(64)
+                .Select(i => i with { Settings = Fixed(i.Settings ?? ClipEffects.None) }).ToList();
+            return items.Count == 0 ? EffectStack.Empty : new EffectStack(items);
+        }
+
+        // Значения настроек в разумных пределах: испорченный файл проекта не должен ломать рендер.
+        static ClipEffects Fixed(ClipEffects effects) => effects with
+        {
+            Turn = effects.Turn is 90 or 180 or 270 ? effects.Turn : 0,
+            Zoom = Math.Clamp(effects.Zoom, 100, 1000),
+            Brightness = Math.Clamp(effects.Brightness, -100, 100),
+            Contrast = Math.Clamp(effects.Contrast, -100, 100),
+            Saturation = Math.Clamp(effects.Saturation, -100, 100),
+            Sharpness = Math.Clamp(effects.Sharpness, 0, 100),
+            Denoise = Math.Clamp(effects.Denoise, 0, 100),
+            Volume = Math.Clamp(effects.Volume, 0, 200),
+            Caption = effects.Caption is { } caption ? Caption(caption) : null,
+            Exposure = Math.Clamp(effects.Exposure, -100, 100),
+            Temperature = Math.Clamp(effects.Temperature, -100, 100),
+            Tint = Math.Clamp(effects.Tint, -100, 100),
+            Hue = Math.Clamp(effects.Hue, -180, 180),
+            Shadows = Wheel(effects.Shadows),
+            Midtones = Wheel(effects.Midtones),
+            Highlights = Wheel(effects.Highlights),
+            CurveShadows = Math.Clamp(effects.CurveShadows, -100, 100),
+            CurveLights = Math.Clamp(effects.CurveLights, -100, 100),
+            Vignette = Math.Clamp(effects.Vignette, 0, 100),
+            Grain = Math.Clamp(effects.Grain, 0, 100),
+            Lut = effects.Lut ?? "",
+            SoundFadeIn = Range(effects.SoundFadeIn, 0, 60),
+            SoundFadeOut = Range(effects.SoundFadeOut, 0, 60),
+        };
 
         // Шрифт и цвет попадают в описание стиля, и лишний знак сломал бы его.
         static MontageCaption Caption(MontageCaption caption) => caption with

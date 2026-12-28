@@ -141,6 +141,44 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         await CloseAsync(window);
     }
 
+    /// <summary>Вкладки свойств: «Информация», «Эффекты», «Переходы» — как в макете.</summary>
+    [AvaloniaFact]
+    public async Task Tabs_are_named_like_the_layout()
+    {
+        var (window, _, montage) = await OpenAsync(clips.First, clips.Second);
+        Pick(montage.Tab, MontageTab.Cut);
+        Assert.Equal(Strings.MontageTabCut, montage.Tab.Selected!.Text);
+
+        // Переходы — своя вкладка, и только в расширенном режиме.
+        Assert.DoesNotContain(montage.Tab.Choices, c => Equals(c.Value, MontageTab.Transitions));
+        montage.IsExtended = true;
+        Settle();
+        Assert.Contains(montage.Tab.Choices, c => Equals(c.Value, MontageTab.Transitions));
+        Pick(montage.Tab, MontageTab.Transitions);
+        Settle();
+
+        var tiles = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "TransitionBox")
+            .GetVisualDescendants().OfType<PreviewTile>().ToList();
+        Assert.Equal(48, tiles.Count);
+        Assert.True(tiles[0].IsEffectivelyVisible);
+
+        // Полоска разделов эффектов и сами настройки на этой вкладке спрятаны.
+        var parts = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Classes.Contains("parts"));
+        Assert.False(parts.IsEffectivelyVisible);
+
+        // Ждём картинки переходов: без них снимок покажет пустые плитки.
+        await WaitAsync(() => montage.Transition.Choices.OfType<TileChoice>().All(c => c.Sheet is not null));
+        Settle();
+        Shoot(window, "Montage-transitions-tab");
+
+        // Обратно в простой режим — вкладки нет, и открыта «Информация».
+        montage.IsExtended = false;
+        Settle();
+        Assert.DoesNotContain(montage.Tab.Choices, c => Equals(c.Value, MontageTab.Transitions));
+        Assert.Equal(MontageTab.Cut, montage.Tab.Value);
+        await CloseAsync(window);
+    }
+
     /// <summary>Видно, что делает каждый переход и стиль, ещё до того как их выбрали.</summary>
     [AvaloniaFact]
     public async Task Effects_are_seen_before_they_are_chosen()
@@ -198,6 +236,10 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         Settle();
         tiles = Tiles("StyleBox");
         Assert.Equal(32, tiles.Count);
+
+        // Стопки эффектов стоят выше настроек: до плиток стилей панель прокручивается.
+        tiles[2].BringIntoView();
+        Settle();
         window.MouseDown(Center(tiles[2]), MouseButton.Left);
         window.MouseUp(Center(tiles[2]), MouseButton.Left);
         Assert.Equal(PictureStyle.Sepia, montage.Clip!.Effects.Style);
@@ -390,6 +432,342 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         }
 
         Assert.Equal(pictures.Length + 1, montage.Shown.Clips.Count);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Effect_stack_grows_and_keeps_the_order()
+    {
+        var (window, _, montage) = await OpenAsync(clips.First);
+        await WaitAsync(() => montage.Clip is not null);
+
+        // Стопки — в расширенном режиме, на вкладке «Эффекты».
+        montage.IsExtended = true;
+        Settle();
+        Pick(montage.Tab, MontageTab.Effects);
+        Pick(montage.Part, EffectsPart.Picture);
+        Settle();
+        Assert.True(montage.IsEffectsBodySeen);
+
+        // Стопки пусты: у видео и у звука по нулю.
+        Assert.Empty(montage.VideoEffects);
+        Assert.Empty(montage.AudioEffects);
+        Assert.True(montage.IsVideoStackEmpty);
+        Assert.Equal("0", montage.VideoFxCount);
+
+        var vignette = montage.EffectNameOf(EffectKind.Vignette);
+        var grain = montage.EffectNameOf(EffectKind.Grain);
+
+        // «＋ добавить» открывает список, поиск оставляет нужный вид.
+        montage.ShowAddVideoCommand.Execute(null);
+        Assert.True(montage.IsAddingVideo);
+        montage.FxSearch = vignette;
+        Assert.Contains(montage.VideoFxKinds, c => Equals(c.Value, EffectKind.Vignette));
+        montage.AddEffectCommand.Execute(montage.VideoFxKinds.Single(c => Equals(c.Value, EffectKind.Vignette)));
+        Assert.False(montage.IsAddingVideo);
+        Assert.Single(montage.VideoEffects);
+        Assert.Equal(vignette, montage.VideoEffects[0].Name);
+
+        // Взятая виньетка из списка пропадает, второй эффект встаёт за ней.
+        montage.FxSearch = "";
+        montage.ShowAddVideoCommand.Execute(null);
+        Assert.DoesNotContain(montage.VideoFxKinds, c => Equals(c.Value, EffectKind.Vignette));
+        montage.AddEffectCommand.Execute(montage.VideoFxKinds.Single(c => Equals(c.Value, EffectKind.Grain)));
+        Settle();
+        Assert.Equal([EffectKind.Vignette, EffectKind.Grain], montage.Clip!.EffectStack.Items.Select(i => i.Kind));
+        Assert.Equal("2", montage.VideoFxCount);
+        Assert.False(montage.IsVideoStackEmpty);
+
+        // Настройки идут в стопку: виньетка и зерно видны в наборе для рендера.
+        montage.ColorKnobs.Single(k => k.Label == Strings.MontageVignette).Value = 40;
+        montage.ColorKnobs.Single(k => k.Label == Strings.MontageGrain).Value = 20;
+        Assert.Equal(40, montage.Clip!.Effects.Vignette);
+        Assert.Equal(20, montage.Clip.Effects.Grain);
+        Assert.Contains("40", montage.VideoEffects[0].Summary);
+
+        // Первый выключили: он лежит в стопке, но картинку не меняет.
+        montage.VideoEffects[0].IsEnabled = false;
+        Settle();
+        Assert.False(montage.Clip!.EffectStack.Items[0].IsEnabled);
+        Assert.Equal(0, montage.Clip.Effects.Vignette);
+        Assert.Equal(20, montage.Clip.Effects.Grain);
+        Assert.Equal(40, montage.Clip.EffectStack.Items[0].Settings.Vignette);
+        Assert.True(montage.VideoEffects[0].IsOff);
+
+        // Стрелка вниз переставляет, порядок в стопке меняется.
+        montage.VideoEffects[0].MoveDownCommand.Execute(null);
+        Settle();
+        Assert.Equal([EffectKind.Grain, EffectKind.Vignette], montage.Clip!.EffectStack.Items.Select(i => i.Kind));
+        Assert.Equal(0, montage.VideoEffects[0].Index);
+        Assert.Equal(1, montage.VideoEffects[1].Index);
+        Assert.False(montage.VideoEffects[0].CanMoveUp);
+        Assert.True(montage.VideoEffects[0].CanMoveDown);
+
+        // Перетаскивание за ручку возвращает виньетку наверх.
+        var grips = window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("fxgrip")).ToList();
+        Assert.Equal(2, grips.Count);
+        Point Center(Visual what) => what.TranslatePoint(new Point(what.Bounds.Width / 2, what.Bounds.Height / 2), window)!.Value;
+        var fxScroll = window.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "EffectsScroll");
+        fxScroll.Offset = new Vector(0, 0);
+        Settle();
+        var from = Center(grips[1]);
+        var to = Center(grips[0]);
+        window.MouseDown(from, MouseButton.Left);
+        window.MouseMove(to);
+        window.MouseUp(to, MouseButton.Left);
+        Settle();
+        Assert.Equal([EffectKind.Vignette, EffectKind.Grain], montage.Clip!.EffectStack.Items.Select(i => i.Kind));
+
+        // Список «добавить» открыт: видно, из чего выбирать.
+        var panel = window.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "EffectsScroll");
+        panel.Offset = new Vector(0, 0);
+        montage.ShowAddVideoCommand.Execute(null);
+        Settle();
+        Shoot(window, "Montage-effects-add");
+        montage.ShowAddVideoCommand.Execute(null);
+
+        // Снятый эффект удаляется из стопки.
+        montage.VideoEffects[1].RemoveCommand.Execute(null);
+        Settle();
+        Assert.Equal([EffectKind.Vignette], montage.Clip!.EffectStack.Items.Select(i => i.Kind));
+
+        // Взяли для звука: своя половина и свой счётчик.
+        montage.ShowAddAudioCommand.Execute(null);
+        Assert.True(montage.IsAddingAudio);
+        montage.AddEffectCommand.Execute(montage.AudioFxKinds.Single(c => Equals(c.Value, EffectKind.Volume)));
+        Settle();
+        Assert.Single(montage.AudioEffects);
+        Assert.Equal("1", montage.AudioFxCount);
+        Assert.Single(montage.VideoEffects);
+        montage.AudioEffects[0].IsEnabled = false;
+        Settle();
+        Assert.Equal(100, montage.Clip!.Effects.Volume);
+        montage.AudioEffects[0].IsEnabled = true;
+        Settle();
+
+        // Копирование уносит всю стопку, пустая стопка получает её обратно.
+        montage.CopyEffectsCommand.Execute(null);
+        while (montage.VideoEffects.Count > 0)
+        {
+            montage.VideoEffects[0].RemoveCommand.Execute(null);
+        }
+
+        while (montage.AudioEffects.Count > 0)
+        {
+            montage.AudioEffects[0].RemoveCommand.Execute(null);
+        }
+
+        Settle();
+        Assert.Empty(montage.Clip!.EffectStack.Items);
+        montage.PasteEffectsCommand.Execute(null);
+        Settle();
+        Assert.Equal([EffectKind.Vignette, EffectKind.Volume], montage.Clip!.EffectStack.Items.Select(i => i.Kind));
+
+        Assert.Single(montage.VideoEffects);
+        Assert.Single(montage.AudioEffects);
+
+        var scroll = window.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "EffectsScroll");
+        scroll.Offset = new Vector(0, 0);
+        Settle();
+        Shoot(window, "Montage-effects-stack");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Info_shows_the_file_and_graph_views_switch()
+    {
+        var (window, main, montage) = await OpenAsync(samples.Series);
+        await WaitAsync(() => montage.Clip is not null);
+        (window.Width, window.Height) = (1440, 1140);
+        Pick(montage.Tab, MontageTab.Cut);
+        Settle();
+        Assert.True(montage.IsInfoSeen);
+        Assert.Equal(Path.GetFileName(samples.Series), montage.InfoName);
+        Assert.Equal(samples.Series, montage.InfoPath);
+
+        // Сведения о видео: формат, кадр, длительность, битрейт, размер, дата съёмки.
+        Assert.Equal(
+            [Strings.InfoFormat, Strings.InfoFrame, Strings.InfoLength, Strings.InfoBitrate, Strings.InfoSize, Strings.InfoShot],
+            montage.VideoRows.Select(r => r.Label));
+        Assert.Contains("×", montage.VideoRows[1].Value);
+        Assert.Contains("к/с", montage.VideoRows[1].Value);
+        Assert.Matches(@"^00:00:0\d:\d\d$", montage.VideoRows[2].Value);
+        Assert.Contains("МБ", montage.VideoRows[4].Value);
+
+        // Сведения о звуке: кодек, каналы, громкость и пик.
+        Assert.Equal(
+            [Strings.InfoCodec, Strings.InfoChannels, Strings.InfoLoudness, Strings.InfoPeak],
+            montage.SoundRows.Select(r => r.Label));
+        var channels = montage.SoundRows[1].Value;
+        Assert.True(
+            channels.Contains(Strings.InfoMono) || channels.Contains(Strings.InfoStereo) || channels.Contains(Strings.InfoMulti),
+            channels);
+        Assert.Contains("кГц", channels);
+
+        // Громкость считается один раз по всему звуку: сначала прочерк, потом цифры.
+        await WaitAsync(() =>
+            montage.SoundRows[2].Value != "—" && montage.SoundRows[3].Value != "—");
+        Assert.Contains("LUFS", montage.SoundRows[2].Value);
+        Assert.Contains(Strings.MontageDecibels, montage.SoundRows[3].Value);
+
+        // Графики: вид переключается и запоминается в настройках.
+        Assert.True(montage.IsLumaWaveSeen);
+        Assert.Equal(ScopeView.Wave, main.App.Settings.MontageScopeView);
+
+        Pick(montage.ScopeViewMode, ScopeView.Rose);
+        Settle();
+        Assert.True(montage.IsLumaRoseSeen);
+        Assert.False(montage.IsLumaWaveSeen);
+        Assert.Equal(ScopeView.Rose, main.App.Settings.MontageScopeView);
+        var roses = window.GetVisualDescendants().OfType<RoseBox>().ToList();
+        Assert.Equal(2, roses.Count);
+        Assert.True(roses.Single(r => !r.IsRing).IsEffectivelyVisible);
+        Assert.False(roses.Single(r => r.IsRing).IsEffectivelyVisible);
+
+        Pick(montage.ScopeViewMode, ScopeView.Ring);
+        Settle();
+        Assert.True(roses.Single(r => r.IsRing).IsEffectivelyVisible);
+        Assert.True(montage.IsLumaRingSeen);
+
+        Pick(montage.ScopeViewMode, ScopeView.Bars);
+        Settle();
+        Assert.True(montage.IsLumaBarsSeen);
+        Assert.True(window.GetVisualDescendants().OfType<HistogramBox>().Single(v => v.Name == "InfoHistogram").IsEffectivelyVisible);
+
+        // Таймкод кадра и уровень звука.
+        Assert.Matches(@"^00:00:0\d:\d\d$", montage.InfoFrameTime);
+        var level = window.GetVisualDescendants().OfType<SoundLevelBox>().Single(v => v.Name == "InfoLevelBox");
+        await WaitAsync(() => level.IsVisible && montage.SoundWave is { Count: > 0 });
+        Settle();
+        Assert.True(montage.IsSoundLevelSeen);
+        Assert.Equal(montage.SoundWave!.IsStereo ? Strings.InfoLevelStereo : Strings.InfoLevelMono, montage.SoundLevelHint);
+        Assert.True(montage.SoundTo > montage.SoundFrom);
+        Assert.Same(montage.SoundWave, level.Sound);
+        Assert.Equal(montage.SoundTo, level.To);
+
+        // Снимки для владельца: сведения о файле и графики под ними.
+        Pick(montage.ScopeViewMode, ScopeView.Wave);
+        montage.Seek(3);
+        await WaitAsync(() => montage.Scope is { } scope && scope.Chroma.Max() > 20);
+        await WaitAsync(() => montage.InfoFrameTime.StartsWith("00:00:03", StringComparison.Ordinal));
+        Settle();
+        var panel = window.GetVisualDescendants().OfType<ScrollViewer>().First(v => v.Name == "EffectsScroll");
+        panel.Offset = new Vector(0, 0);
+        Settle();
+        Shoot(window, "Montage-info");
+        panel.Offset = new Vector(0, 270);
+        Settle();
+        Shoot(window, "Montage-info-graphs");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Right_click_on_a_clip_gives_the_kdenlive_menu()
+    {
+        var (window, _, montage) = await OpenAsync(clips.First);
+        await WaitAsync(() => montage.Clip is not null);
+        (window.Width, window.Height) = (1440, 900);
+        Settle();
+
+        // Правая кнопка на куске: он сначала выбирается, потом открывается меню.
+        var track = window.GetVisualDescendants().OfType<TimelineView>().Single();
+        var line = montage.Timeline;
+        var at = track.TranslatePoint(new Point(line.X(4), 90), window)!.Value;
+        window.MouseDown(at, MouseButton.Right);
+        Settle();
+        Assert.Equal(0, montage.Selected);
+
+        // Меню открылось на самом деле: в окне есть его пункты.
+        var shown = window.GetVisualDescendants().OfType<MenuFlyoutPresenter>().ToList();
+        var presenter = Assert.Single(shown);
+        var visible = presenter.GetVisualDescendants().OfType<MenuItem>().Select(i => i.Header).OfType<string>().ToList();
+        Assert.Contains(Strings.MontageMarkToggle, visible);
+        Assert.Contains(Strings.MontageDelete, visible);
+
+        // Пункты идут группами, как в макете: маркеры, участок, звук, кадр и скорость, эффекты.
+        var rows = montage.ClipMenu(isClip: true, isMark: false);
+        var headers = rows.Where(r => r.Kind != MenuRowKind.Separator).Select(r => r.Header).ToList();
+        Assert.Equal(
+            [
+                Strings.MontageMarkToggle, Strings.MontageMarkEdit, Strings.MontageMarkLock, Strings.MontageMarkExport,
+                Strings.MontageMarkGo, Strings.MontageSetIn, Strings.MontageSetOut,
+                Strings.MontageSplitSound, Strings.MontageFreeze, Strings.MontageSpeedMenu,
+                Strings.MontageCopyEffects, Strings.MontageDelete,
+            ],
+            headers);
+        Assert.Equal(4, rows.Count(r => r.Kind == MenuRowKind.Separator));
+        Assert.Contains(rows, r => r.Header == Strings.MontageSetIn && r.Icon == IconKind.SetStart && r.Keys == "I");
+        Assert.Contains(rows, r => r.Header == Strings.MontageDelete && r.Icon == IconKind.Trash && r.Keys == "Delete");
+        Assert.Contains(rows, r => r.Header == Strings.MontageSplitSound && r.Hint == Strings.MontageSplitSoundHint);
+        Assert.Contains(rows, r => r.Header == Strings.MontageMarkLock && r.Kind == MenuRowKind.Toggle && !r.IsChecked);
+
+        var panel = window.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "EffectsScroll");
+        panel.Offset = new Vector(0, 0);
+        Settle();
+        Shoot(window, "Montage — меню куска");
+        window.MouseUp(at, MouseButton.Right);
+        Settle();
+
+        // «Отделить звук» уводит звук на дорожку, видео остаётся на месте.
+        montage.SplitSoundCommand.Execute(null);
+        Settle();
+        Assert.True(montage.Shown.Clips[0].IsSoundDetached);
+        var sound = Assert.Single(montage.Shown.Layers);
+        Assert.Equal(LayerKind.Audio, sound.Kind);
+        Assert.Single(sound.Items);
+        Assert.False(montage.IsSplitSoundSeen);
+        Assert.DoesNotContain(
+            montage.ClipMenu(isClip: true, isMark: false),
+            r => r.Header == Strings.MontageSplitSound);
+
+        // У немого куска этого пункта тоже нет.
+        await montage.AddAsync([clips.Silent]);
+        montage.Seek(montage.Timeline.Length - 1);
+        await WaitAsync(() => montage.Selected == montage.Shown.Clips.Count - 1);
+        Assert.False(montage.IsSplitSoundSeen);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Markers_can_be_locked_and_exported()
+    {
+        var (window, _, montage) = await OpenAsync(clips.First);
+        await WaitAsync(() => montage.Clip is not null);
+        (window.Width, window.Height) = (1440, 900);
+
+        // Две метки: у 1-й и у 3-й секунды.
+        montage.Seek(1);
+        montage.ToggleMarkCommand.Execute(null);
+        montage.FxSearch = "";
+        montage.Seek(3);
+        montage.ToggleMarkCommand.Execute(null);
+        Settle();
+        Assert.Equal(2, montage.Marks.Count);
+
+        // Запертые метки не убираются, пока их не разблокируют.
+        montage.ToggleMarksLockCommand.Execute(null);
+        Assert.True(montage.IsMarksLocked);
+        montage.Seek(1);
+        montage.ToggleMarkCommand.Execute(null);
+        Assert.Equal(2, montage.Marks.Count);
+        montage.RemoveMarkCommand.Execute(null);
+        Assert.Equal(2, montage.Marks.Count);
+        montage.ToggleMarksLockCommand.Execute(null);
+        Assert.False(montage.IsMarksLocked);
+
+        // Экспорт: время и заметка построчно.
+        var path = Path.Combine(Path.GetTempPath(), "главы.txt");
+        await montage.ExportMarksToAsync(path);
+        var lines = await File.ReadAllLinesAsync(path);
+        Assert.Equal(2, lines.Length);
+        Assert.StartsWith("00:00:01", lines[0]);
+        File.Delete(path);
+
+        // «Перейти к маркеру» ставит плеер на место метки.
+        montage.Seek(0);
+        montage.GoToMarkCommand.Execute(montage.Marks[1]);
+        Settle();
+        Assert.Equal(3, montage.Player.Position, 1);
         window.Close();
     }
 

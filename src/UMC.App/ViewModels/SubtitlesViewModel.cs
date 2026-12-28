@@ -73,6 +73,10 @@ public sealed partial class SubtitlesViewModel : ObservableObject, IDisposable
     private const int StepPause = 1200;
 
     private readonly AppServices _app;
+
+    /// <summary>Как выглядит текст в плеере и в готовом файле.</summary>
+    [ObservableProperty]
+    public partial AssStyle? Style { get; set; }
     private readonly QueueViewModel _queue;
     private readonly SubtitleLoader _loader;
     private readonly List<(Document Document, int Line)> _undo = [];
@@ -98,6 +102,12 @@ public sealed partial class SubtitlesViewModel : ObservableObject, IDisposable
             _messageTimer.Stop();
             Status = DocumentStatus();
         };
+        CreateStyle();
+        // Стиль запоминается: следующий файл откроется в том же оформлении.
+        Style = app.Settings.SubtitleStyle is { Length: > 0 } name
+            ? AssPresets.All.FirstOrDefault(s => s.Name == name)
+            : null;
+        Player.CaptionStyle = Style;
         Refresh();
     }
 

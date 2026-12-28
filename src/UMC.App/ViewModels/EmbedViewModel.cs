@@ -17,15 +17,28 @@ public sealed partial class EmbedViewModel : ObservableObject
     private readonly MediaInfo _media;
     private readonly SubtitleContent _content;
     private readonly string _name;
+    private readonly AssStyle? _style;
+    private readonly bool _karaoke;
 
     /// <param name="name">Имя файла субтитров.</param>
     /// <param name="language">Язык дорожки, из которой взяты субтитры; null — определить по тексту.</param>
-    public EmbedViewModel(AppServices app, MediaInfo media, SubtitleContent content, string name, string? language)
+    /// <param name="style">Стиль из редактора; null — взять стиль из файла.</param>
+    /// <param name="karaoke">Подсвечивать слова по мере произнесения.</param>
+    public EmbedViewModel(
+        AppServices app,
+        MediaInfo media,
+        SubtitleContent content,
+        string name,
+        string? language,
+        AssStyle? style = null,
+        bool karaoke = false)
     {
         _app = app;
         _media = media;
         _content = content;
         _name = name;
+        _style = style;
+        _karaoke = karaoke;
 
         language ??= content.DetectLanguage();
         Language = Texts.LanguagePicker(language);
@@ -64,8 +77,8 @@ public sealed partial class EmbedViewModel : ObservableObject
     public Picker Size { get; }
 
     public bool IsBurned => (bool)Way.Value!;
-    public bool CanSetSize => IsBurned && !_content.Kind.HasAssTags;
-    public bool UsesStyles => IsBurned && _content.Kind.HasAssTags;
+    public bool CanSetSize => IsBurned && _style is null && !_content.Kind.HasAssTags;
+    public bool UsesStyles => IsBurned && (_style is not null || _content.Kind.HasAssTags);
 
     [ObservableProperty]
     public partial bool IsDefault { get; set; } = true;
@@ -80,7 +93,9 @@ public sealed partial class EmbedViewModel : ObservableObject
         _name,
         (int?)Size?.Value,
         new ConversionPlanner(_app.Encoders, _app.Settings.PreferredCard),
-        device);
+        device,
+        _style,
+        _karaoke);
 
     private void ShowBurnHint()
     {

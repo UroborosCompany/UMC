@@ -64,12 +64,65 @@ public sealed class LayersWindowTests(NumberedClips clips) : WindowTests, IClass
         await montage.PutFilesAsync([music], MontageViewModel.NewRow, 2);
         await montage.PutFilesAsync([clips.Silent], MontageViewModel.NewRow, 5);
         Assert.Equal([LayerKind.Text, LayerKind.Text, LayerKind.Video, LayerKind.Video, LayerKind.Audio], montage.Rows.Select(r => r.Kind));
+
+        // Значки дорожек как в Kdenlive: картинка и текст нумеруются снизу вверх (главная – V1), звук – сверху вниз.
+        Assert.Equal(["V4", "V3", "V2", "V1", "A1"], montage.Rows.Select(r => r.Badge));
         Assert.True(montage.IsPlaceSeen);
         montage.ItemSize.Value = 40;
         montage.ItemX.Value = 25;
         Assert.Equal(16, montage.Shown.Length.TotalSeconds, 1);
         Settle();
         Shoot(window, "Layers");
+
+        // Монитор клипа: файл из списка видно, не ставя его в ролик.
+        Assert.False(montage.IsClipMonitorSeen);
+        montage.ShowSourceCommand.Execute(montage.Bin[0]);
+        await WaitAsync(() => montage.ClipPlayer.Frame is not null);
+        // Кадр исходника: перематываем на середину и ждём, пока экран перерисуется.
+        montage.ClipPlayer.Seek(4);
+        for (var i = 0; i < 20; i++)
+        {
+            Settle();
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(4, montage.ClipPlayer.Position, 1);
+        Settle();
+        Assert.True(montage.IsClipMonitorSeen);
+        Assert.Equal(montage.Bin[0].Name, montage.ClipName);
+        var monitor = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "ClipMonitor");
+        Assert.True(monitor.IsEffectivelyVisible);
+        Assert.Single(monitor.GetVisualDescendants().OfType<VideoScreen>());
+        Shoot(window, "Layers-clip");
+
+        // В простом режиме второго монитора нет.
+        montage.IsExtended = false;
+        Settle();
+        Assert.False(montage.IsClipMonitorSeen);
+        montage.IsExtended = true;
+        Settle();
+
+        // Микшер справа от дорожек: полоса на каждую дорожку, громкость и тишина.
+        var mixer = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "MixerPane");
+        Assert.True(mixer.IsEffectivelyVisible);
+        Assert.Equal(montage.MixRows.Count, mixer.GetVisualDescendants().OfType<Slider>().Count());
+        var strip = montage.MixRows[0];
+        var gain = montage.Shown.Main.Gain;
+        strip.Volume.Value = -18;
+        Assert.Equal(-18, montage.Shown.Main.Gain);
+        strip.IsMuted = true;
+        Assert.True(montage.Shown.Main.IsMuted);
+        strip.IsMuted = false;
+        strip.Volume.Value = gain;
+        Settle();
+        Shoot(window, "Layers-mixer");
+
+        // В простом режиме микшера нет.
+        montage.IsExtended = false;
+        Settle();
+        Assert.False(mixer.IsEffectivelyVisible);
+        montage.IsExtended = true;
+        Settle();
 
         // Простой режим ничего не теряет и говорит об этом.
         var before = montage.Shown;

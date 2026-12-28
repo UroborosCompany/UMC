@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using UMC.App.Resources;
 using UMC.App.Services;
 using UMC.Core.Media;
+using UMC.Core.Subtitles;
 using UMC.Core.Montages;
 using UMC.Core.Playback;
 
@@ -86,6 +87,10 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     /// <summary>Субтитры, которые сейчас на экране.</summary>
     [ObservableProperty]
     public partial string Caption { get; set; } = "";
+
+    /// <summary>Как выглядит текст: тот же стиль уходит в готовый файл.</summary>
+    [ObservableProperty]
+    public partial AssStyle? CaptionStyle { get; set; }
 
     /// <summary>В каких единицах внутри субтитров заданы точки.</summary>
     [ObservableProperty]

@@ -37,6 +37,27 @@ foreach ($folder in $app, $release) {
 # 1. Программа вместе с .NET и FFmpeg.
 dotnet publish $project -p:PublishProfile=Windows -p:Version=$Version --artifacts-path "$artifacts/build" -o $app
 
+# 1б. Пустая папка для моделей перевода: человеку видно, куда их класть.
+#      Сами модели (около 120 МБ на пару языков) в поставку не входят.
+$translate = Join-Path $app 'translate'
+New-Item -ItemType Directory $translate | Out-Null
+Set-Content (Join-Path $translate 'readme.txt') -Encoding UTF8 -Value @'
+Сюда кладутся модели перевода субтитров. Модель — это папка с четырьмя файлами:
+encoder_model_quantized.onnx, decoder_model_quantized.onnx, tokenizer.json, config.json.
+
+Например, русский -> английский:
+  translate\opus-mt-ru-en\encoder_model_quantized.onnx
+  translate\opus-mt-ru-en\decoder_model_quantized.onnx
+  translate\opus-mt-ru-en\tokenizer.json
+  translate\opus-mt-ru-en\config.json
+
+Модели OPUS-MT (Helsinki-NLP) бесплатны и работают без интернета; скачать их можно
+с huggingface.co/Xenova (например, Xenova/opus-mt-ru-en). Лицензия моделей CC-BY-4.0,
+авторство и условия — в THIRD-PARTY-NOTICES.txt.
+
+Моделей нет — программа работает как раньше: в меню «Перевод» она скажет, чего не хватает.
+'@
+
 # 2. Лицензии. Если у библиотеки нет текста, сборка останавливается: без него её нельзя распространять.
 $licenses = Join-Path $app 'licenses'
 New-Item -ItemType Directory $licenses | Out-Null
@@ -71,7 +92,7 @@ foreach ($package in $used) {
 Copy-Item "$root/LICENSE" "$app/LICENSE.txt"
 Copy-Item "$root/THIRD-PARTY-NOTICES.md" "$app/THIRD-PARTY-NOTICES.txt"
 
-foreach ($file in 'UMC.exe', 'ffmpeg/ffmpeg.exe', 'ffmpeg/ffprobe.exe', 'ffmpeg/LICENSE.txt', 'ffmpeg/SOURCE.txt') {
+foreach ($file in 'UMC.exe', 'ffmpeg/ffmpeg.exe', 'ffmpeg/ffprobe.exe', 'ffmpeg/LICENSE.txt', 'ffmpeg/SOURCE.txt', 'dict/ru_RU.dic', 'dict/en_US.dic') {
     if (-not (Test-Path "$app/$file")) { throw "В сборке нет файла $file" }
 }
 

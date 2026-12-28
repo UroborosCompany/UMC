@@ -25,6 +25,9 @@ public readonly partial record struct SubtitlePlace(int Zone, double? X = null, 
     /// <summary>Строка: 0 – внизу, 1 – в середине, 2 – вверху.</summary>
     public int Row => (Zone - 1) / 3;
 
+    /// <summary>Место задано в самом тексте, а не взято по умолчанию. У ASS обычное место задаёт стиль.</summary>
+    public static bool IsSet(string text) => ZoneTag().IsMatch(text) || PointTag().IsMatch(text);
+
     public static SubtitlePlace Of(string text)
     {
         var zone = Usual.Zone;

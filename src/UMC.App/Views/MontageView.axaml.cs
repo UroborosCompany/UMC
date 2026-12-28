@@ -3,11 +3,13 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using UMC.App.ViewModels;
+using UMC.Core.Montages;
 
 namespace UMC.App.Views;
 
@@ -26,6 +28,12 @@ public partial class MontageView : UserControl
                 model.App.Settings.MontageHeight = Stage.RowDefinitions[2].Height.Value;
             }
         };
+        // Строку стопки эффектов ведут по всему списку: за ручку берутся, а двигают где угодно.
+        foreach (var box in (ItemsControl[])[VideoEffectsBox, AudioEffectsBox])
+        {
+            box.PointerMoved += OnEffectGripMoved;
+        }
+
         BinBox.AddHandler(PointerPressedEvent, OnBinPressed, RoutingStrategies.Tunnel);
         BinBox.PointerMoved += OnBinMoved;
         BinBox.PointerReleased += (_, e) => EndBinDrag(isDropped: true);
@@ -54,6 +62,10 @@ public partial class MontageView : UserControl
 
     private MontageViewModel? _model;
     private (BinFile File, Point From, bool HasMoved)? _bin;
+
+    // Перетаскивание строки стопки эффектов: за какую ручку взялись.
+    private EffectKind? _draggedEffect;
+
 
     private MontageViewModel? Model => DataContext as MontageViewModel;
 
@@ -203,6 +215,50 @@ public partial class MontageView : UserControl
         {
             (e.ClickCount == 2 ? player.ToggleFullScreenCommand : player.PlayCommand).Execute(null);
         }
+    }
+
+    private void OnEffectGripPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is Control { DataContext: EffectRow row } grip && e.GetCurrentPoint(grip).Properties.IsLeftButtonPressed)
+        {
+            _draggedEffect = row.Kind;
+            e.Pointer.Capture(grip);
+            e.Handled = true;
+        }
+    }
+
+    private void OnEffectGripMoved(object? sender, PointerEventArgs e)
+    {
+        // Кнопку не спрашиваем: в headless-проверке состояние кнопки между событиями не переносится,
+        // а конец перетаскивания и так приходит отдельным событием.
+        if (_draggedEffect is not { } kind || sender is not ItemsControl box)
+        {
+            return;
+        }
+
+        var rows = box.GetRealizedContainers().Where(c => c.DataContext is EffectRow).ToList();
+        var dragged = rows.FindIndex(c => c.DataContext is EffectRow row && row.Kind == kind);
+        if (dragged < 0)
+        {
+            return;
+        }
+
+        for (var at = 0; at < rows.Count; at++)
+        {
+            // Строку ведут до соседней: там и меняются местами.
+            var inside = e.GetPosition(rows[at]);
+            if (at != dragged && inside.Y >= 0 && inside.Y <= rows[at].Bounds.Height && inside.X >= 0 && inside.X <= rows[at].Bounds.Width)
+            {
+                Model?.MoveEffectTo(((EffectRow)rows[dragged].DataContext!).Index, ((EffectRow)rows[at].DataContext!).Index);
+                return;
+            }
+        }
+    }
+
+    private void OnEffectGripReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        _draggedEffect = null;
+        e.Pointer.Capture(null);
     }
 
     private void Apply(TextBox box)

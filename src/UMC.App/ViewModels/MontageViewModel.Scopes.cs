@@ -60,7 +60,8 @@ public sealed partial class MontageViewModel
     /// <summary>Пересчитывает графики по кадру из плеера, но не чаще восьми раз в секунду.</summary>
     private void ReadScope(bool isForced)
     {
-        if (!IsBinSeen || LeftTab.Value is not LeftPane.Scopes)
+        // Графики нужны и в левой панели, и в «Информации».
+        if (!(IsBinSeen && LeftTab.Value is LeftPane.Scopes) && !IsInfoSeen)
         {
             return;
         }

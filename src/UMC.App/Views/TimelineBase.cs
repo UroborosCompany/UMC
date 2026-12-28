@@ -7,6 +7,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using UMC.App.Resources;
+using UMC.App.Controls;
 using UMC.App.Services;
 using UMC.App.ViewModels;
 using UMC.Core.Media;
@@ -28,6 +30,8 @@ public abstract class TimelineBase : Control
     private static readonly IBrush FrameBack = Brushes.Black;
     private static readonly IBrush TransitionVeil = Brush.Parse("#a0000000");
     private static readonly IBrush TransitionMark = Brush.Parse("#5fd6a0");
+
+    private readonly MenuFlyout _menu = new();
 
     protected TimelineBase()
     {
@@ -236,4 +240,56 @@ public abstract class TimelineBase : Control
 
     protected static FormattedText Format(string text, IBrush brush, FontWeight weight = FontWeight.Normal) =>
         new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, FontStyle.Normal, weight), 12, brush);
+    /// <summary>
+    /// Меню по правой кнопке — как в Kdenlive: значки слева, клавиши справа, группы через черту.
+    /// Список строк собирает модель, здесь они превращаются в пункты.
+    /// </summary>
+    protected void ShowMenu(MontageViewModel model, bool isClip, bool isMark)
+    {
+        _menu.Items.Clear();
+        foreach (var row in model.ClipMenu(isClip, isMark))
+        {
+            _menu.Items.Add(Row(row));
+        }
+
+        _menu.ShowAt(this, showAtPointer: true);
+    }
+
+    private static Control Row(MenuRow row)
+    {
+        if (row.Kind == MenuRowKind.Separator)
+        {
+            return new Separator();
+        }
+
+        var item = new MenuItem
+        {
+            Header = row.Hint is { } hint ? WithHint(row.Header, hint) : row.Header,
+            Command = row.Command,
+            CommandParameter = row.Parameter,
+            IsEnabled = row.IsOn,
+            InputGesture = row.Keys is { } keys ? KeyGesture.Parse(keys) : null,
+            Icon = row.Icon is { } icon ? Glyph(icon) : null,
+            ToggleType = row.Kind == MenuRowKind.Toggle ? MenuItemToggleType.CheckBox : MenuItemToggleType.None,
+            IsChecked = row.IsChecked,
+        };
+        foreach (var child in row.Items ?? [])
+        {
+            item.Items.Add(Row(child));
+        }
+
+        return item;
+    }
+
+    /// <summary>Название и пояснение под ним, как «звук уйдёт на дорожку A1» в макете.</summary>
+    private static StackPanel WithHint(string header, string hint) => new()
+    {
+        Children =
+        {
+            new TextBlock { Text = header },
+            new TextBlock { Text = hint, Classes = { "small" }, FontSize = 11.5 },
+        },
+    };
+
+    private static Icon Glyph(IconKind kind) => new() { Kind = kind, Width = 16, Height = 16 };
 }

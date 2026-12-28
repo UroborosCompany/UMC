@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <PackageReference Include="libse" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
   </ItemGroup>
 
   <ItemGroup>

@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using UMC.App.Controls;
 using UMC.App.Resources;
 using UMC.App.Services;
 using UMC.App.ViewModels;
@@ -30,7 +31,6 @@ public sealed class TracksView : TimelineBase
     private static readonly IBrush Light = Brush.Parse("#edf1ef");
     private static readonly IBrush Dark = Brush.Parse("#171a19");
 
-    private readonly MenuFlyout _menu = new();
     private Press? _press;
     private Ghost? _ghost;
 
@@ -178,7 +178,7 @@ public sealed class TracksView : TimelineBase
         {
             e.Handled = true;
             Choose(model, what);
-            ShowMenu(model, what);
+            ShowMenu(model, what.Part is Part.Body or Part.Start or Part.End, what.Part == Part.Mark);
             return;
         }
 
@@ -347,30 +347,6 @@ public sealed class TracksView : TimelineBase
         {
             model.Unselect();
         }
-    }
-
-    private void ShowMenu(MontageViewModel model, Found what)
-    {
-        _menu.Items.Clear();
-        if (what.Part == Part.Mark)
-        {
-            Add(Strings.MontageMarkRemove, model.RemoveMarkCommand, "Delete");
-        }
-        else if (what.Part is Part.Body or Part.Start or Part.End)
-        {
-            Add(Strings.MontageCut, model.CutCommand, "S");
-            Add(Strings.MontageCopyClip, model.DuplicateCommand, "Ctrl+D");
-            Add(Strings.MontageDelete, model.DeleteCommand, "Delete");
-        }
-        else
-        {
-            return;
-        }
-
-        _menu.ShowAt(this, showAtPointer: true);
-
-        void Add(string header, System.Windows.Input.ICommand command, string keys) =>
-            _menu.Items.Add(new MenuItem { Header = header, Command = command, InputGesture = KeyGesture.Parse(keys) });
     }
 
     private void DragEdge(MontageViewModel model, Press press, Point point)

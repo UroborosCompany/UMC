@@ -270,6 +270,9 @@ public static class Texts
     public static string TimeCode(TimeSpan time) =>
         $"{(int)time.TotalHours:00}:{time.Minutes:00}:{time.Seconds:00}{CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator}{time.Milliseconds:000}";
 
+    /// <summary>Сдвиг времени со знаком: +00:00:01,120 или −00:00:00,500.</summary>
+    public static string Signed(TimeSpan time) => (time < TimeSpan.Zero ? "−" : "+") + TimeCode(time.Duration());
+
     /// <summary>Место в видео: 00:21,600 или 1:18:05,040.</summary>
     public static string Position(TimeSpan time) =>
         Clock(time) + $"{CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator}{time.Milliseconds:000}";

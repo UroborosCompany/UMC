@@ -83,6 +83,101 @@
         <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="dim" Text="{Binding FactorText}" />
       </Grid>
     </DataTemplate>
+    <DataTemplate x:DataType="vm:SpellViewModel">
+      <StackPanel Spacing="9">
+        <Grid ColumnDefinitions="*,56,96,50" Margin="6,0">
+          <TextBlock Classes="small dim" Text="{x:Static res:Strings.SpellWord}" />
+          <TextBlock Grid.Column="1" Classes="small dim" Text="{x:Static res:Strings.SpellLine}" />
+          <TextBlock Grid.Column="2" Classes="small dim" Text="{x:Static res:Strings.SpellWhere}" />
+        </Grid>
+        <Border Classes="field" Padding="6,4">
+          <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" MaxHeight="210" Background="Transparent">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Padding" Value="6,4" />
+                <Setter Property="Focusable" Value="False" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SpellRow">
+                <Grid ColumnDefinitions="*,56,96,50">
+                  <TextBlock Text="{Binding Word}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" Classes="small dim" Text="{Binding Line}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Classes="small dim" Text="{Binding Where}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Classes="small dim" Text="{Binding Times}" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+        <TextBlock Classes="dim" Text="{Binding Summary}" TextWrapping="Wrap" />
+        <TextBlock Classes="small dim" Text="{x:Static res:Strings.SpellVariants}" IsVisible="{Binding Variants.Count}" />
+        <ItemsControl ItemsSource="{Binding Variants}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SpellChoice">
+              <Button Classes="btn" Margin="0,0,6,6" Command="{Binding Take}" Content="{Binding Word}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+          <TextBlock Classes="dim" Text="{x:Static res:Strings.SpellReplace}" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" Text="{Binding Replacement}" AutomationProperties.Name="{x:Static res:Strings.SpellReplace}" />
+        </Grid>
+        <WrapPanel>
+          <Button Classes="btn" Margin="0,0,6,0" Command="{Binding ReplaceCommand}" Content="{x:Static res:Strings.SpellOne}" />
+          <Button Classes="btn" Margin="0,0,6,0" Command="{Binding ReplaceEverywhereCommand}" Content="{x:Static res:Strings.SpellAll}" />
+          <Button Classes="btn" Margin="0,0,6,0" Command="{Binding AddOwnCommand}" Content="{x:Static res:Strings.SpellOwnWord}" />
+          <Button Classes="btn" Command="{Binding SkipCommand}" Content="{x:Static res:Strings.SpellSkip}" />
+        </WrapPanel>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:OwnWordsViewModel">
+      <TextBox Height="220" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding Text}" Watermark="{x:Static res:Strings.SpellOwnHint}" />
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:SyncViewModel">
+      <StackPanel Spacing="9">
+        <Grid ColumnDefinitions="26,104,120,*,26" ColumnSpacing="8">
+          <TextBlock Classes="small dim" Text="#" />
+          <TextBlock Grid.Column="1" Classes="small dim" Text="{x:Static res:Strings.SyncSubtitle}" />
+          <TextBlock Grid.Column="2" Classes="small dim" Text="{x:Static res:Strings.SyncVideo}" />
+          <TextBlock Grid.Column="3" Classes="small dim" Text="{x:Static res:Strings.SyncLine}" />
+        </Grid>
+        <Border MaxHeight="196" Classes="field" Padding="6,4">
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Points}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SyncRow">
+                  <Grid ColumnDefinitions="26,104,120,*,26" ColumnSpacing="8" MinHeight="28">
+                    <TextBlock Classes="small" Text="{Binding Number}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding Subtitles}" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="2" Padding="8,4" Text="{Binding VideoTime.Text}" AutomationProperties.Name="{x:Static res:Strings.SyncVideo}" />
+                    <TextBlock Grid.Column="3" Classes="small dim cut" Text="{Binding Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="4" Classes="ib" Command="{Binding Remove}" ToolTip.Tip="{x:Static res:Strings.SyncRemove}" AutomationProperties.Name="{x:Static res:Strings.SyncRemove}">
+                      <c:Icon Classes="s" Kind="Trash" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+        <!-- Волна звука: привязывать по видимой речи, а не на слух. -->
+        <v:WaveView Height="72" DataContext="{Binding Editor}" />
+        <WrapPanel>
+          <Button Classes="btn" Margin="0,0,6,0" Command="{Binding BindCommand}" Content="{x:Static res:Strings.SyncBind}" ToolTip.Tip="{Binding BindText}" />
+          <Button Classes="btn" Command="{Binding SortPointsCommand}" Content="{x:Static res:Strings.SyncSort}" />
+        </WrapPanel>
+        <StackPanel Spacing="2">
+          <TextBlock Classes="dim" Text="{Binding Summary}" TextWrapping="Wrap" />
+          <TextBlock Classes="small dim" Text="{Binding Preview}" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
     <DataTemplate x:DataType="vm:StretchViewModel">
       <Grid ColumnDefinitions="136,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="5">
         <TextBlock Text="{x:Static res:Strings.StretchFirst}" VerticalAlignment="Center" />

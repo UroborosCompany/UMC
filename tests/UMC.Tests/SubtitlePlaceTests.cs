@@ -71,7 +71,9 @@ public sealed class SubtitlePlaceTests(SampleMedia samples) : WindowTests
         Point At(double x, double y) => screen.TranslatePoint(new Point(width * x, top + (height * y)), window)!.Value;
         Drag(At(0.5, 0.905), At(0.5, 0.7), At(0.5, 0.5));
         var place = SubtitlePlace.Of(editor.LineText);
-        Assert.Equal((2, 192.0), (place.Zone, place.X));
+        // Точка считается по краю букв, а их размер задаёт стиль: пара точек разницы — нормально.
+        Assert.Equal(2, place.Zone);
+        Assert.InRange(place.X!.Value, 186, 198);
         Assert.InRange(place.Y!.Value, 140, 170);
         Assert.False(editor.Player.IsPlaying);
         Settle();

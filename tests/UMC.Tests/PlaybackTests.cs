@@ -191,6 +191,49 @@ public class PlaybackTests(SampleMedia samples)
     }
 
     [Fact]
+    public async Task Still_turns_a_picture_into_a_short_video()
+    {
+        // «Стоп-кадр» в монтаже — это обычный ролик из одной картинки.
+        var tools = samples.RequireTools();
+        var folder = samples.NewFolder();
+        var picture = Path.Combine(folder, "кадр.png");
+        await ExternalProcess.RunAsync(
+            tools.Ffmpeg,
+            ["-v", "error", "-f", "lavfi", "-i", "color=c=red:s=64x48", "-frames:v", "1", "file:" + picture],
+            _ => { },
+            Token);
+        var video = Path.Combine(folder, "стоп-кадр.mp4");
+        Assert.True(await new StillMaker(tools).MakeAsync(picture, video, 2, 25, Token));
+
+        var media = await new MediaReader(tools).ReadAsync(video, Token);
+        Assert.Equal(2, media.Duration!.Value.TotalSeconds, 1);
+        Assert.Equal(64, media.Tracks[0].Width);
+        Assert.Equal(48, media.Tracks[0].Height);
+    }
+
+    [Fact]
+    public async Task Waveform_keeps_the_channels_apart()
+    {
+        // Слева синус, справа тишина: уровень звука должен показать это по-разному.
+        var tools = samples.RequireTools();
+        var path = Path.Combine(samples.NewFolder(), "Стерео.mka");
+        await ExternalProcess.RunAsync(
+            tools.Ffmpeg,
+            ["-v", "error", "-f", "lavfi", "-i", "aevalsrc=0.5*sin(2*PI*440*t)|0:s=48000:d=2", "-c:a", "aac", "file:" + path],
+            _ => { },
+            Token);
+        var media = await new MediaReader(tools).ReadAsync(path, Token);
+        var wave = new Waveform(media.Duration!.Value);
+        await new WaveformReader(tools).ReadAsync(media, media.Tracks[0], wave, Token);
+
+        Assert.True(wave.IsStereo);
+        Assert.InRange(wave.Between(0.5, 1.5, 1).High, 0.4, 0.6);
+        Assert.True(wave.Between(0.5, 1.5, 2).High < 0.05);
+        // Без канала берётся громче из двух.
+        Assert.InRange(wave.Between(0.5, 1.5).High, 0.4, 0.6);
+    }
+
+    [Fact]
     public async Task Waveform_has_no_gaps_and_survives_a_bang()
     {
         // Две минуты тихого разговора и один взрыв на полную громкость.

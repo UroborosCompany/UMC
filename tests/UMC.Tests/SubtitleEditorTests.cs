@@ -349,8 +349,40 @@ public sealed class SubtitleEditorTests(SampleMedia samples) : WindowTests
         await AcceptAsync(window, main);
         Assert.Equal(right, Starts(editor), Near);
 
+        // Двумя точками: строка 2 слышна в 5 с, строка 6 — в 20 с.
+        editor.Select(1);
+        editor.Player.Seek(5);
+        editor.SyncCommand.Execute(null);
+        var sync = await BodyAsync<SyncViewModel>(main);
+        sync.BindCommand.Execute(null);
+        Assert.Single(sync.Points);
+        editor.Select(5);
+        editor.Player.Seek(7.5);
+        sync.BindCommand.Execute(null);
+        // Время в видео можно и вписать: указатель дальше конца ролика не уходит.
+        sync.Points[1].VideoTime.Text = "20";
+        Settle();
+        Shoot(window, "Timing-sync");
+        Assert.Equal(2, sync.Points.Count);
+        Assert.Equal((1, 2), (sync.Points[0].Number, sync.Points[1].Number));
+        Assert.Equal("00:00:03,960", sync.Points[0].Subtitles);
+        Assert.Equal("00:00:05,000", sync.Points[0].VideoTime.Text);
+        Assert.Contains("растяжение ×", sync.Summary);
+        Assert.Contains("Строка 6:", sync.Preview);
+        await AcceptAsync(window, main);
+
+        // Точки известны заранее: строки 2 и 6 встают ровно на 5 и 20 секунд, остальные — по прямой.
+        var starts = Starts(editor).ToList();
+        Assert.Equal(5, starts[1], Near);
+        Assert.Equal(20, starts[5], Near);
+        var slope = (20 - 5) / (right[5] - right[1]);
+        Assert.Equal(5 + ((right[0] - right[1]) * slope), starts[0], Near);
+        Assert.Equal(5 + ((right[2] - right[1]) * slope), starts[2], Near);
+        editor.UndoCommand.Execute(null);
+        Assert.Equal(right, Starts(editor), Near);
+
         // Каждое действие отменяется одним шагом.
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < 5; i++)
         {
             editor.UndoCommand.Execute(null);
         }
@@ -439,6 +471,171 @@ public sealed class SubtitleEditorTests(SampleMedia samples) : WindowTests
         await WaitAsync(() => !editor.JoinFileCommand.IsRunning);
         Assert.Equal(whole, editor.Rows.Select(r => (r.Line.Start, r.Line.End, r.Line.Text)));
         Assert.Equal(7, editor.Selected!.Number);
+        await LeaveAsync(window, main);
+    }
+
+    [AvaloniaFact]
+    public async Task Mistaken_words_are_found_and_fixed()
+    {
+        var (window, main) = await OpenAsync(samples.RequireTools());
+        var file = Path.Combine(Folder, "Правка.srt");
+        File.WriteAllText(file, """
+            1
+            00:00:01,120 --> 00:00:03,240
+            Туман севодня не рассеется.
+
+            2
+            00:00:03,960 --> 00:00:05,880
+            Я не хочу туда возвращатся.
+
+            3
+            00:00:07,520 --> 00:00:09,760
+            Он уехал в Смоленкс и не вернулся.
+            """);
+        await main.DropAsync([file]);
+        var editor = main.Subtitles;
+        Assert.Equal(3, editor.Rows.Count);
+
+        editor.SpellCommand.Execute(null);
+        var body = await BodyAsync<SpellViewModel>(main);
+        Settle();
+        Shoot(window, "Spelling");
+        Assert.Equal(["севодня", "возвращатся", "Смоленкс"], body.Rows.Select(r => r.Word));
+        Assert.Equal([1, 2, 3], body.Rows.Select(r => r.Line));
+        Assert.Equal("Ошибок: 3 в 3 словах", body.Summary);
+        Assert.Contains("сегодня", body.Variants.Select(v => v.Word));
+
+        // Правка идёт в копию: до «Готово» текст прежний.
+        var row = body.Rows[0];
+        body.Selected = row;
+        body.Variants.First(v => v.Word == "сегодня").Take.Execute(null);
+        Assert.Equal("сегодня", body.Replacement);
+        body.ReplaceEverywhereCommand.Execute(null);
+        Assert.Equal("Туман севодня не рассеется.", editor.Rows[0].Line.Text);
+
+        // «Смоленкс» — имя собственное: в свои слова, и проверка его больше не трогает.
+        body.Selected = body.Rows.First(r => r.Word == "Смоленкс");
+        body.AddOwnCommand.Execute(null);
+        body.Selected = body.Rows.First(r => r.Word == "возвращатся");
+        body.SkipCommand.Execute(null);
+        Assert.Single(body.OwnAdded);
+        await AcceptAsync(window, main);
+
+        Assert.Equal("Туман сегодня не рассеется.", editor.Rows[0].Line.Text);
+        Assert.Equal("Исправлено слов: 1", editor.Status);
+        Assert.Contains("Смоленкс", main.App.Settings.OwnWords);
+
+        // Ещё одна проверка: исправленное и своё слово молчат, пропущенное помнит только этот заход.
+        editor.SpellCommand.Execute(null);
+        body = await BodyAsync<SpellViewModel>(main);
+        Assert.Equal(["возвращатся"], body.Rows.Select(r => r.Word));
+        body.SkipCommand.Execute(null);
+        Assert.False(body.HasRows);
+        await AcceptAsync(window, main);
+        Assert.Equal("Ошибок нет: всё написано верно.", editor.Status);
+
+        editor.UndoCommand.Execute(null);
+        Assert.Equal("Туман севодня не рассеется.", editor.Rows[0].Line.Text);
+
+        // Свои слова видны и правятся списком.
+        editor.OwnWordsCommand.Execute(null);
+        var own = await BodyAsync<OwnWordsViewModel>(main);
+        Settle();
+        Shoot(window, "Spelling-own");
+        Assert.Equal("Смоленкс", own.Text);
+        own.Text = "Смоленкс\nУроборос";
+        await AcceptAsync(window, main);
+        Assert.Equal(["Смоленкс", "Уроборос"], main.App.Settings.OwnWords);
+        Assert.Equal("Своих слов: 2", editor.Status);
+        await LeaveAsync(window, main);
+    }
+
+    [AvaloniaFact]
+    public async Task Pictures_are_recognised_into_the_editor()
+    {
+        var (window, main) = await OpenAsync(samples.RequireTools());
+        main.Section = Section.Subtitles;
+        var file = Path.Combine(Folder, "Картинки.mkv");
+        Pictures.MakeFile(samples.RequireTools(), file, [.. Pictures.Sup(1000, 2000), .. Pictures.Sup(3000, 4000)]);
+        var media = await main.App.Reader.ReadAsync(file, TestContext.Current.CancellationToken);
+        var track = Assert.Single(media.Tracks, t => t.IsImageSubtitle);
+
+        // Без Tesseract программа честно говорит, куда его положить.
+        main.App.SetOcr(null);
+        var refused = main.Subtitles.OpenTrackAsync(media, track);
+        await WaitAsync(() => main.App.Dialog is not null);
+        Assert.Contains("Tesseract", main.App.Dialog!.Message);
+        main.App.Dialog.Finish("ok");
+        await refused;
+        Assert.Empty(main.Subtitles.Rows);
+
+        // С движком картинки становятся строками с их временем.
+        main.App.SetOcr(new TestOcr("Раз два", "Три четыре"));
+        var work = main.Subtitles.OpenTrackAsync(media, track);
+        await WaitAsync(() => main.Subtitles.Rows.Count > 0 || main.App.Dialog is not null);
+        main.App.Dialog?.Finish("done");
+        await work;
+        Settle();
+        Shoot(window, "Editor-ocr");
+
+        Assert.Equal(["Раз два", "Три четыре"], main.Subtitles.Rows.Select(r => r.Line.Text));
+        Assert.Equal([0.0, 2.0], main.Subtitles.Rows.Select(r => r.Line.Start.TotalSeconds));
+        Assert.Equal("Распознано строк: 2 из 2 картинок", main.Subtitles.Status);
+        await LeaveAsync(window, main);
+    }
+
+    [AvaloniaFact]
+    public async Task Translation_is_put_into_the_editor()
+    {
+        var (window, main) = await OpenAsync(null);
+        main.App.Dialog!.Finish("ok");
+        main.Section = Section.Subtitles;
+        await main.DropAsync([SaveSubtitles("Туман.srt")]);
+        var editor = main.Subtitles;
+        var times = editor.Rows.Select(r => (r.Line.Start, r.Line.End)).ToList();
+
+        // Модели нет — программа говорит, какие файлы положить и куда. Модель из окружения
+        // разработчика на это время убираем: иначе тест в песочнице повёл бы себя иначе.
+        var saved = Environment.GetEnvironmentVariable(UMC.Core.Translation.TranslationModel.DirectoryVariable);
+        Environment.SetEnvironmentVariable(UMC.Core.Translation.TranslationModel.DirectoryVariable, null);
+        try
+        {
+            main.App.SetTranslator(null);
+            editor.TranslateCommand.Execute(null);
+            await WaitAsync(() => main.App.Dialog is not null);
+            Assert.Contains("encoder_model_quantized.onnx", main.App.Dialog!.Message);
+            Assert.Contains(Path.Combine(AppContext.BaseDirectory, "translate"), main.App.Dialog.Message);
+            main.App.Dialog.Finish("ok");
+            await WaitAsync(() => !editor.TranslateCommand.IsRunning);
+            Assert.Equal("Туман сегодня не рассеется.", editor.Rows[0].Line.Text);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(UMC.Core.Translation.TranslationModel.DirectoryVariable, saved);
+        }
+
+        // С моделью строки становятся переводом, а время остаётся прежним.
+        main.App.SetTranslator(new TestTranslator());
+        editor.TranslateCommand.Execute(null);
+        await WaitAsync(() => main.App.Dialog is not null);
+        Settle();
+        Shoot(window, "Editor-translate");
+        main.App.Dialog?.Finish("done");
+        await WaitAsync(() => !editor.TranslateCommand.IsRunning);
+        Settle();
+
+        Assert.Equal("The fog will not lift today.", editor.Rows[0].Line.Text);
+        Assert.Equal(times, editor.Rows.Select(r => (r.Line.Start, r.Line.End)));
+        // Перевод — черновик рядом с исходником: файл на диске не тронут, закрытие о нём спросит.
+        Assert.Equal("Туман.en.srt", editor.Title.TrimStart('*'));
+        Assert.True(editor.IsChanged);
+        Assert.False(File.ReadAllText(Path.Combine(Folder, "Туман.srt")).Contains("fog", StringComparison.Ordinal));
+        Assert.Equal("Переведено строк: 12. Это черновик — прочитайте перед сохранением.", editor.Status);
+
+        // Отмена возвращает исходный текст вместе с именем файла.
+        editor.UndoCommand.Execute(null);
+        Assert.Equal("Туман.srt", editor.Title);
+        Assert.Equal("Туман сегодня не рассеется.", editor.Rows[0].Line.Text);
         await LeaveAsync(window, main);
     }
 
@@ -552,4 +749,44 @@ public sealed class SubtitleEditorTests(SampleMedia samples) : WindowTests
             return file;
         }
     }
+}
+
+/// <summary>Движок-заглушка: вместо распознавания отдаёт заранее известные строки.</summary>
+/// <summary>Переводчик-заглушка: переводит по словарю вместо модели.</summary>
+internal sealed class TestTranslator : UMC.Core.Translation.ITranslator
+{
+    private static readonly Dictionary<string, string> Answers = new(StringComparer.Ordinal)
+    {
+        ["Туман сегодня не рассеется."] = "The fog will not lift today.",
+        ["Значит, пойдём по реке."] = "So we go along the river.",
+        ["Ты видел огонь\nна том берегу?"] = "Did you see the fire\non the other bank?",
+        ["Видел."] = "I did.",
+        ["Там кто-то ждёт нас\nуже третью ночь."] = "Someone waits for us there\nfor the third night now.",
+        ["Тогда не будем медлить."] = "Then let us not delay.",
+        ["Фонарь погаси, как только\nуслышишь воду."] = "Put out the lantern as soon\nas you hear the water.",
+        ["А если он нас заметит?"] = "And what if he notices us?",
+        ["Он уже заметил."] = "He has noticed already.",
+        ["Держись левой стороны тропы\nи не оборачивайся."] = "Keep to the left of the path\nand do not look back.",
+        ["Слышишь ?"] = "Hear that?",
+        ["Вода. Мы почти пришли."] = "Water. We are almost there.",
+    };
+
+    public string Name => "opus-mt-ru-en";
+
+    public bool IsReady => true;
+
+    public Task<string> TranslateAsync(string text, CancellationToken cancellationToken = default) =>
+        Task.FromResult(Answers.GetValueOrDefault(text, "EN: " + text));
+}
+
+internal sealed class TestOcr(params string[] texts) : UMC.Core.Ocr.IOcrEngine
+{
+    private int _at;
+
+    public string Name => "Тест";
+
+    public bool IsReady => true;
+
+    public Task<string> ReadAsync(UMC.Core.Ocr.OcrImage image, CancellationToken cancellationToken = default) =>
+        Task.FromResult(texts[Math.Min(_at++, texts.Length - 1)]);
 }

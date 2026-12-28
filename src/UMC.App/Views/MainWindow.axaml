@@ -221,7 +221,7 @@
     </Grid>
 
     <!-- Видео на весь экран -->
-    <c:VideoScreen x:Name="FullScreen" Player="{Binding Player}" Caption="{Binding Player.Caption}" CaptionCanvas="{Binding Player.CaptionCanvas}"
+    <c:VideoScreen x:Name="FullScreen" Player="{Binding Player}" Caption="{Binding Player.Caption}" CaptionStyle="{Binding Player.CaptionStyle}" CaptionCanvas="{Binding Player.CaptionCanvas}"
                    IsActive="{Binding IsFullScreen}" IsVisible="{Binding IsFullScreen}" />
     <ItemsControl x:Name="FullScreenToasts" IsVisible="{Binding IsFullScreen}" ItemsSource="{Binding App.Toasts}"
                   HorizontalAlignment="Center" VerticalAlignment="Top" Margin="24" IsHitTestVisible="False">

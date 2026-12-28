@@ -37,6 +37,10 @@ public sealed class VideoScreen : Control
     public static readonly StyledProperty<bool> CanMoveCaptionProperty =
         AvaloniaProperty.Register<VideoScreen, bool>(nameof(CanMoveCaption));
 
+    /// <summary>Как выглядит текст: тот же стиль, что уйдёт в готовый файл.</summary>
+    public static readonly StyledProperty<AssStyle?> CaptionStyleProperty =
+        AvaloniaProperty.Register<VideoScreen, AssStyle?>(nameof(CaptionStyle));
+
     // Отступы от краёв картинки в её долях.
     private const double SideMargin = 0.05;
     private const double EdgeMargin = 0.06;
@@ -54,7 +58,7 @@ public sealed class VideoScreen : Control
     private Point _anchor;
     private CaptionDrag? _drag;
 
-    static VideoScreen() => AffectsRender<VideoScreen>(CaptionProperty, CaptionCanvasProperty);
+    static VideoScreen() => AffectsRender<VideoScreen>(CaptionProperty, CaptionCanvasProperty, CaptionStyleProperty);
 
     public VideoScreen()
     {
@@ -88,6 +92,12 @@ public sealed class VideoScreen : Control
     {
         get => GetValue(CanMoveCaptionProperty);
         set => SetValue(CanMoveCaptionProperty, value);
+    }
+
+    public AssStyle? CaptionStyle
+    {
+        get => GetValue(CaptionStyleProperty);
+        set => SetValue(CaptionStyleProperty, value);
     }
 
     /// <summary>Текст перетащили на новое место.</summary>
@@ -224,47 +234,25 @@ public sealed class VideoScreen : Control
 
     private void DrawCaption(DrawingContext context, Rect place, string caption)
     {
-        var wanted = SubtitlePlace.Of(caption);
-        var parts = Rich.Parts(caption).ToList();
-        var size = Math.Max(13, place.Width * 0.043);
-        var text = new FormattedText(
-            string.Concat(parts.Select(p => p.Text)),
-            CultureInfo.CurrentCulture,
-            FlowDirection.LeftToRight,
-            new Typeface("Arial", FontStyle.Normal, FontWeight.Bold),
-            size,
-            Brushes.White)
-        {
-            TextAlignment = wanted.Column switch { 0 => TextAlignment.Left, 1 => TextAlignment.Center, _ => TextAlignment.Right },
-            MaxTextWidth = place.Width * (1 - (2 * SideMargin)),
-            LineHeight = size * 1.24,
-        };
-        var start = 0;
-        foreach (var part in parts)
-        {
-            if (part.IsItalic)
-            {
-                text.SetFontStyle(FontStyle.Italic, start, part.Text.Length);
-            }
+        _anchor = CaptionAnchor(place, caption);
+        _caption = CaptionPen.Draw(context, place, caption, CaptionStyle ?? AssStyle.Basic, CaptionCanvas);
+    }
 
-            start += part.Text.Length;
-        }
-
-        // Точка, к которой текст прижат своей стороной или углом.
-        _anchor = wanted.IsPoint
+    /// <summary>Точка, к которой прижат текст: нужна, чтобы понимать, где его тянут мышью.</summary>
+    private Point CaptionAnchor(Rect place, string caption)
+    {
+        var style = CaptionStyle ?? AssStyle.Basic;
+        var wanted = SubtitlePlace.IsSet(caption) ? SubtitlePlace.Of(caption) : new SubtitlePlace(style.Alignment);
+        var sideLeft = style.MarginLeft * place.Width / AssWriter.Width;
+        var sideRight = style.MarginRight * place.Width / AssWriter.Width;
+        var edge = style.MarginVertical * place.Height / AssWriter.Height;
+        return wanted.IsPoint
             ? new Point(
                 place.Left + (wanted.X!.Value / CaptionCanvas.Width * place.Width),
                 place.Top + (wanted.Y!.Value / CaptionCanvas.Height * place.Height))
             : new Point(
-                place.Left + (place.Width * wanted.Column switch { 0 => SideMargin, 1 => 0.5, _ => 1 - SideMargin }),
-                place.Top + (place.Height * wanted.Row switch { 0 => 1 - EdgeMargin, 1 => 0.5, _ => EdgeMargin }));
-        var corner = new Point(_anchor.X - (text.MaxTextWidth * wanted.Column / 2), _anchor.Y - (text.Height * (2 - wanted.Row) / 2));
-        if (text.BuildGeometry(corner) is { } letters)
-        {
-            _caption = letters.Bounds.Inflate(size * 0.2);
-            context.DrawGeometry(null, new Pen(Brushes.Black, size * 0.2, lineJoin: PenLineJoin.Round), letters);
-            context.DrawGeometry(Brushes.White, null, letters);
-        }
+                place.Left + (wanted.Column switch { 0 => sideLeft, 1 => place.Width / 2, _ => place.Width - sideRight }),
+                place.Top + (wanted.Row switch { 0 => place.Height - edge, 1 => place.Height / 2, _ => edge }));
     }
 
     private void SendSize()

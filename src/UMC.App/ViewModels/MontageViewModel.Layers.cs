@@ -112,20 +112,20 @@ public sealed partial class MontageViewModel
     public bool IsOutputSeen => IsExtended ? IsWholeTab : IsCutTab;
     public bool IsEffectsSeen => IsEffectsTab && Clip is not null;
 
-    /// <summary>Открыта вкладка «Переходы».</summary>
-    public bool IsTransitionsTab => Equals(Tab.Value, MontageTab.Transitions);
+    /// <summary>Переход показан: он открывается разделом внутри эффектов, своей вкладки у него больше нет.</summary>
+    public bool IsTransitionSeen => IsTransitionPart && Clip is not null;
 
-    /// <summary>Переходы показаны: своей вкладкой или прежним разделом внутри эффектов.</summary>
-    public bool IsTransitionSeen => IsTransitionPart || IsTransitionsTab;
+    /// <summary>Полоска разделов эффектов видна: у перехода своих разделов нет.</summary>
+    public bool IsPartsBoxSeen => IsEffectsSeen && !IsTransitionPart;
 
-    /// <summary>Полоска разделов эффектов видна, когда это не переходы.</summary>
-    public bool IsPartsBoxSeen => IsEffectsSeen && !IsTransitionsTab;
+    /// <summary>Правая колонка свойств показана.</summary>
+    public bool IsEffectsBoxSeen => IsEffectsTab && Clip is not null;
 
-    /// <summary>Правая колонка свойств показана: и эффекты, и переходы.</summary>
-    public bool IsEffectsBoxSeen => (IsEffectsTab || IsTransitionsTab) && Clip is not null;
+    /// <summary>Стопки и настройки эффектов видны, когда это не переход.</summary>
+    public bool IsEffectsBodySeen => IsEffectsSeen && !IsTransitionPart;
+    /// <summary>Полка эффектов над дорожками видна, когда есть что настраивать.</summary>
+    public bool IsShelfSeen => HasClips;
 
-    /// <summary>Настройки эффектов видны, когда это не переходы.</summary>
-    public bool IsEffectsBodySeen => IsEffectsSeen && !IsTransitionsTab && !IsTransitionPart;
     /// <summary>В расширенном режиме о способе сохранения говорится, только если начать нельзя.</summary>
     public bool IsSaySeen => !IsExtended || SayTone == Tone.Bad;
 
@@ -616,22 +616,6 @@ public sealed partial class MontageViewModel
     {
         Tab.Find(MontageTab.Cut).Text = IsExtended ? Strings.MontageTabClip : Strings.MontageTabCut;
 
-        // Переходы бывают только между кусками, поэтому и вкладка есть только в расширенном режиме.
-        var known = Tab.Choices.FirstOrDefault(c => Equals(c.Value, MontageTab.Transitions));
-        if (IsExtended && known is null)
-        {
-            Tab.Choices.Insert(Tab.Choices.Count - 1, new Choice(MontageTab.Transitions, Strings.MontageTabTransitions));
-        }
-        else if (!IsExtended && known is not null)
-        {
-            if (Equals(Tab.Value, MontageTab.Transitions))
-            {
-                Tab.Show(MontageTab.Cut);
-            }
-
-            Tab.Choices.Remove(known);
-        }
-
         OnPropertyChanged(nameof(IsExtended));
         OnPropertyChanged(nameof(IsBinSeen));
         ShowPanels();
@@ -642,8 +626,8 @@ public sealed partial class MontageViewModel
         foreach (var name in new[]
         {
             nameof(IsMarkSeen), nameof(IsTextSeen), nameof(IsClipSeen), nameof(IsItemSeen), nameof(IsPlaceSeen), nameof(IsFadeSeen), nameof(IsNoteSeen), nameof(IsOutputSeen),
-            nameof(IsEffectsSeen), nameof(IsPartSeen), nameof(IsTransitionsTab), nameof(IsTransitionSeen), nameof(IsPartsBoxSeen), nameof(IsEffectsBodySeen), nameof(IsEffectsBoxSeen), nameof(IsSaySeen), nameof(IsClipNeeded), nameof(IsMainClip), nameof(CanShift), nameof(IsCaptionSeen), nameof(IsManyTextsSeen), nameof(IsAddTextSeen), nameof(IsMoreHidden),
-            nameof(IsFilesSeen), nameof(IsScopesSeen), nameof(IsMotionPlace), nameof(IsMotionKey), nameof(IsMotionSeen), nameof(IsKeySeen), nameof(HasMotionKeys),
+            nameof(IsEffectsSeen), nameof(IsPartSeen), nameof(IsTransitionSeen), nameof(IsPartsBoxSeen), nameof(IsEffectsBodySeen), nameof(IsEffectsBoxSeen), nameof(IsSaySeen), nameof(IsClipNeeded), nameof(IsMainClip), nameof(CanShift), nameof(IsCaptionSeen), nameof(IsManyTextsSeen), nameof(IsAddTextSeen), nameof(IsMoreHidden),
+            nameof(IsFilesSeen), nameof(IsScopesSeen), nameof(IsShelfSeen), nameof(IsMotionPlace), nameof(IsMotionKey), nameof(IsMotionSeen), nameof(IsKeySeen), nameof(HasMotionKeys),
         })
         {
             OnPropertyChanged(name);

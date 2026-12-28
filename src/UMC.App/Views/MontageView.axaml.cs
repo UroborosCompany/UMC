@@ -21,10 +21,10 @@ public partial class MontageView : UserControl
     // С какого расстояния нажатие на вид эффекта становится перетаскиванием.
     private const double DragReach = 6;
 
-    // Вид эффекта, за который взялись мышью, и потащили ли его.
-    private EffectKind? _fxPick;
-    private Point _fxStart;
-    private bool _fxMoved;
+    // Кирпичик на полке, за который взялись мышью, и потащили ли его.
+    private EffectKind? _shelfKind;
+    private Point _shelfStart;
+    private bool _shelfMoved;
 
     public MontageView()
     {
@@ -41,12 +41,6 @@ public partial class MontageView : UserControl
         {
             box.PointerMoved += OnEffectGripMoved;
         }
-
-        // Эффект тащат из списка на кусок: слушаем окно целиком, потому что кнопка держит указатель
-        // и сама помечает нажатие обработанным — поэтому смотрим туннель и уже обработанные события.
-        AddHandler(PointerPressedEvent, OnFxPickPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
-        AddHandler(PointerMovedEvent, OnFxDragMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
-        AddHandler(PointerReleasedEvent, OnFxDragReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
 
         BinBox.AddHandler(PointerPressedEvent, OnBinPressed, RoutingStrategies.Tunnel);
         BinBox.PointerMoved += OnBinMoved;
@@ -176,74 +170,68 @@ public partial class MontageView : UserControl
         }
     }
 
-    /// <summary>Взялись за вид эффекта в списке: с этого начинается перетаскивание на дорожку.</summary>
-    private void OnFxPickPressed(object? sender, PointerPressedEventArgs e)
+    /// <summary>Взялись за кирпичик на полке эффектов: дальше его либо тащат на кусок, либо кладут щелчком.</summary>
+    private void OnShelfPressed(object? sender, PointerPressedEventArgs e)
     {
-        _fxPick = null;
-        _fxMoved = false;
-        if (Model is not { } model || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        _shelfKind = null;
+        _shelfMoved = false;
+        if (Model is not { } model || sender is not Control chip || chip.DataContext is not Choice { Value: EffectKind kind } ||
+            !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
         }
 
-        // Кнопка вида эффекта в списке «добавить».
-        if ((e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is not { } button ||
-            !button.Classes.Contains("fxpick") || button.DataContext is not Choice { Value: EffectKind kind })
-        {
-            return;
-        }
-
-        // Взялись за вид: если дальше поведут мышь, эффект поедет на дорожку.
-        (_fxPick, _fxStart) = (kind, e.GetPosition(this));
+        // Указатель держим сами: тогда движение и отпускание придут сюда, даже когда мышь уже над дорожкой.
+        _shelfKind = kind;
+        _shelfStart = e.GetPosition(this);
+        e.Pointer.Capture(chip);
+        e.Handled = true;
         model.BeginEffectDrag(kind);
     }
 
-    /// <summary>Пока тащат эффект, под куском под мышью загорается рамка: туда он и встанет.</summary>
-    private void OnFxDragMoved(object? sender, PointerEventArgs e)
+    /// <summary>Ведут эффект к дорожке: кусок под мышью загорается рамкой.</summary>
+    private void OnShelfMoved(object? sender, PointerEventArgs e)
     {
-        if (Model is not { } model)
+        if (Model is not { } model || _shelfKind is null)
         {
             return;
         }
 
-        if (_fxPick is { } picked && !_fxMoved)
+        if (!_shelfMoved)
         {
             var at = e.GetPosition(this);
-            if (Math.Abs(at.X - _fxStart.X) < DragReach && Math.Abs(at.Y - _fxStart.Y) < DragReach)
+            if (Math.Abs(at.X - _shelfStart.X) < DragReach && Math.Abs(at.Y - _shelfStart.Y) < DragReach)
             {
                 return;
             }
 
-            _fxMoved = true;
-            model.BeginEffectDrag(picked);
+            _shelfMoved = true;
             model.AnnounceEffectDrag();
         }
 
-        if (model.DraggedEffect is not null)
-        {
-            model.EffectDropClip = ClipUnder(e);
-        }
+        model.EffectDropClip = ClipUnder(e);
     }
 
-    /// <summary>Отпустили эффект: он встаёт в стопку куска, над которым отпустили.</summary>
-    private void OnFxDragReleased(object? sender, PointerReleasedEventArgs e)
+    /// <summary>Отпустили: на куске — эффект встаёт в его стопку, на полке — на выбранный кусок.</summary>
+    private void OnShelfReleased(object? sender, PointerReleasedEventArgs e)
     {
-        var (picked, moved) = (_fxPick is not null, _fxMoved);
-        _fxPick = null;
-        _fxMoved = false;
-        if (Model is not { DraggedEffect: not null } model)
+        var (kind, moved) = (_shelfKind, _shelfMoved);
+        _shelfKind = null;
+        _shelfMoved = false;
+        if (Model is not { } model || kind is not { } picked)
         {
             return;
         }
 
-        // Просто щёлкнули по виду: добавление в текущий кусок делает сама кнопка.
-        if (!picked || !moved)
+        if (moved)
         {
-            model.CancelEffectDrag();
+            model.DropEffect(ClipUnder(e));
             return;
         }
 
-        model.DropEffect(ClipUnder(e));
+        // Просто щёлкнули: эффект кладётся на кусок, который сейчас выбран.
+        model.CancelEffectDrag();
+        model.AddEffectCommand.Execute(picked);
     }
 
     /// <summary>Кусок дорожки под мышью; null — мышь не над куском.</summary>

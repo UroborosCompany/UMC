@@ -68,6 +68,17 @@ public sealed partial class MontageViewModel
 
     private void CreateMenu() => IsMarksLocked = _app.Settings.MontageMarksLocked;
 
+    /// <summary>Подменю «Добавить эффект»: все виды, уже стоящие на куске отмечены галочкой.</summary>
+    private IReadOnlyList<MenuRow> EffectMenu() =>
+    [
+        .. ShelfKinds.Select(choice => new MenuRow(
+            choice.Text,
+            MenuRowKind.Command,
+            AddEffectCommand,
+            choice,
+            IsOn: !HasEffectOnClip((EffectKind)choice.Value!))),
+    ];
+
     /// <summary>
     /// Пункты меню для куска под правой кнопкой. <paramref name="isClip"/> — нажали на кусок,
     /// <paramref name="isMark"/> — на метку.
@@ -113,6 +124,7 @@ public sealed partial class MontageViewModel
                 new(Strings.MontageFreeze, MenuRowKind.Command, FreezeCommand, Icon: IconKind.Stop, Hint: Strings.MontageFreezeHint),
                 new(Strings.MontageSpeedMenu, MenuRowKind.Command, ShowSpeedCommand, Icon: IconKind.Bolt),
                 MenuRow.Line,
+                new(Strings.MontageAddEffect, MenuRowKind.Submenu, Icon: IconKind.Chip, Items: EffectMenu()),
                 new(Strings.MontageCopyEffects, MenuRowKind.Command, CopyEffectsCommand, Icon: IconKind.Copy, Keys: "Ctrl+Alt+C",
                     IsOn: IsCopyEffectsSeen),
                 new(Strings.MontageDelete, MenuRowKind.Command, DeleteCommand, Icon: IconKind.Trash, Keys: "Delete"),

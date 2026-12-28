@@ -276,22 +276,6 @@
     <Setter Property="Margin" Value="8,0,0,0" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
-  <Style Selector="Button.fxadd">
-    <Setter Property="FontSize" Value="11" />
-    <Setter Property="Foreground" Value="{DynamicResource Dim}" />
-    <Setter Property="Background" Value="{DynamicResource Ctl}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="Height" Value="22" />
-    <Setter Property="Padding" Value="8,0" />
-    <Setter Property="MinHeight" Value="0" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Button.fxadd:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource CtlHover}" />
-    <Setter Property="TextElement.Foreground" Value="{DynamicResource Text}" />
-  </Style>
   <!-- Строка стопки: как в макете — просторная, в две строки, с ручкой и стрелками -->
   <Style Selector="Border.fx">
     <Setter Property="Background" Value="{DynamicResource Panel}" />
@@ -337,49 +321,53 @@
   <Style Selector="Button.fxmore:disabled">
     <Setter Property="Opacity" Value="0.45" />
   </Style>
-  <!-- Пунктирная кнопка «Добавить эффект»: в Avalonia пунктир — только у фигуры -->
-  <Style Selector="Button.fxdash">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="{DynamicResource Dim}" />
-    <Setter Property="FontSize" Value="11.5" />
-    <Setter Property="Height" Value="30" />
-    <Setter Property="MinHeight" Value="0" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="Margin" Value="8,8,8,8" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Panel Background="Transparent">
-          <Rectangle Stroke="{DynamicResource Edge}" StrokeThickness="1" StrokeDashArray="4,3" RadiusX="5" RadiusY="5" />
-          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-        </Panel>
-      </ControlTemplate>
-    </Setter>
+  <!-- Подсказка в шапке стопки: откуда брать эффекты -->
+  <Style Selector="TextBlock.fxhint">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource Faint}" />
+    <Setter Property="Margin" Value="10,0,0,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
-  <Style Selector="Button.fxdash:pointerover">
-    <Setter Property="Foreground" Value="{DynamicResource Text}" />
-  </Style>
-  <Style Selector="Border.fxpanel">
-    <Setter Property="Background" Value="{DynamicResource Bg}" />
+
+  <!-- Полка эффектов над дорожками: кирпичики, которые тащат на кусок -->
+  <Style Selector="Border.shelf">
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Background" Value="{DynamicResource Panel}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="5" />
-    <Setter Property="Padding" Value="8" />
-    <Setter Property="Margin" Value="8,0,8,8" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
   </Style>
-  <Style Selector="Button.fxpick">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="7,4" />
-    <Setter Property="MinHeight" Value="0" />
+  <Style Selector="TextBlock.shelfname">
     <Setter Property="FontSize" Value="12" />
-    <Setter Property="Foreground" Value="{DynamicResource Text}" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,0,10,0" />
   </Style>
-  <Style Selector="Button.fxpick:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Ctl}" />
+  <Style Selector="Border.chip">
+    <Setter Property="Background" Value="{DynamicResource Soft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Fill}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="Padding" Value="10,3" />
+    <Setter Property="Cursor" Value="Hand" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Text}" />
+    <Setter Property="TextElement.FontSize" Value="12" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.chip:pointerover">
+    <Setter Property="Background" Value="{DynamicResource CtlHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Acc}" />
+  </Style>
+  <Style Selector="Border.chip.audio">
+    <Setter Property="BorderBrush" Value="{DynamicResource Rail}" />
+  </Style>
+  <Style Selector="Border.shelfsep">
+    <Setter Property="Width" Value="1" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Margin" Value="6,0" />
+    <Setter Property="Background" Value="{DynamicResource Line}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
   <Style Selector="ComboBoxItem" x:DataType="vm:Choice">

@@ -15,12 +15,8 @@ public sealed partial class MontageViewModel
 {
     private List<EffectRow> _videoEffects = [];
     private List<EffectRow> _audioEffects = [];
-    private List<Choice> _videoFxKinds = [];
-    private List<Choice> _audioFxKinds = [];
+    private List<Choice>? _shelfKinds;
     private (MontageClip? Clip, EffectStack Stack) _shownStacks = (null, EffectStack.Empty);
-    private bool _isAddingVideo;
-    private bool _isAddingAudio;
-    private string _fxSearch = "";
     private EffectKind? _draggedEffect;
     private int? _effectDropClip;
 
@@ -36,41 +32,17 @@ public sealed partial class MontageViewModel
     public bool IsVideoStackEmpty => Clip is not null && _videoEffects.Count == 0;
     public bool IsAudioStackEmpty => Clip is not null && _audioEffects.Count == 0;
 
-    /// <summary>Эффекты видео можно выбирать из списка.</summary>
-    public bool IsAddingVideo
-    {
-        get => _isAddingVideo;
-        private set => SetProperty(ref _isAddingVideo, value);
-    }
+    /// <summary>Все виды эффектов для полки над дорожками: оттуда их тащат на кусок.</summary>
+    public IReadOnlyList<Choice> ShelfKinds => _shelfKinds ??= [.. EffectKinds.All.Select(kind => new Choice(kind, EffectNameOf(kind)))];
 
-    /// <summary>Эффекты звука можно выбирать из списка.</summary>
-    public bool IsAddingAudio
-    {
-        get => _isAddingAudio;
-        private set => SetProperty(ref _isAddingAudio, value);
-    }
+    /// <summary>Эффекты видео на полке — отдельно от звука.</summary>
+    public IReadOnlyList<Choice> ShelfVideoKinds => [.. ShelfKinds.Where(choice => choice.Value is EffectKind kind && !EffectKinds.IsAudio(kind))];
 
-    /// <summary>Что набрано в поиске эффекта.</summary>
-    public string FxSearch
-    {
-        get => _fxSearch;
-        set
-        {
-            if (SetProperty(ref _fxSearch, value ?? ""))
-            {
-                FillFxKinds();
-            }
-        }
-    }
+    /// <summary>Эффекты звука на полке.</summary>
+    public IReadOnlyList<Choice> ShelfAudioKinds => [.. ShelfKinds.Where(choice => choice.Value is EffectKind kind && EffectKinds.IsAudio(kind))];
 
-    /// <summary>Виды эффектов видео, которых ещё нет в стопке.</summary>
-    public IReadOnlyList<Choice> VideoFxKinds => _videoFxKinds;
-
-    /// <summary>Виды эффектов звука, которых ещё нет в стопке.</summary>
-    public IReadOnlyList<Choice> AudioFxKinds => _audioFxKinds;
-
-    /// <summary>В поиске ничего не нашлось.</summary>
-    public bool IsFxNothingFound => (_isAddingVideo || _isAddingAudio) && _videoFxKinds.Count == 0 && _audioFxKinds.Count == 0;
+    /// <summary>Есть ли такой эффект на выбранном куске: на полке он тогда приглушён.</summary>
+    public bool HasEffectOnClip(EffectKind kind) => Clip?.EffectStack.IndexOf(kind) >= 0;
 
     /// <summary>Название вида эффекта для стопки.</summary>
     public string EffectNameOf(EffectKind kind) => kind switch
@@ -284,8 +256,6 @@ public sealed partial class MontageViewModel
             index,
             key: $"Fx {index} {kind}");
         Select(index);
-        IsAddingVideo = IsAddingAudio = false;
-        FillFxKinds();
         _app.Show(Texts.Fill(Strings.MontageFxAdded, EffectNameOf(kind)));
     }
 
@@ -326,37 +296,34 @@ public sealed partial class MontageViewModel
         return stack.Items[index].IsAudio == stack.Items[target].IsAudio ? stack.Move(index, target) : stack;
     });
 
-    /// <summary>Показывает список видов, которых в стопке видео ещё нет.</summary>
-    [RelayCommand]
-    private void ShowAddVideo()
-    {
-        IsAddingAudio = false;
-        IsAddingVideo = !IsAddingVideo;
-        FillFxKinds();
-    }
-
-    /// <summary>Показывает список видов, которых в стопке звука ещё нет.</summary>
-    [RelayCommand]
-    private void ShowAddAudio()
-    {
-        IsAddingVideo = false;
-        IsAddingAudio = !IsAddingAudio;
-        FillFxKinds();
-    }
-
-    /// <summary>Кладёт выбранный вид в стопку.</summary>
+    /// <summary>Кладёт эффект на кусок, который сейчас выбран: щелчок по кирпичику на полке.</summary>
     [RelayCommand]
     private void AddEffect(object? value)
     {
-        if (Clip is not { } clip || value is not Choice { Value: EffectKind kind })
+        var kind = value switch
+        {
+            EffectKind direct => direct,
+            Choice { Value: EffectKind inside } => inside,
+            _ => (EffectKind?)null,
+        };
+        if (kind is not { } chosen)
         {
             return;
         }
 
-        var settings = EffectKinds.Take(kind, clip.Effects);
-        EditStack(stack => stack.Add(EffectItem.Of(kind, settings)));
-        IsAddingVideo = IsAddingAudio = false;
-        FillFxKinds();
+        if (Item is not null)
+        {
+            // Кусок другой дорожки: у него своя стопка.
+            if (Clip is { } clip && clip.EffectStack.IndexOf(chosen) < 0)
+            {
+                var settings = EffectKinds.Take(chosen, clip.Effects);
+                EditStack(stack => stack.Add(EffectItem.Of(chosen, settings)));
+            }
+
+            return;
+        }
+
+        AddEffectToClip(Selected, chosen);
     }
 
     /// <summary>Правка стопки с записью в историю.</summary>
@@ -387,7 +354,7 @@ public sealed partial class MontageViewModel
         _shownStacks = (clip, stack);
         _videoEffects = RowsOf(stack, audio: false);
         _audioEffects = RowsOf(stack, audio: true);
-        FillFxKinds();
+        OnPropertyChanged(nameof(HasEffectOnClip));
         foreach (var name in new[]
         {
             nameof(VideoEffects), nameof(AudioEffects), nameof(VideoFxCount), nameof(AudioFxCount),
@@ -410,25 +377,6 @@ public sealed partial class MontageViewModel
         return rows;
     }
 
-    /// <summary>Наполняет списки «добавить» теми видами, которых ещё нет в стопке.</summary>
-    private void FillFxKinds()
-    {
-        var search = _fxSearch.Trim();
-        var stack = Clip?.EffectStack ?? EffectStack.Empty;
-        _videoFxKinds = Available(stack, audio: false, search);
-        _audioFxKinds = Available(stack, audio: true, search);
-        OnPropertyChanged(nameof(VideoFxKinds));
-        OnPropertyChanged(nameof(AudioFxKinds));
-        OnPropertyChanged(nameof(IsFxNothingFound));
-
-        List<Choice> Available(EffectStack stack, bool audio, string search) =>
-        [
-            .. EffectKinds.All
-                .Where(kind => EffectKinds.IsAudio(kind) == audio && stack.IndexOf(kind) < 0)
-                .Select(kind => new Choice(kind, EffectNameOf(kind)))
-                .Where(choice => search.Length == 0 || choice.Text.Contains(search, StringComparison.CurrentCultureIgnoreCase)),
-        ];
-    }
 }
 
 /// <summary>Строка стопки эффектов: включён ли, что делает, переставить или убрать.</summary>

@@ -149,20 +149,24 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         Pick(montage.Tab, MontageTab.Cut);
         Assert.Equal(Strings.MontageTabCut, montage.Tab.Selected!.Text);
 
-        // Переходы — своя вкладка, и только в расширенном режиме.
-        Assert.DoesNotContain(montage.Tab.Choices, c => Equals(c.Value, MontageTab.Transitions));
+        // Вкладок ровно три в обоих режимах: своей вкладки у переходов нет — они раздел эффектов.
+        Assert.Equal(3, montage.Tab.Choices.Count);
         montage.IsExtended = true;
         Settle();
-        Assert.Contains(montage.Tab.Choices, c => Equals(c.Value, MontageTab.Transitions));
-        Pick(montage.Tab, MontageTab.Transitions);
+        Assert.Equal(3, montage.Tab.Choices.Count);
+
+        // Переход открывается разделом на вкладке «Эффекты».
+        montage.OpenTransition(0);
         Settle();
+        Assert.Equal(MontageTab.Effects, montage.Tab.Value);
+        Assert.Equal(EffectsPart.Transition, montage.Part.Value);
 
         var tiles = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "TransitionBox")
             .GetVisualDescendants().OfType<PreviewTile>().ToList();
         Assert.Equal(48, tiles.Count);
         Assert.True(tiles[0].IsEffectivelyVisible);
 
-        // Полоска разделов эффектов и сами настройки на этой вкладке спрятаны.
+        // У перехода своих разделов нет: полоска спрятана.
         var parts = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Classes.Contains("parts"));
         Assert.False(parts.IsEffectivelyVisible);
 
@@ -171,11 +175,10 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         Settle();
         Shoot(window, "Montage-transitions-tab");
 
-        // Обратно в простой режим — вкладки нет, и открыта «Информация».
+        // Обратно в простой режим — по-прежнему три вкладки.
         montage.IsExtended = false;
         Settle();
-        Assert.DoesNotContain(montage.Tab.Choices, c => Equals(c.Value, MontageTab.Transitions));
-        Assert.Equal(MontageTab.Cut, montage.Tab.Value);
+        Assert.Equal(3, montage.Tab.Choices.Count);
         await CloseAsync(window);
     }
 
@@ -419,10 +422,13 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
             Settle();
             Shoot(window, "Montage-whole" + name);
 
-            // Графики слева и цвет справа: так это выглядит на макете.
+            // Графики и цвет: графики живут в «Информации», цвет — на вкладке «Эффекты».
             montage.IsExtended = true;
             await WaitAsync(() => montage.Player.Frame is not null);
-            Pick(montage.LeftTab, LeftPane.Scopes);
+            Pick(montage.Tab, MontageTab.Cut);
+            await WaitAsync(() => montage.Scope is { } scope && scope.Luma.Sum() > 100);
+            Settle();
+            Shoot(window, "Montage-info-scopes");
             Pick(montage.Tab, MontageTab.Effects);
             Pick(montage.Part, EffectsPart.Color);
             Pick(montage.ColorTab, ColorPage.Wheels);
@@ -458,21 +464,16 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         var vignette = montage.EffectNameOf(EffectKind.Vignette);
         var grain = montage.EffectNameOf(EffectKind.Grain);
 
-        // «＋ добавить» открывает список, поиск оставляет нужный вид.
-        montage.ShowAddVideoCommand.Execute(null);
-        Assert.True(montage.IsAddingVideo);
-        montage.FxSearch = vignette;
-        Assert.Contains(montage.VideoFxKinds, c => Equals(c.Value, EffectKind.Vignette));
-        montage.AddEffectCommand.Execute(montage.VideoFxKinds.Single(c => Equals(c.Value, EffectKind.Vignette)));
-        Assert.False(montage.IsAddingVideo);
+        // Полка над дорожками знает все виды: виньетка и зерно на ней есть.
+        Assert.Contains(montage.ShelfVideoKinds, c => Equals(c.Value, EffectKind.Vignette));
+        Assert.Contains(montage.ShelfKinds, c => Equals(c.Value, EffectKind.Volume));
+
+        // Щелчок по кирпичику кладёт эффект на выбранный кусок; второй встаёт за первым.
+        montage.AddEffectCommand.Execute(EffectKind.Vignette);
         Assert.Single(montage.VideoEffects);
         Assert.Equal(vignette, montage.VideoEffects[0].Name);
-
-        // Взятая виньетка из списка пропадает, второй эффект встаёт за ней.
-        montage.FxSearch = "";
-        montage.ShowAddVideoCommand.Execute(null);
-        Assert.DoesNotContain(montage.VideoFxKinds, c => Equals(c.Value, EffectKind.Vignette));
-        montage.AddEffectCommand.Execute(montage.VideoFxKinds.Single(c => Equals(c.Value, EffectKind.Grain)));
+        Assert.True(montage.HasEffectOnClip(EffectKind.Vignette));
+        montage.AddEffectCommand.Execute(EffectKind.Grain);
         Settle();
         Assert.Equal([EffectKind.Vignette, EffectKind.Grain], montage.Clip!.EffectStack.Items.Select(i => i.Kind));
         Assert.Equal("2", montage.VideoFxCount);
@@ -518,13 +519,10 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         Settle();
         Assert.Equal([EffectKind.Vignette, EffectKind.Grain], montage.Clip!.EffectStack.Items.Select(i => i.Kind));
 
-        // Список «добавить» открыт: видно, из чего выбирать.
-        var panel = window.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "EffectsScroll");
-        panel.Offset = new Vector(0, 0);
-        montage.ShowAddVideoCommand.Execute(null);
-        Settle();
-        Shoot(window, "Montage-effects-add");
-        montage.ShowAddVideoCommand.Execute(null);
+        // Полка всегда на виду: с неё тащат эффекты на куски.
+        var shelf = window.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Classes.Contains("shelf"));
+        Assert.True(shelf is not null && shelf.IsEffectivelyVisible);
+        Shoot(window, "Montage-effects-shelf");
 
         // Снятый эффект удаляется из стопки.
         montage.VideoEffects[1].RemoveCommand.Execute(null);
@@ -532,9 +530,8 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         Assert.Equal([EffectKind.Vignette], montage.Clip!.EffectStack.Items.Select(i => i.Kind));
 
         // Взяли для звука: своя половина и свой счётчик.
-        montage.ShowAddAudioCommand.Execute(null);
-        Assert.True(montage.IsAddingAudio);
-        montage.AddEffectCommand.Execute(montage.AudioFxKinds.Single(c => Equals(c.Value, EffectKind.Volume)));
+        Assert.DoesNotContain(montage.ShelfVideoKinds, c => Equals(c.Value, EffectKind.Volume));
+        montage.AddEffectCommand.Execute(EffectKind.Volume);
         Settle();
         Assert.Single(montage.AudioEffects);
         Assert.Equal("1", montage.AudioFxCount);
@@ -692,10 +689,16 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
                 Strings.MontageMarkToggle, Strings.MontageMarkEdit, Strings.MontageMarkLock, Strings.MontageMarkExport,
                 Strings.MontageMarkGo, Strings.MontageSetIn, Strings.MontageSetOut,
                 Strings.MontageSplitSound, Strings.MontageFreeze, Strings.MontageSpeedMenu,
-                Strings.MontageCopyEffects, Strings.MontageDelete,
+                Strings.MontageAddEffect, Strings.MontageCopyEffects, Strings.MontageDelete,
             ],
             headers);
         Assert.Equal(4, rows.Count(r => r.Kind == MenuRowKind.Separator));
+
+        // «Добавить эффект» — подменю со всеми видами; наложенные уже помечены.
+        var add = rows.Single(r => r.Header == Strings.MontageAddEffect);
+        Assert.Equal(MenuRowKind.Submenu, add.Kind);
+        Assert.Equal(montage.ShelfKinds.Count, add.Items!.Count);
+        Assert.Contains(add.Items!, r => r.Header == montage.EffectNameOf(EffectKind.Vignette));
         Assert.Contains(rows, r => r.Header == Strings.MontageSetIn && r.Icon == IconKind.SetStart && r.Keys == "I");
         Assert.Contains(rows, r => r.Header == Strings.MontageDelete && r.Icon == IconKind.Trash && r.Keys == "Delete");
         Assert.Contains(rows, r => r.Header == Strings.MontageSplitSound && r.Hint == Strings.MontageSplitSoundHint);
@@ -738,7 +741,6 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         // Две метки: у 1-й и у 3-й секунды.
         montage.Seek(1);
         montage.ToggleMarkCommand.Execute(null);
-        montage.FxSearch = "";
         montage.Seek(3);
         montage.ToggleMarkCommand.Execute(null);
         Settle();
@@ -788,15 +790,9 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         // Второй кусок пока чист: на нём ничего нет.
         Assert.Equal(0, montage.ClipEffectsAt(1));
 
-        // Открыли список видов и взяли виньетку мышью.
-        montage.ShowAddVideoCommand.Execute(null);
-        montage.FxSearch = vignette;
-        Settle();
-        var kind = window.GetVisualDescendants().OfType<Button>()
-            .First(b => b.Classes.Contains("fxpick") && b.IsEffectivelyVisible && b.DataContext is Choice { Value: EffectKind.Vignette });
-        // Список длинный: прокручиваем панель к самой кнопке, иначе она за краем.
-        kind.BringIntoView();
-        Settle();
+        // Берём виньетку с полки над дорожками.
+        var kind = window.GetVisualDescendants().OfType<Border>()
+            .First(b => b.Classes.Contains("chip") && b.IsEffectivelyVisible && b.DataContext is Choice { Value: EffectKind.Vignette });
         var from = Center(kind);
         var to = At(line.X(montage.Shown.StartOf(1).TotalSeconds + 0.5), Y(0));
 

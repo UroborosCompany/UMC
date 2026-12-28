@@ -18,9 +18,6 @@ public enum MontageTab
 {
     Cut,
     Effects,
-
-    /// <summary>Переходы между кусками: только в расширенном режиме.</summary>
-    Transitions,
     Whole,
 }
 

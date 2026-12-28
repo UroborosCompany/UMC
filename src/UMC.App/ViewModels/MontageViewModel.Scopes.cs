@@ -12,7 +12,6 @@ namespace UMC.App.ViewModels;
 public enum LeftPane
 {
     Files,
-    Scopes,
 }
 
 /// <summary>Левая панель: список файлов или графики того кадра, что сейчас в плеере.</summary>
@@ -31,7 +30,8 @@ public sealed partial class MontageViewModel
 
     public bool IsFilesSeen => IsBinSeen && LeftTab.Value is LeftPane.Files;
 
-    public bool IsScopesSeen => IsBinSeen && LeftTab.Value is LeftPane.Scopes;
+    /// <summary>Графики живут в «Информации» справа: слева их больше нет.</summary>
+    public bool IsScopesSeen => false;
 
     public bool IsScopeByColour => ScopeMode.Value is true;
 
@@ -42,7 +42,7 @@ public sealed partial class MontageViewModel
     private void CreateScopes()
     {
         LeftTab = new Picker(
-            [new(LeftPane.Files, Strings.MontageFiles), new(LeftPane.Scopes, Strings.MontageScopes)],
+            [new(LeftPane.Files, Strings.MontageFiles)],
             LeftPane.Files,
             _ =>
             {
@@ -61,7 +61,7 @@ public sealed partial class MontageViewModel
     private void ReadScope(bool isForced)
     {
         // Графики нужны и в левой панели, и в «Информации».
-        if (!(IsBinSeen && LeftTab.Value is LeftPane.Scopes) && !IsInfoSeen)
+        if (!IsInfoSeen)
         {
             return;
         }

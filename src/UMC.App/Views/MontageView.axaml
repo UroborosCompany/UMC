@@ -236,8 +236,44 @@
 
       <Grid x:Name="Stage" IsVisible="{Binding HasClips}" RowDefinitions="*,Auto,174">
         <GridSplitter x:Name="TracksSplitter" Grid.Row="1" Height="5" IsVisible="{Binding IsExtended}" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" />
+        <DockPanel Grid.Row="2">
+        <!-- Полка эффектов: отсюда их тащат на кусок или кладут щелчком на выбранный -->
+        <Border DockPanel.Dock="Top" Classes="shelf" IsVisible="{Binding IsShelfSeen}">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Left" Classes="shelfname" Text="{x:Static res:Strings.MontageFxShelf}" />
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+              <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,6,0">
+                <ItemsControl ItemsSource="{Binding ShelfVideoKinds}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <Border Classes="chip" PointerPressed="OnShelfPressed" PointerMoved="OnShelfMoved" PointerReleased="OnShelfReleased"
+                              ToolTip.Tip="{x:Static res:Strings.MontageFxShelfTip}">
+                        <TextBlock Text="{Binding Text}" />
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Classes="shelfsep" />
+                <ItemsControl ItemsSource="{Binding ShelfAudioKinds}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <Border Classes="chip audio" PointerPressed="OnShelfPressed" PointerMoved="OnShelfMoved" PointerReleased="OnShelfReleased"
+                              ToolTip.Tip="{x:Static res:Strings.MontageFxShelfTip}">
+                        <TextBlock Text="{Binding Text}" />
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+
+        <Panel>
         <!-- Одна дорожка -->
-        <Panel Grid.Row="2" IsVisible="{Binding !IsExtended}">
+        <Panel IsVisible="{Binding !IsExtended}">
           <v:TimelineView AutomationProperties.Name="{x:Static res:Strings.MontageTrack}" />
           <ScrollBar Orientation="Horizontal" VerticalAlignment="Bottom" AllowAutoHide="False" Height="12" Minimum="0" Maximum="{Binding Timeline.Hidden}"
                      ViewportSize="{Binding Timeline.Seen}" SmallChange="1" LargeChange="{Binding Timeline.Seen}" Value="{Binding Timeline.Start}" IsVisible="{Binding Timeline.IsScrolled}" />
@@ -341,6 +377,8 @@
             </DockPanel>
           </Border>
         </Grid>
+        </Panel>
+        </DockPanel>
 
         <Grid x:Name="Work" ColumnDefinitions="Auto,*,352">
           <!-- Файлы -->
@@ -352,42 +390,7 @@
                 <ListBox.ItemsPanel><ItemsPanelTemplate><c:Segments /></ItemsPanelTemplate></ListBox.ItemsPanel>
                 <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" /></DataTemplate></ListBox.ItemTemplate>
               </ListBox>
-              <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding IsScopesSeen}">
-                <TextBlock Classes="hint" Text="{x:Static res:Strings.MontageScopeHint}" Margin="12,6,12,10" />
-              </StackPanel>
               <TextBlock x:Name="BinHint" DockPanel.Dock="Bottom" Classes="hint" Text="{x:Static res:Strings.MontageFilesHint}" Margin="14,8,14,12" IsVisible="{Binding IsFilesSeen}" />
-
-              <!-- Графики: яркость по кадру, гистограмма, оттенки и насыщенность -->
-              <ScrollViewer IsVisible="{Binding IsScopesSeen}" VerticalScrollBarVisibility="Auto" Padding="0">
-                <StackPanel Spacing="9" Margin="12,0,12,4">
-                  <StackPanel Spacing="5">
-                    <TextBlock Classes="h2" Text="{x:Static res:Strings.MontageWaveform}" FontSize="13" />
-                    <Border Height="96" CornerRadius="4" ClipToBounds="True" Background="#141817">
-                      <c:WaveformBox x:Name="WaveformChart" Scope="{Binding Scope}" IsByColour="{Binding IsScopeByColour}" GridBrush="{DynamicResource Line}"
-                                     AutomationProperties.Name="{x:Static res:Strings.MontageWaveform}" />
-                    </Border>
-                    <ListBox x:Name="ScopeModeBox" Classes="seg" ItemsSource="{Binding ScopeMode.Choices}" SelectedItem="{Binding ScopeMode.Selected}"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{x:Static res:Strings.MontageWaveform}">
-                      <ListBox.ItemsPanel><ItemsPanelTemplate><c:Segments /></ItemsPanelTemplate></ListBox.ItemsPanel>
-                      <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" FontSize="12" /></DataTemplate></ListBox.ItemTemplate>
-                    </ListBox>
-                  </StackPanel>
-                  <StackPanel Spacing="5">
-                    <TextBlock Classes="h2" Text="{x:Static res:Strings.MontageHistogram}" FontSize="13" />
-                    <Border Height="66" CornerRadius="4" ClipToBounds="True" Background="#141817">
-                      <c:HistogramBox x:Name="HistogramChart" Scope="{Binding Scope}" IsByColour="{Binding IsScopeByColour}" GridBrush="{DynamicResource Line}"
-                                      AutomationProperties.Name="{x:Static res:Strings.MontageHistogram}" />
-                    </Border>
-                  </StackPanel>
-                  <StackPanel Spacing="5">
-                    <TextBlock Classes="h2" Text="{x:Static res:Strings.MontageChroma}" FontSize="13" />
-                    <Border Height="104" CornerRadius="4" ClipToBounds="True" Background="#141817">
-                      <c:VectorscopeBox x:Name="ChromaChart" Scope="{Binding Scope}" GridBrush="{DynamicResource Line}"
-                                        AutomationProperties.Name="{x:Static res:Strings.MontageChroma}" />
-                    </Border>
-                  </StackPanel>
-                </StackPanel>
-              </ScrollViewer>
 
               <DockPanel IsVisible="{Binding IsFilesSeen}">
               <ListBox x:Name="BinBox" ItemsSource="{Binding Bin}" Background="Transparent" AutomationProperties.Name="{x:Static res:Strings.MontageFiles}">
@@ -497,6 +500,20 @@
               <ListBox x:Name="TabBox" DockPanel.Dock="Top" Classes="tabs" Margin="12,8,10,0" ItemsSource="{Binding Tab.Choices}" SelectedItem="{Binding Tab.Selected}">
                 <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" /></DataTemplate></ListBox.ItemTemplate>
               </ListBox>
+              <ListBox DockPanel.Dock="Top" Classes="seg parts" ItemsSource="{Binding Part.Choices}" SelectedItem="{Binding Part.Selected}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                       Margin="12,8,10,0" IsVisible="{Binding IsPartsBoxSeen}">
+                      <ListBox.ItemsPanel><ItemsPanelTemplate><c:Segments /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice">
+                          <!-- Точка стоит над текстом и не занимает его место. -->
+                          <Panel Height="28">
+                            <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                            <Ellipse Width="5" Height="5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,0,0" IsVisible="{Binding IsMarked}"
+                                     Fill="{Binding $parent[ListBoxItem].Foreground}" />
+                          </Panel>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
               <!-- Фокус не должен утаскивать панель вниз: стопки уезжали из виду. -->
               <ScrollViewer x:Name="EffectsScroll" ScrollViewer.BringIntoViewOnFocusChange="False">
                 <StackPanel Margin="14,12,14,14" Spacing="18">
@@ -553,7 +570,7 @@
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
 
-                      <!-- Графики кадра -->
+                      <!-- Графики кадра и уровень звука -->
                       <StackPanel IsVisible="{Binding IsInfoSeen}" Spacing="5" Margin="0,12,0,0">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                           <TextBlock Classes="infolabel" Text="{x:Static res:Strings.InfoView}" VerticalAlignment="Center" />
@@ -719,11 +736,10 @@
                       <Border Classes="fxgroup">
                         <StackPanel>
                           <Border Classes="fxhead">
-                            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                            <Grid ColumnDefinitions="Auto,Auto,*">
                               <TextBlock Classes="fxname" Text="{x:Static res:Strings.MontageFxVideo} " />
                               <TextBlock Grid.Column="1" Classes="fxcount" Text="{Binding VideoFxCount}" />
-                              <Button Grid.Column="3" Classes="fxadd" Content="{x:Static res:Strings.MontageFxAdd}" Command="{Binding ShowAddVideoCommand}"
-                                      AutomationProperties.Name="{x:Static res:Strings.MontageFxAddVideo}" />
+                              <TextBlock Grid.Column="2" Classes="fxhint" Text="{x:Static res:Strings.MontageFxShelfHint}" />
                             </Grid>
                           </Border>
                           <TextBlock Classes="hint" Margin="9,8,9,0" Text="{x:Static res:Strings.MontageFxEmptyVideo}" IsVisible="{Binding IsVideoStackEmpty}" />
@@ -765,33 +781,15 @@
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
-                          <Button Classes="fxdash" Content="{x:Static res:Strings.MontageFxAddVideo}" Command="{Binding ShowAddVideoCommand}" />
-                          <Border Classes="fxpanel" IsVisible="{Binding IsAddingVideo}">
-                            <StackPanel Spacing="6">
-                              <TextBox Text="{Binding FxSearch}" PlaceholderText="{x:Static res:Strings.MontageFxFind}"
-                                       AutomationProperties.Name="{x:Static res:Strings.MontageFxFind}" />
-                              <TextBlock Classes="hint" Text="{x:Static res:Strings.MontageFxNothingFound}" IsVisible="{Binding IsFxNothingFound}" />
-                              <ItemsControl ItemsSource="{Binding VideoFxKinds}">
-                                <ItemsControl.ItemTemplate>
-                                  <DataTemplate x:DataType="vm:Choice">
-                                    <Button Classes="fxpick" Content="{Binding Text}"
-                                            ToolTip.Tip="{x:Static res:Strings.MontageFxDragTitle}"
-                                            Command="{Binding $parent[UserControl].((vm:MontageViewModel)DataContext).AddEffectCommand}" CommandParameter="{Binding}" />
-                                  </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                              </ItemsControl>
-                            </StackPanel>
-                          </Border>
                         </StackPanel>
                       </Border>
                       <Border Classes="fxgroup">
                         <StackPanel>
                           <Border Classes="fxhead">
-                            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                            <Grid ColumnDefinitions="Auto,Auto,*">
                               <TextBlock Classes="fxname" Text="{x:Static res:Strings.MontageFxAudio} " />
                               <TextBlock Grid.Column="1" Classes="fxcount" Text="{Binding AudioFxCount}" />
-                              <Button Grid.Column="3" Classes="fxadd" Content="{x:Static res:Strings.MontageFxAdd}" Command="{Binding ShowAddAudioCommand}"
-                                      AutomationProperties.Name="{x:Static res:Strings.MontageFxAddAudio}" />
+                              <TextBlock Grid.Column="2" Classes="fxhint" Text="{x:Static res:Strings.MontageFxShelfHint}" />
                             </Grid>
                           </Border>
                           <TextBlock Classes="hint" Margin="9,8,9,0" Text="{x:Static res:Strings.MontageFxEmptyAudio}" IsVisible="{Binding IsAudioStackEmpty}" />
@@ -833,41 +831,10 @@
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
-                          <Button Classes="fxdash" Content="{x:Static res:Strings.MontageFxAddAudio}" Command="{Binding ShowAddAudioCommand}" />
-                          <Border Classes="fxpanel" IsVisible="{Binding IsAddingAudio}">
-                            <StackPanel Spacing="6">
-                              <TextBox Text="{Binding FxSearch}" PlaceholderText="{x:Static res:Strings.MontageFxFind}"
-                                       AutomationProperties.Name="{x:Static res:Strings.MontageFxFind}" />
-                              <TextBlock Classes="hint" Text="{x:Static res:Strings.MontageFxNothingFound}" IsVisible="{Binding IsFxNothingFound}" />
-                              <ItemsControl ItemsSource="{Binding AudioFxKinds}">
-                                <ItemsControl.ItemTemplate>
-                                  <DataTemplate x:DataType="vm:Choice">
-                                    <Button Classes="fxpick" Content="{Binding Text}"
-                                            ToolTip.Tip="{x:Static res:Strings.MontageFxDragTitle}"
-                                            Command="{Binding $parent[UserControl].((vm:MontageViewModel)DataContext).AddEffectCommand}" CommandParameter="{Binding}" />
-                                  </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                              </ItemsControl>
-                            </StackPanel>
-                          </Border>
                         </StackPanel>
                       </Border>
                     </StackPanel>
 
-                    <ListBox Classes="seg parts" ItemsSource="{Binding Part.Choices}" SelectedItem="{Binding Part.Selected}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             IsVisible="{Binding IsPartsBoxSeen}">
-                      <ListBox.ItemsPanel><ItemsPanelTemplate><c:Segments /></ItemsPanelTemplate></ListBox.ItemsPanel>
-                      <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:Choice">
-                          <!-- Точка стоит над текстом и не занимает его место. -->
-                          <Panel Height="28">
-                            <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
-                            <Ellipse Width="5" Height="5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,0,0" IsVisible="{Binding IsMarked}"
-                                     Fill="{Binding $parent[ListBoxItem].Foreground}" />
-                          </Panel>
-                        </DataTemplate>
-                      </ListBox.ItemTemplate>
-                    </ListBox>
 
                     <!-- До и после: у картинки и у цвета -->
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" ToolTip.Tip="{x:Static res:Strings.MontageCompareTip}" Background="Transparent" IsVisible="{Binding IsLookPart}">

@@ -192,13 +192,14 @@ public sealed class ColorWindowTests(NumberedClips clips) : WindowTests, IClassF
         var (window, main, montage) = await OpenAsync(clips.First);
         montage.IsExtended = true;
         Assert.True(montage.IsFilesSeen);
-        Assert.False(montage.IsScopesSeen);
 
-        // Кадр разбирается, как только открыли графики; на медленном компьютере он появляется не сразу.
+        // Графики живут в «Информации»: слева их больше нет, дубля с правой панелью не осталось.
+        Assert.False(montage.IsScopesSeen);
+        Assert.Single(montage.LeftTab.Choices);
+
+        // Кадр разбирается, как только открыли «Информацию»; на медленном компьютере он появляется не сразу.
         await WaitAsync(() => montage.Player.Frame is not null);
-        Pick(montage.LeftTab, LeftPane.Scopes);
-        Assert.True(montage.IsScopesSeen);
-        Assert.False(montage.IsFilesSeen);
+        Pick(montage.Tab, MontageTab.Cut);
         await WaitAsync(() => montage.Scope is { } scope && scope.Luma.Any(v => v > 0));
         Assert.NotNull(montage.Scope);
         // Кадр разобран: в гистограмме есть точки, в форме волны и в оттенках тоже.

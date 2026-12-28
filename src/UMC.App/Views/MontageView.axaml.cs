@@ -78,6 +78,9 @@ public partial class MontageView : UserControl
     // Перетаскивание строки стопки эффектов: за какую ручку взялись.
     private EffectKind? _draggedEffect;
 
+    /// <summary>Какую строку эффекта сейчас ведут за ручку; null — не ведут.</summary>
+    public EffectKind? DraggedRow => _draggedEffect;
+
 
     private MontageViewModel? Model => DataContext as MontageViewModel;
 

@@ -42,6 +42,10 @@ public partial class MontageView : UserControl
             box.PointerMoved += OnEffectGripMoved;
         }
 
+        // Вкладки справа делят одну прокрутку: без сброса новая вкладка открывалась с середины.
+        TabBox.SelectionChanged += (_, _) => EffectsScroll.Offset = default;
+        // Указатель могли отобрать посреди перетаскивания: эффект тогда не бросаем наугад.
+        AddHandler(PointerCaptureLostEvent, OnShelfCaptureLost, RoutingStrategies.Bubble);
         BinBox.AddHandler(PointerPressedEvent, OnBinPressed, RoutingStrategies.Tunnel);
         BinBox.PointerMoved += OnBinMoved;
         BinBox.PointerReleased += (_, e) => EndBinDrag(isDropped: true);
@@ -232,6 +236,19 @@ public partial class MontageView : UserControl
         // Просто щёлкнули: эффект кладётся на кусок, который сейчас выбран.
         model.CancelEffectDrag();
         model.AddEffectCommand.Execute(picked);
+    }
+
+    /// <summary>Указатель отобрали: бросок отменяется, а не срабатывает где попало.</summary>
+    private void OnShelfCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (_shelfKind is null)
+        {
+            return;
+        }
+
+        _shelfKind = null;
+        _shelfMoved = false;
+        Model?.CancelEffectDrag();
     }
 
     /// <summary>Кусок дорожки под мышью; null — мышь не над куском.</summary>

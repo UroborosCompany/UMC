@@ -8,10 +8,11 @@ using UMC.Core.Media;
 
 namespace UMC.App.ViewModels;
 
-/// <summary>Что открыто в левой панели.</summary>
+/// <summary>Что открыто в левой панели: как в Kdenlive — «Проект» и «Эффекты».</summary>
 public enum LeftPane
 {
     Files,
+    Effects,
 }
 
 /// <summary>Левая панель: список файлов или графики того кадра, что сейчас в плеере.</summary>
@@ -22,6 +23,9 @@ public sealed partial class MontageViewModel
 
     private readonly Stopwatch _sinceScope = Stopwatch.StartNew();
 
+    // Разбор кадра отложен: ждём, пока пройдёт срок, и считаем уже без спешки.
+    private bool _isScopePending;
+
     /// <summary>Файлы или графики открыты слева.</summary>
     public Picker LeftTab { get; private set; } = null!;
 
@@ -29,6 +33,9 @@ public sealed partial class MontageViewModel
     public Picker ScopeMode { get; private set; } = null!;
 
     public bool IsFilesSeen => IsBinSeen && LeftTab.Value is LeftPane.Files;
+
+    /// <summary>Слева открыт список эффектов: оттуда их тащат на кусок.</summary>
+    public bool IsFxBrowserSeen => IsBinSeen && LeftTab.Value is LeftPane.Effects;
 
     /// <summary>Графики живут в «Информации» справа: слева их больше нет.</summary>
     public bool IsScopesSeen => false;
@@ -42,11 +49,12 @@ public sealed partial class MontageViewModel
     private void CreateScopes()
     {
         LeftTab = new Picker(
-            [new(LeftPane.Files, Strings.MontageFiles)],
+            [new(LeftPane.Files, Strings.MontageBin), new(LeftPane.Effects, Strings.MontageFxBrowser)],
             LeftPane.Files,
             _ =>
             {
                 OnPropertyChanged(nameof(IsFilesSeen));
+                OnPropertyChanged(nameof(IsFxBrowserSeen));
                 OnPropertyChanged(nameof(IsScopesSeen));
                 ReadScope(isForced: true);
             });
@@ -55,6 +63,24 @@ public sealed partial class MontageViewModel
             false,
             _ => OnPropertyChanged(nameof(IsScopeByColour)));
         Player.FrameChanged += () => ReadScope(isForced: false);
+    }
+
+    /// <summary>Разобрать кадр ещё раз, когда пройдёт срок: без этого поздний кадр терялся.</summary>
+    private void ScheduleScope()
+    {
+        if (_isScopePending)
+        {
+            return;
+        }
+
+        _isScopePending = true;
+        Avalonia.Threading.DispatcherTimer.RunOnce(
+            () =>
+            {
+                _isScopePending = false;
+                ReadScope(isForced: false);
+            },
+            ScopeDelay);
     }
 
     /// <summary>Пересчитывает графики по кадру из плеера, но не чаще восьми раз в секунду.</summary>
@@ -68,10 +94,14 @@ public sealed partial class MontageViewModel
 
         if (!isForced && _sinceScope.Elapsed < ScopeDelay)
         {
+            // Кадр пришёл слишком скоро после прошлого разбора: повторим, когда срок пройдёт,
+            // иначе на паузе графики так и остались бы от прежнего кадра.
+            ScheduleScope();
             return;
         }
 
         _sinceScope.Restart();
+        _isScopePending = false;
         Scope = Player.Frame is { } frame ? ColorScope.Read(frame.Pixels, frame.Width, frame.Height) : ColorScope.Empty;
     }
 }

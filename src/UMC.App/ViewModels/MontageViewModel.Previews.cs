@@ -31,6 +31,9 @@ public sealed partial class MontageViewModel
     private EffectTiles _styleTiles = null!;
     private double? _playUntil;
 
+    // Переход открыт потому, что щёлкнули по стыку кусков, а не просто по вкладке.
+    private bool _isJointOpened;
+
     /// <summary>Что открыто на вкладке «Эффекты».</summary>
     public Picker Part { get; private set; } = null!;
 
@@ -89,7 +92,16 @@ public sealed partial class MontageViewModel
                 new(EffectsPart.Sound, Strings.MontageSound), new(EffectsPart.Caption, Strings.MontageCaption), new(EffectsPart.Speed, Strings.SubSpeed),
             ],
             EffectsPart.Transition,
-            _ => ShowPart());
+            v =>
+            {
+                // Ушли из перехода в свой раздел: вкладка эффектов больше не «про стык».
+                if (v is not EffectsPart.Transition)
+                {
+                    _isJointOpened = false;
+                }
+
+                ShowPart();
+            });
         ShowPresets(null);
         Player.Moved += OnMoved;
         Player.PropertyChanged += (_, e) =>

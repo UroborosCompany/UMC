@@ -81,6 +81,7 @@ public sealed partial class MontageViewModel
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsBinSeen));
             OnPropertyChanged(nameof(IsFilesSeen));
+            OnPropertyChanged(nameof(IsFxBrowserSeen));
             OnPropertyChanged(nameof(IsScopesSeen));
             // Графики читают кадр из плеера: пока панель закрыта, его незачем разбирать.
             ReadScope(isForced: true);
@@ -115,16 +116,19 @@ public sealed partial class MontageViewModel
     /// <summary>Переход показан: он открывается разделом внутри эффектов, своей вкладки у него больше нет.</summary>
     public bool IsTransitionSeen => IsTransitionPart && Clip is not null;
 
-    /// <summary>Полоска разделов эффектов видна: у перехода своих разделов нет.</summary>
-    public bool IsPartsBoxSeen => IsEffectsSeen && !IsTransitionPart;
+    /// <summary>Полоска разделов видна и у перехода: иначе из раздела перехода не выйти.</summary>
+    public bool IsPartsBoxSeen => IsEffectsSeen;
 
     /// <summary>Правая колонка свойств показана.</summary>
     public bool IsEffectsBoxSeen => IsEffectsTab && Clip is not null;
 
     /// <summary>Стопки и настройки эффектов видны, когда это не переход.</summary>
     public bool IsEffectsBodySeen => IsEffectsSeen && !IsTransitionPart;
-    /// <summary>Полка эффектов над дорожками видна, когда есть что настраивать.</summary>
-    public bool IsShelfSeen => HasClips;
+    /// <summary>
+    /// Полка эффектов над дорожками: она осталась простому режиму, где левого дока с эффектами нет.
+    /// В расширенном режиме эффекты берут из дока «Эффекты» слева, как в Kdenlive.
+    /// </summary>
+    public bool IsShelfSeen => HasClips && !IsExtended;
 
     /// <summary>В расширенном режиме о способе сохранения говорится, только если начать нельзя.</summary>
     public bool IsSaySeen => !IsExtended || SayTone == Tone.Bad;

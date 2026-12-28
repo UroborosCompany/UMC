@@ -329,6 +329,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
     {
         Select(index);
         Tab.Show(MontageTab.Effects);
+        _isJointOpened = true;
         Part.Show(EffectsPart.Transition);
         ShowTab();
         ShowPart();
@@ -850,6 +851,13 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
 
     private void ShowTab()
     {
+        // Вкладка «Список эффектов» открывается стопкой эффектов, а не переходами:
+        // переход показывается, только когда по стыку кусков щёлкнули.
+        if (IsEffectsTab && IsTransitionPart && !_isJointOpened && Clip is not null)
+        {
+            Part.Show(EffectsPart.Picture);
+        }
+
         OnPropertyChanged(nameof(IsCutTab));
         OnPropertyChanged(nameof(IsEffectsTab));
         OnPropertyChanged(nameof(IsWholeTab));

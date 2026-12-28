@@ -166,9 +166,9 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         Assert.Equal(48, tiles.Count);
         Assert.True(tiles[0].IsEffectivelyVisible);
 
-        // У перехода своих разделов нет: полоска спрятана.
+        // Полоска разделов остаётся на месте и у перехода: иначе из него не выйти.
         var parts = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Classes.Contains("parts"));
-        Assert.False(parts.IsEffectivelyVisible);
+        Assert.True(parts.IsEffectivelyVisible);
 
         // Ждём картинки переходов: без них снимок покажет пустые плитки.
         await WaitAsync(() => montage.Transition.Choices.OfType<TileChoice>().All(c => c.Sheet is not null));
@@ -194,6 +194,9 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         // Выбран последний кусок: переход всё равно ставится на стык перед ним.
         Assert.Equal(1, montage.Selected);
         Assert.True(montage.CanChangeTransition);
+        // Вкладка эффектов открывается стопкой, переход — раздел, который открывают сам.
+        Pick(montage.Part, EffectsPart.Transition);
+        Settle();
         await WaitAsync(() => montage.Transition.Choices.OfType<TileChoice>().All(c => c.Sheet is not null));
         Settle();
         var tiles = Tiles("TransitionBox");
@@ -519,10 +522,15 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         Settle();
         Assert.Equal([EffectKind.Vignette, EffectKind.Grain], montage.Clip!.EffectStack.Items.Select(i => i.Kind));
 
-        // Полка всегда на виду: с неё тащат эффекты на куски.
-        var shelf = window.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Classes.Contains("shelf"));
-        Assert.True(shelf is not null && shelf.IsEffectivelyVisible);
-        Shoot(window, "Montage-effects-shelf");
+        // В расширенном режиме эффекты берут из дока «Эффекты» слева, как в Kdenlive.
+        Pick(montage.LeftTab, LeftPane.Effects);
+        Settle();
+        Assert.True(montage.IsFxBrowserSeen);
+        var rows = window.GetVisualDescendants().OfType<Border>()
+            .Where(b => b.Classes.Contains("fxrow") && b.IsEffectivelyVisible)
+            .ToList();
+        Assert.Contains(rows, row => row.DataContext is Choice { Value: EffectKind.Vignette });
+        Shoot(window, "Montage-effects-browser");
 
         // Снятый эффект удаляется из стопки.
         montage.VideoEffects[1].RemoveCommand.Execute(null);
@@ -781,6 +789,8 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         Settle();
         Pick(montage.Tab, MontageTab.Effects);
         Pick(montage.Part, EffectsPart.Picture);
+        // Эффекты берут из дока «Эффекты» слева — как в Kdenlive.
+        Pick(montage.LeftTab, LeftPane.Effects);
         Settle();
 
         var tracks = window.GetVisualDescendants().OfType<TracksView>().First(t => t.IsEffectivelyVisible);
@@ -790,9 +800,9 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         // Второй кусок пока чист: на нём ничего нет.
         Assert.Equal(0, montage.ClipEffectsAt(1));
 
-        // Берём виньетку с полки над дорожками.
+        // Берём виньетку из списка эффектов слева.
         var kind = window.GetVisualDescendants().OfType<Border>()
-            .First(b => b.Classes.Contains("chip") && b.IsEffectivelyVisible && b.DataContext is Choice { Value: EffectKind.Vignette });
+            .First(b => b.Classes.Contains("fxrow") && b.IsEffectivelyVisible && b.DataContext is Choice { Value: EffectKind.Vignette });
         var from = Center(kind);
         var to = At(line.X(montage.Shown.StartOf(1).TotalSeconds + 0.5), Y(0));
 

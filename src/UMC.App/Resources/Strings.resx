@@ -743,7 +743,7 @@
   <data name="MontageAdded" xml:space="preserve"><value>Добавлено в конец: {0}</value></data>
   <data name="MontageNoVideo" xml:space="preserve"><value>В {0} нет видео, в монтаж добавить нечего</value></data>
   <data name="MontageTabCut" xml:space="preserve"><value>Информация</value></data>
-  <data name="MontageTabEffects" xml:space="preserve"><value>Эффекты</value></data>
+  <data name="MontageTabEffects" xml:space="preserve"><value>Список эффектов</value></data>
   <data name="MontageTabTransitions" xml:space="preserve"><value>Переходы</value></data>
   <data name="MontageTabWhole" xml:space="preserve"><value>Весь ролик</value></data>
   <data name="MontageCut" xml:space="preserve"><value>Разрезать</value></data>
@@ -1203,8 +1203,8 @@
   <data name="MontageFxAddVideo" xml:space="preserve"><value>＋ Добавить эффект к видео</value></data>
   <data name="MontageFxAddAudio" xml:space="preserve"><value>＋ Добавить эффект к звуку</value></data>
   <data name="MontageFxFind" xml:space="preserve"><value>Найти эффект…</value></data>
-  <data name="MontageFxEmptyVideo" xml:space="preserve"><value>Стопка пуста: нажмите «добавить», чтобы взять эффект из списка.</value></data>
-  <data name="MontageFxEmptyAudio" xml:space="preserve"><value>Со звуком пока ничего не делаем: нажмите «добавить».</value></data>
+  <data name="MontageFxEmptyVideo" xml:space="preserve"><value>Стопка пуста: потяните эффект из списка «Эффекты» слева на этот кусок.</value></data>
+  <data name="MontageFxEmptyAudio" xml:space="preserve"><value>Со звуком пока ничего не делаем: потяните звуковой эффект из списка слева.</value></data>
   <data name="MontageFxTip" xml:space="preserve"><value>Стопка идёт сверху вниз. Выключенный эффект лежит в стопке, но ничего не меняет.</value></data>
   <data name="MontageFxUp" xml:space="preserve"><value>Выше</value></data>
   <data name="MontageFxDown" xml:space="preserve"><value>Ниже</value></data>
@@ -1385,13 +1385,21 @@
   <data name="MontageFxDragHint" xml:space="preserve"><value>Эффект «{0}»: перетащите его на нужный кусок дорожки.</value></data>
   <data name="MontageFxDragCancel" xml:space="preserve"><value>Эффект не добавлен: бросили мимо куска.</value></data>
   <data name="MontageFxAlready" xml:space="preserve"><value>Эффект «{0}» на этом куске уже есть.</value></data>
+  <data name="MontageBin" xml:space="preserve"><value>Проект</value></data>
+  <data name="MontageFxBrowser" xml:space="preserve"><value>Эффекты</value></data>
+  <data name="MontageFxSearch" xml:space="preserve"><value>Поиск эффекта</value></data>
+  <data name="MontageFxVideoGroup" xml:space="preserve"><value>Видеоэффекты</value></data>
+  <data name="MontageFxAudioGroup" xml:space="preserve"><value>Звуковые эффекты</value></data>
+  <data name="MontageFxBrowserHint" xml:space="preserve"><value>Потяните эффект на кусок дорожки — или щёлкните, чтобы положить его на выбранный кусок.</value></data>
+  <data name="MontageFxNotFound" xml:space="preserve"><value>Ничего не нашлось.</value></data>
+  <data name="MontageFxPickClip" xml:space="preserve"><value>Щёлкните кусок дорожки, на который положить эффект.</value></data>
   <data name="MontageFxAdded" xml:space="preserve"><value>Эффект «{0}» добавлен на кусок.</value></data>
   <data name="MontageFxChip" xml:space="preserve"><value>Эфф.</value></data>
   <data name="MontageFxOnClip" xml:space="preserve"><value>Эффекты куска: {0}</value></data>
   <data name="MontageFxDragTitle" xml:space="preserve"><value>Перетащите на кусок</value></data>
   <data name="MontageFxNone" xml:space="preserve"><value>эффектов нет</value></data>
   <data name="MontageFxShelf" xml:space="preserve"><value>Эффекты на кусок:</value></data>
-  <data name="MontageFxShelfTip" xml:space="preserve"><value>Перетащите на кусок — или щёлкните, чтобы положить на выбранный</value></data>
-  <data name="MontageFxShelfHint" xml:space="preserve"><value>тащите с полки</value></data>
+  <data name="MontageFxShelfTip" xml:space="preserve"><value>Потяните на кусок — или щёлкните, чтобы положить на выбранный</value></data>
+  <data name="MontageFxShelfHint" xml:space="preserve"><value>из списка «Эффекты»</value></data>
   <data name="MontageAddEffect" xml:space="preserve"><value>Добавить эффект</value></data>
 </root>

@@ -743,7 +743,7 @@
   <data name="MontageAdded" xml:space="preserve"><value>Added to the end: {0}</value></data>
   <data name="MontageNoVideo" xml:space="preserve"><value>{0}: there is no video to edit</value></data>
   <data name="MontageTabCut" xml:space="preserve"><value>Info</value></data>
-  <data name="MontageTabEffects" xml:space="preserve"><value>Effects</value></data>
+  <data name="MontageTabEffects" xml:space="preserve"><value>Effect Stack</value></data>
   <data name="MontageTabTransitions" xml:space="preserve"><value>Transitions</value></data>
   <data name="MontageTabWhole" xml:space="preserve"><value>Whole video</value></data>
   <data name="MontageCut" xml:space="preserve"><value>Cut</value></data>
@@ -1203,8 +1203,8 @@
   <data name="MontageFxAddVideo" xml:space="preserve"><value>＋ Add a video effect</value></data>
   <data name="MontageFxAddAudio" xml:space="preserve"><value>＋ Add a sound effect</value></data>
   <data name="MontageFxFind" xml:space="preserve"><value>Find an effect…</value></data>
-  <data name="MontageFxEmptyVideo" xml:space="preserve"><value>The stack is empty: press “add” to take an effect from the list.</value></data>
-  <data name="MontageFxEmptyAudio" xml:space="preserve"><value>Nothing is done to the sound yet: press “add”.</value></data>
+  <data name="MontageFxEmptyVideo" xml:space="preserve"><value>The stack is empty: drag an effect from the Effects list on the left onto this clip.</value></data>
+  <data name="MontageFxEmptyAudio" xml:space="preserve"><value>Nothing for the sound yet: drag an audio effect from the list on the left.</value></data>
   <data name="MontageFxTip" xml:space="preserve"><value>The stack goes from top to bottom. A switched-off effect stays in the stack but changes nothing.</value></data>
   <data name="MontageFxUp" xml:space="preserve"><value>Up</value></data>
   <data name="MontageFxDown" xml:space="preserve"><value>Down</value></data>
@@ -1385,13 +1385,21 @@
   <data name="MontageFxDragHint" xml:space="preserve"><value>Effect “{0}”: drag it onto the clip you want.</value></data>
   <data name="MontageFxDragCancel" xml:space="preserve"><value>Effect not added: it was dropped away from a clip.</value></data>
   <data name="MontageFxAlready" xml:space="preserve"><value>The effect “{0}” is already on this clip.</value></data>
+  <data name="MontageBin" xml:space="preserve"><value>Project</value></data>
+  <data name="MontageFxBrowser" xml:space="preserve"><value>Effects</value></data>
+  <data name="MontageFxSearch" xml:space="preserve"><value>Search effects</value></data>
+  <data name="MontageFxVideoGroup" xml:space="preserve"><value>Video effects</value></data>
+  <data name="MontageFxAudioGroup" xml:space="preserve"><value>Audio effects</value></data>
+  <data name="MontageFxBrowserHint" xml:space="preserve"><value>Drag an effect onto a timeline clip, or click it to put it on the selected clip.</value></data>
+  <data name="MontageFxNotFound" xml:space="preserve"><value>Nothing found.</value></data>
+  <data name="MontageFxPickClip" xml:space="preserve"><value>Click the timeline clip to put the effect on.</value></data>
   <data name="MontageFxAdded" xml:space="preserve"><value>Effect “{0}” added to the clip.</value></data>
   <data name="MontageFxChip" xml:space="preserve"><value>Fx</value></data>
   <data name="MontageFxOnClip" xml:space="preserve"><value>Clip effects: {0}</value></data>
   <data name="MontageFxDragTitle" xml:space="preserve"><value>Drag onto a clip</value></data>
   <data name="MontageFxNone" xml:space="preserve"><value>no effects</value></data>
   <data name="MontageFxShelf" xml:space="preserve"><value>Effects for a clip:</value></data>
-  <data name="MontageFxShelfTip" xml:space="preserve"><value>Drag onto a clip, or click to put it on the selected one</value></data>
-  <data name="MontageFxShelfHint" xml:space="preserve"><value>drag from the shelf</value></data>
+  <data name="MontageFxShelfTip" xml:space="preserve"><value>Drag onto a clip, or click to put it on the selected clip</value></data>
+  <data name="MontageFxShelfHint" xml:space="preserve"><value>from the Effects list</value></data>
   <data name="MontageAddEffect" xml:space="preserve"><value>Add effect</value></data>
 </root>

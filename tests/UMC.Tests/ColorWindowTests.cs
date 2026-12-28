@@ -194,8 +194,10 @@ public sealed class ColorWindowTests(NumberedClips clips) : WindowTests, IClassF
         Assert.True(montage.IsFilesSeen);
 
         // Графики живут в «Информации»: слева их больше нет, дубля с правой панелью не осталось.
+        // Слева, как в Kdenlive, два дока: «Проект» и «Эффекты».
         Assert.False(montage.IsScopesSeen);
-        Assert.Single(montage.LeftTab.Choices);
+        Assert.Equal(2, montage.LeftTab.Choices.Count);
+        Assert.DoesNotContain(montage.LeftTab.Choices, c => c.Text == Strings.MontageScopes);
 
         // Кадр разбирается, как только открыли «Информацию»; на медленном компьютере он появляется не сразу.
         await WaitAsync(() => montage.Player.Frame is not null);

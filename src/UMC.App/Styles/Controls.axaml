@@ -159,10 +159,12 @@
   <Style Selector="ListBox.seg, ListBox.fmt, ListBox.tabs">
     <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
   </Style>
+  <!-- Вкладки как в Kdenlive: тёмная полоска, выбранная вкладка светлее и с чертой акцента снизу. -->
   <Style Selector="ListBox.seg">
-    <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{DynamicResource Head}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="CornerRadius" Value="0" />
     <Setter Property="ClipToBounds" Value="True" />
   </Style>
   <Style Selector="ListBox.seg.slim > ListBoxItem">
@@ -171,23 +173,72 @@
     <Setter Property="FontSize" Value="12" />
   </Style>
   <Style Selector="ListBox.seg > ListBoxItem">
-    <Setter Property="Height" Value="30" />
-    <Setter Property="Padding" Value="9,0" />
-    <Setter Property="FontSize" Value="13" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
-    <Setter Property="BorderThickness" Value="1,0,0,0" />
-    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
-  <Style Selector="ListBox.seg > ListBoxItem:nth-child(1)">
-    <Setter Property="BorderThickness" Value="0" />
-  </Style>
+
   <Style Selector="ListBox.seg > ListBoxItem:pointerover, ListBox.fmt > ListBoxItem:pointerover">
     <Setter Property="Background" Value="{DynamicResource Ctl}" />
   </Style>
   <Style Selector="ListBox.seg > ListBoxItem:selected, ListBox.fmt > ListBoxItem:selected">
     <Setter Property="Background" Value="{DynamicResource Sel}" />
     <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="ListBox.seg > ListBoxItem:selected">
+    <Setter Property="Background" Value="{DynamicResource Panel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Acc}" />
+  </Style>
+
+  <!-- Панель инструментов над дорожками: как панель дорожек в Kdenlive. -->
+  <Style Selector="Border.tlbar">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Background" Value="{DynamicResource Head}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.tlbar Button.tb">
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Padding" Value="7,0" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="TextBlock.tlcode">
+    <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+  </Style>
+
+  <!-- Строка списка эффектов: как в Kdenlive — ровная строка во всю ширину дока. -->
+  <Style Selector="Border.fxrow">
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Border.fxrow:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Ctl}" />
+  </Style>
+  <Style Selector="Border.fxrow > TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="Border.fxrow.audio > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+  </Style>
+  <Style Selector="TextBlock.fxtitle">
+    <Setter Property="Margin" Value="8,8,8,3" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Faint}" />
   </Style>
   <Style Selector="ListBox.fmt > ListBoxItem">
     <Setter Property="Height" Value="34" />

@@ -16,6 +16,9 @@ public sealed partial class MontageViewModel
     private List<EffectRow> _videoEffects = [];
     private List<EffectRow> _audioEffects = [];
     private List<Choice>? _shelfKinds;
+    private List<Choice> _fxVideo = [];
+    private List<Choice> _fxAudio = [];
+    private string _fxSearch = "";
     private (MontageClip? Clip, EffectStack Stack) _shownStacks = (null, EffectStack.Empty);
     private EffectKind? _draggedEffect;
     private int? _effectDropClip;
@@ -40,6 +43,28 @@ public sealed partial class MontageViewModel
 
     /// <summary>Эффекты звука на полке.</summary>
     public IReadOnlyList<Choice> ShelfAudioKinds => [.. ShelfKinds.Where(choice => choice.Value is EffectKind kind && EffectKinds.IsAudio(kind))];
+
+    /// <summary>Что набрано в поиске эффектов слева.</summary>
+    public string FxSearch
+    {
+        get => _fxSearch;
+        set
+        {
+            if (SetProperty(ref _fxSearch, value ?? ""))
+            {
+                ShowFxKinds();
+            }
+        }
+    }
+
+    /// <summary>Видеоэффекты в доке «Эффекты»: оттуда их тащат на кусок.</summary>
+    public IReadOnlyList<Choice> FxVideoKinds => _fxVideo;
+
+    /// <summary>Звуковые эффекты в доке «Эффекты».</summary>
+    public IReadOnlyList<Choice> FxAudioKinds => _fxAudio;
+
+    /// <summary>Поиск ничего не нашёл.</summary>
+    public bool IsFxNothingFound => _fxVideo.Count == 0 && _fxAudio.Count == 0;
 
     /// <summary>Есть ли такой эффект на выбранном куске: на полке он тогда приглушён.</summary>
     public bool HasEffectOnClip(EffectKind kind) => Clip?.EffectStack.IndexOf(kind) >= 0;
@@ -249,14 +274,26 @@ public sealed partial class MontageViewModel
             return;
         }
 
-        var item = EffectItem.Of(kind, EffectKinds.Take(kind, clip.Effects));
+        var item = EffectItem.Of(kind, StartOf(kind, clip));
         var stack = clip.EffectStack.Add(item);
         EditMain(
             m => m.With(index, m.Clips[index].WithStack(stack)),
             index,
             key: $"Fx {index} {kind}");
         Select(index);
+        OpenEffects();
+        OpenEffect(kind);
         _app.Show(Texts.Fill(Strings.MontageFxAdded, EffectNameOf(kind)));
+    }
+
+    /// <summary>
+    /// С какими настройками эффект встаёт на кусок: если у куска уже что-то настроено
+    /// для этого эффекта — берём его, иначе — заметное начало, чтобы эффект сразу работал.
+    /// </summary>
+    private static ClipEffects StartOf(EffectKind kind, MontageClip clip)
+    {
+        var had = EffectKinds.Take(kind, clip.Effects);
+        return EffectKinds.IsSet(kind, had) ? had : EffectKinds.Starter(kind);
     }
 
     /// <summary>Включить или выключить эффект стопки.</summary>
@@ -316,10 +353,18 @@ public sealed partial class MontageViewModel
             // Кусок другой дорожки: у него своя стопка.
             if (Clip is { } clip && clip.EffectStack.IndexOf(chosen) < 0)
             {
-                var settings = EffectKinds.Take(chosen, clip.Effects);
-                EditStack(stack => stack.Add(EffectItem.Of(chosen, settings)));
+                EditStack(stack => stack.Add(EffectItem.Of(chosen, StartOf(chosen, clip))));
+                OpenEffects();
+                OpenEffect(chosen);
             }
 
+            return;
+        }
+
+        if (Selected < 0 || Selected >= Shown.Clips.Count)
+        {
+            // Кусок не выбран: щелчок по кирпичику молча ничего не делал.
+            _app.Show(Strings.MontageFxPickClip);
             return;
         }
 
@@ -355,6 +400,7 @@ public sealed partial class MontageViewModel
         _videoEffects = RowsOf(stack, audio: false);
         _audioEffects = RowsOf(stack, audio: true);
         OnPropertyChanged(nameof(HasEffectOnClip));
+        ShowFxKinds();
         foreach (var name in new[]
         {
             nameof(VideoEffects), nameof(AudioEffects), nameof(VideoFxCount), nameof(AudioFxCount),
@@ -363,6 +409,24 @@ public sealed partial class MontageViewModel
         {
             OnPropertyChanged(name);
         }
+    }
+
+    /// <summary>Наполняет док «Эффекты» видами по поиску: видео отдельно, звук отдельно.</summary>
+    private void ShowFxKinds()
+    {
+        var search = _fxSearch.Trim();
+        _fxVideo = KindsFor(audio: false, search);
+        _fxAudio = KindsFor(audio: true, search);
+        OnPropertyChanged(nameof(FxVideoKinds));
+        OnPropertyChanged(nameof(FxAudioKinds));
+        OnPropertyChanged(nameof(IsFxNothingFound));
+
+        List<Choice> KindsFor(bool audio, string search) =>
+        [
+            .. ShelfKinds
+                .Where(choice => choice.Value is EffectKind kind && EffectKinds.IsAudio(kind) == audio)
+                .Where(choice => search.Length == 0 || choice.Text.Contains(search, StringComparison.CurrentCultureIgnoreCase)),
+        ];
     }
 
     private List<EffectRow> RowsOf(EffectStack stack, bool audio)

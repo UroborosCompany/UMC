@@ -185,27 +185,12 @@
           <StackPanel><c:Icon Kind="AddFile" /><TextBlock Text="{x:Static res:Strings.AddFiles}" /></StackPanel>
         </Button>
         <Border Classes="sep" />
-        <Button Classes="tb" Command="{Binding CutCommand}" ToolTip.Tip="{x:Static res:Strings.MontageCutTip}">
-          <StackPanel><c:Icon Kind="Scissors" /><TextBlock Text="{x:Static res:Strings.MontageCut}" /></StackPanel>
-        </Button>
-        <Button Classes="tb" Command="{Binding DeleteCommand}" ToolTip.Tip="{x:Static res:Strings.MontageDeleteTip}">
-          <StackPanel><c:Icon Kind="Trash" /><TextBlock Text="{x:Static res:Strings.MontageDelete}" /></StackPanel>
-        </Button>
-        <Border Classes="sep" />
         <Button Classes="tb" Command="{Binding UndoCommand}" ToolTip.Tip="{x:Static res:Strings.MontageUndoTip}" AutomationProperties.Name="{x:Static res:Strings.MontageUndoTip}">
           <c:Icon Kind="Undo" />
         </Button>
         <Button Classes="tb" Command="{Binding RedoCommand}" ToolTip.Tip="{x:Static res:Strings.MontageRedoTip}" AutomationProperties.Name="{x:Static res:Strings.MontageRedoTip}">
           <c:Icon Kind="Redo" />
         </Button>
-        <Border Classes="sep" IsVisible="{Binding IsExtended}" />
-        <Button Classes="tb" IsVisible="{Binding IsExtended}" Command="{Binding AddTextCommand}" ToolTip.Tip="{x:Static res:Strings.MontageAddTextTip}" AutomationProperties.Name="{x:Static res:Strings.MontageAddTextTip}"><c:Icon Kind="Text" /></Button>
-        <Button Classes="tb" IsVisible="{Binding IsExtended}" Command="{Binding ToggleMarkCommand}" ToolTip.Tip="{x:Static res:Strings.MontageMarkTip}" AutomationProperties.Name="{x:Static res:Strings.MontageMarkTip}"><c:Icon Kind="Flag" /></Button>
-        <Button Classes="tb" IsVisible="{Binding IsExtended}" Command="{Binding PrevMarkCommand}" ToolTip.Tip="{x:Static res:Strings.MontagePrevMarkTip}" AutomationProperties.Name="{x:Static res:Strings.MontagePrevMarkTip}"><c:Icon Kind="ArrowLeft" /></Button>
-        <Button Classes="tb" IsVisible="{Binding IsExtended}" Command="{Binding NextMarkCommand}" ToolTip.Tip="{x:Static res:Strings.MontageNextMarkTip}" AutomationProperties.Name="{x:Static res:Strings.MontageNextMarkTip}"><c:Icon Kind="ArrowRight" /></Button>
-        <Button Classes="tb" Classes.on="{Binding IsMagnet}" IsVisible="{Binding IsExtended}" Command="{Binding ToggleMagnetCommand}" ToolTip.Tip="{x:Static res:Strings.MontageMagnet}" AutomationProperties.Name="{x:Static res:Strings.MontageMagnet}"><c:Icon Kind="Magnet" /></Button>
-        <Button Classes="tb" Classes.on="{Binding IsRipple}" IsVisible="{Binding IsExtended}" Command="{Binding ToggleRippleCommand}" ToolTip.Tip="{x:Static res:Strings.MontageRipple}" AutomationProperties.Name="{x:Static res:Strings.MontageRipple}"><c:Icon Kind="Ripple" /></Button>
-        <Button Classes="tb" Classes.on="{Binding IsBinOpen}" IsVisible="{Binding IsExtended}" Command="{Binding ToggleBinCommand}" ToolTip.Tip="{x:Static res:Strings.MontageLeftPanel}" AutomationProperties.Name="{x:Static res:Strings.MontageLeftPanel}"><c:Icon Kind="Layout" /></Button>
       </StackPanel>
       </DockPanel>
     </Border>
@@ -237,6 +222,36 @@
       <Grid x:Name="Stage" IsVisible="{Binding HasClips}" RowDefinitions="*,Auto,174">
         <GridSplitter x:Name="TracksSplitter" Grid.Row="1" Height="5" IsVisible="{Binding IsExtended}" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" />
         <DockPanel Grid.Row="2">
+        <!-- Панель дорожек как в Kdenlive: инструменты монтажа над линейкой времени. -->
+        <Border DockPanel.Dock="Top" Classes="tlbar">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="8,0,8,0">
+              <TextBlock Classes="tlcode" Text="{Binding Player.PositionText}" ToolTip.Tip="{x:Static res:Strings.SubPosition}" />
+              <Border Classes="sep" />
+              <c:Icon Classes="s dim" Kind="Layout" />
+              <Slider Width="104" Height="20" Minimum="0" Maximum="100" Value="{Binding Timeline.Zoom}" SmallChange="5" LargeChange="10"
+                      ToolTip.Tip="{x:Static res:Strings.MontageScale}" AutomationProperties.Name="{x:Static res:Strings.MontageScale}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2" Margin="6,0,0,0">
+              <Button Classes="tb" Command="{Binding CutCommand}" ToolTip.Tip="{x:Static res:Strings.MontageCutTip}" AutomationProperties.Name="{x:Static res:Strings.MontageCutTip}">
+                <StackPanel><c:Icon Kind="Scissors" /><TextBlock Text="{x:Static res:Strings.MontageCut}" /></StackPanel>
+              </Button>
+              <Button Classes="tb" Command="{Binding DeleteCommand}" ToolTip.Tip="{x:Static res:Strings.MontageDeleteTip}" AutomationProperties.Name="{x:Static res:Strings.MontageDeleteTip}">
+                <StackPanel><c:Icon Kind="Trash" /><TextBlock Text="{x:Static res:Strings.MontageDelete}" /></StackPanel>
+              </Button>
+              <Border Classes="sep" IsVisible="{Binding IsExtended}" />
+              <Button Classes="tb" IsVisible="{Binding IsExtended}" Command="{Binding AddTextCommand}" ToolTip.Tip="{x:Static res:Strings.MontageAddTextTip}" AutomationProperties.Name="{x:Static res:Strings.MontageAddTextTip}"><c:Icon Kind="Text" /></Button>
+              <Button Classes="tb" IsVisible="{Binding IsExtended}" Command="{Binding ToggleMarkCommand}" ToolTip.Tip="{x:Static res:Strings.MontageMarkTip}" AutomationProperties.Name="{x:Static res:Strings.MontageMarkTip}"><c:Icon Kind="Flag" /></Button>
+              <Button Classes="tb" IsVisible="{Binding IsExtended}" Command="{Binding PrevMarkCommand}" ToolTip.Tip="{x:Static res:Strings.MontagePrevMarkTip}" AutomationProperties.Name="{x:Static res:Strings.MontagePrevMarkTip}"><c:Icon Kind="ArrowLeft" /></Button>
+              <Button Classes="tb" IsVisible="{Binding IsExtended}" Command="{Binding NextMarkCommand}" ToolTip.Tip="{x:Static res:Strings.MontageNextMarkTip}" AutomationProperties.Name="{x:Static res:Strings.MontageNextMarkTip}"><c:Icon Kind="ArrowRight" /></Button>
+              <Border Classes="sep" />
+              <Button Classes="tb" Classes.on="{Binding IsMagnet}" Command="{Binding ToggleMagnetCommand}" ToolTip.Tip="{x:Static res:Strings.MontageMagnet}" AutomationProperties.Name="{x:Static res:Strings.MontageMagnet}"><c:Icon Kind="Magnet" /></Button>
+              <Button Classes="tb" Classes.on="{Binding IsRipple}" Command="{Binding ToggleRippleCommand}" ToolTip.Tip="{x:Static res:Strings.MontageRipple}" AutomationProperties.Name="{x:Static res:Strings.MontageRipple}"><c:Icon Kind="Ripple" /></Button>
+              <Button Classes="tb" IsVisible="{Binding IsExtended}" Classes.on="{Binding IsBinOpen}" Command="{Binding ToggleBinCommand}" ToolTip.Tip="{x:Static res:Strings.MontageLeftPanel}" AutomationProperties.Name="{x:Static res:Strings.MontageLeftPanel}"><c:Icon Kind="Layout" /></Button>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
         <!-- Полка эффектов: отсюда их тащат на кусок или кладут щелчком на выбранный -->
         <Border DockPanel.Dock="Top" Classes="shelf" IsVisible="{Binding IsShelfSeen}">
           <DockPanel>
@@ -386,7 +401,7 @@
             <DockPanel>
               <!-- Файлы или графики того кадра, что сейчас в плеере -->
               <ListBox x:Name="LeftBox" DockPanel.Dock="Top" Classes="seg" ItemsSource="{Binding LeftTab.Choices}" SelectedItem="{Binding LeftTab.Selected}"
-                       ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="10,10,10,8" AutomationProperties.Name="{x:Static res:Strings.MontageScopes}">
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="10,10,10,8" AutomationProperties.Name="{x:Static res:Strings.MontageBin}">
                 <ListBox.ItemsPanel><ItemsPanelTemplate><c:Segments /></ItemsPanelTemplate></ListBox.ItemsPanel>
                 <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" /></DataTemplate></ListBox.ItemTemplate>
               </ListBox>
@@ -422,6 +437,42 @@
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
+              </DockPanel>
+
+              <!-- Док «Эффекты»: список видов, откуда их тащат на кусок дорожки -->
+              <DockPanel IsVisible="{Binding IsFxBrowserSeen}">
+                <TextBox x:Name="FxSearchBox" DockPanel.Dock="Top" Margin="10,0,10,8" FontSize="12.5" Height="28"
+                         Watermark="{x:Static res:Strings.MontageFxSearch}" Text="{Binding FxSearch}"
+                         AutomationProperties.Name="{x:Static res:Strings.MontageFxSearch}" />
+                <TextBlock DockPanel.Dock="Bottom" Classes="hint" Margin="12,8,12,12" Text="{x:Static res:Strings.MontageFxBrowserHint}" />
+                <TextBlock DockPanel.Dock="Bottom" Classes="hint" Margin="12,0,12,10" Text="{x:Static res:Strings.MontageFxNotFound}"
+                           IsVisible="{Binding IsFxNothingFound}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <StackPanel Margin="6,0,6,8" Spacing="1">
+                    <TextBlock Classes="fxtitle" Text="{x:Static res:Strings.MontageFxVideoGroup}" />
+                    <ItemsControl x:Name="FxVideoBox" ItemsSource="{Binding FxVideoKinds}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice">
+                          <Border Classes="fxrow" PointerPressed="OnShelfPressed" PointerMoved="OnShelfMoved" PointerReleased="OnShelfReleased"
+                                  ToolTip.Tip="{x:Static res:Strings.MontageFxShelfTip}">
+                            <TextBlock Text="{Binding Text}" />
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="fxtitle" Text="{x:Static res:Strings.MontageFxAudioGroup}" Margin="8,10,8,2" />
+                    <ItemsControl x:Name="FxAudioBox" ItemsSource="{Binding FxAudioKinds}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice">
+                          <Border Classes="fxrow audio" PointerPressed="OnShelfPressed" PointerMoved="OnShelfMoved" PointerReleased="OnShelfReleased"
+                                  ToolTip.Tip="{x:Static res:Strings.MontageFxShelfTip}">
+                            <TextBlock Text="{Binding Text}" />
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </ScrollViewer>
               </DockPanel>
             </DockPanel>
           </Border>

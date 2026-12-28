@@ -174,6 +174,26 @@ public static class EffectKinds
         _ => target,
     };
 
+    /// <summary>
+    /// С чем эффект встаёт в стопку: значения подобраны так, чтобы сразу было видно,
+    /// что он делает. Пустые настройки выглядели как «эффект не применился».
+    /// </summary>
+    public static ClipEffects Starter(EffectKind kind) => kind switch
+    {
+        EffectKind.Picture => new ClipEffects { Brightness = 10 },
+        EffectKind.Vignette => new ClipEffects { Vignette = 40 },
+        EffectKind.Grain => new ClipEffects { Grain = 20 },
+        EffectKind.Denoise => new ClipEffects { Denoise = 30 },
+        EffectKind.Caption => new ClipEffects { Caption = new MontageCaption(CaptionStart) },
+        EffectKind.NoiseReduction => new ClipEffects { AudioNoise = 40 },
+        EffectKind.Evenness => new ClipEffects { IsAudioEvened = true },
+        EffectKind.Fades => new ClipEffects { SoundFadeIn = TimeSpan.FromSeconds(1), SoundFadeOut = TimeSpan.FromSeconds(1) },
+        _ => Take(kind, ClipEffects.None),
+    };
+
+    // Подпись нового эффекта «Надпись»: сразу видно, что он делает.
+    private const string CaptionStart = "Надпись";
+
     /// <summary>Настройки этого эффекта хоть что-то меняют.</summary>
     public static bool IsSet(EffectKind kind, ClipEffects settings) => kind switch
     {

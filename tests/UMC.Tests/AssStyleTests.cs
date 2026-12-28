@@ -71,7 +71,8 @@ public class AssStyleTests
             new(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3.5), "Туман не рассеется."),
             new(TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(6), "Пойдём по реке,\nпока светло."),
         };
-        var text = AssWriter.Build(lines, AssPresets.All, AssPresets.Cinema, title: "Кино");
+        // В файле переводы строк зависят от системы: в Windows это \r\n, поэтому сравниваем с \n.
+        var text = AssWriter.Build(lines, AssPresets.All, AssPresets.Cinema, title: "Кино").ReplaceLineEndings("\n");
 
         Assert.Contains("[Script Info]", text);
         Assert.Contains("Title: Кино", text);

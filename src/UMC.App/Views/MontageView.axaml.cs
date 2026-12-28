@@ -326,11 +326,28 @@ public partial class MontageView : UserControl
     {
         // Кнопку не спрашиваем: в headless-проверке состояние кнопки между событиями не переносится,
         // а конец перетаскивания и так приходит отдельным событием.
-        if (_draggedEffect is not { } kind || sender is not ItemsControl box)
+        if (_draggedEffect is { } kind)
         {
-            return;
+            MoveEffectUnder(e, kind);
+        }
+    }
+
+    private void OnEffectGripReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        // Отпустили над соседней строкой — меняем местами, даже если движение не дошло.
+        if (_draggedEffect is { } kind)
+        {
+            MoveEffectUnder(e, kind);
         }
 
+        _draggedEffect = null;
+        e.Pointer.Capture(null);
+    }
+
+    /// <summary>Меняет местами эффект, который ведут за ручку, и строку под указателем.</summary>
+    private void MoveEffectUnder(PointerEventArgs e, EffectKind kind)
+    {
+        var box = EffectKinds.IsAudio(kind) ? AudioEffectsBox : VideoEffectsBox;
         var rows = box.GetRealizedContainers().Where(c => c.DataContext is EffectRow).ToList();
         var dragged = rows.FindIndex(c => c.DataContext is EffectRow row && row.Kind == kind);
         if (dragged < 0)
@@ -348,12 +365,6 @@ public partial class MontageView : UserControl
                 return;
             }
         }
-    }
-
-    private void OnEffectGripReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        _draggedEffect = null;
-        e.Pointer.Capture(null);
     }
 
     private void Apply(TextBox box)

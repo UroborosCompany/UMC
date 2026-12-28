@@ -517,7 +517,11 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         var from = Center(grips[1]);
         var to = Center(grips[0]);
         window.MouseDown(from, MouseButton.Left);
+        // Ведём в два шага: так перетаскивание доходит и на медленной машине.
+        window.MouseMove(new Point(from.X, (from.Y + to.Y) / 2));
+        Settle();
         window.MouseMove(to);
+        Settle();
         window.MouseUp(to, MouseButton.Left);
         Settle();
         Assert.Equal([EffectKind.Vignette, EffectKind.Grain], montage.Clip!.EffectStack.Items.Select(i => i.Kind));

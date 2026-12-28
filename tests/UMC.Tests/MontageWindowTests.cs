@@ -519,9 +519,11 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         var view = window.GetVisualDescendants().OfType<MontageView>().First();
         window.MouseDown(from, MouseButton.Left);
         Settle();
+        var under = string.Join(" / ", window.GetVisualsAt(from).Take(4).Select(v => v.GetType().Name));
         Assert.True(
             view.DraggedRow is not null,
-            $"нажатие на ручку не взяло строку: точка {from}, ручка {from} в {grips[0].Bounds}, вторая {grips[1].Bounds}, окно {window.Bounds.Size}");
+            $"нажатие на ручку не взяло строку: точка {from}, под ней {under}; ручки: " +
+            string.Join(", ", grips.Select(g => $"{g.DataContext?.GetType().Name} в {Center(g)}")));
         // Ведём в два шага: так перетаскивание доходит и на медленной машине.
         window.MouseMove(new Point(from.X, (from.Y + to.Y) / 2));
         Settle();

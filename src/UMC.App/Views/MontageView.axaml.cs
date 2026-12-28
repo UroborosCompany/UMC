@@ -314,7 +314,9 @@ public partial class MontageView : UserControl
 
     private void OnEffectGripPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (sender is Control { DataContext: EffectRow row } grip && e.GetCurrentPoint(grip).Properties.IsLeftButtonPressed)
+        // Состояние кнопки не спрашиваем: в проверке с настоящим окном оно приходит не всегда,
+        // а нажатие на ручку и так означает «взяли строку».
+        if (sender is Control { DataContext: EffectRow row } grip)
         {
             _draggedEffect = row.Kind;
             e.Pointer.Capture(grip);

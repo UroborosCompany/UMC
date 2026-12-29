@@ -195,7 +195,7 @@ public sealed partial class MontageViewModel
             if (Clip is not null && !MontagePlanner.Accepts(Clip.Source))
             {
                 // У звука меняются скорость и сам звук.
-                Part.Show(MontagePlanner.HasSound(Clip.Source) ? EffectsPart.Sound : EffectsPart.Speed);
+                OpenPart(MontagePlanner.HasSound(Clip.Source) ? EffectsPart.Sound : EffectsPart.Speed);
             }
 
             ShowPart();
@@ -352,7 +352,7 @@ public sealed partial class MontageViewModel
         var clip = new MontageClip(media, TimeSpan.Zero, media.Duration!.Value);
         if (!HasClips || (row == 0 && hasVideo))
         {
-            PutOnMain(m => m, clip, place);
+            PutInMainAt(clip, place);
             return;
         }
 
@@ -368,6 +368,45 @@ public sealed partial class MontageViewModel
         }
 
         Place(row, kind!.Value, new LayerItem(0, place) { Clip = clip });
+    }
+
+    /// <summary>
+    /// Кусок встаёт туда, куда его бросили: место под ним режется на две половины,
+    /// а брошенное ложится между ними. Так бросок в середину не уезжает ни в начало, ни в конец.
+    /// </summary>
+    private void PutInMainAt(MontageClip clip, TimeSpan at)
+    {
+        var shortest = TimeSpan.FromSeconds(Shortest);
+        if (IsLocked(0) || !HasClips || at <= TimeSpan.Zero)
+        {
+            PutOnMain(m => m, clip, at);
+            return;
+        }
+
+        var (index, time) = At(at.TotalSeconds);
+        var under = _montage.Clips[index];
+        // На самом начале или на самом конце куска резать нечего – обычная вставка.
+        if (time - under.Start < shortest || under.End - time < shortest)
+        {
+            PutOnMain(m => m, clip, at);
+            return;
+        }
+
+        EditMain(
+            m =>
+            {
+                var cut = m with
+                {
+                    Clips =
+                    [
+                        .. m.Clips.Take(index), under with { End = time, Transition = TransitionKind.Cut },
+                        under with { Start = time, Gap = TimeSpan.Zero, Note = "" }, .. m.Clips.Skip(index + 1),
+                    ],
+                };
+                // Брошенный кусок раздвигает хвост, а не ищет свободное место рядом.
+                return cut.Insert(clip, at, isPushing: true).Montage;
+            },
+            index + 1);
     }
 
     /// <summary>Двойной щелчок по файлу: видео встаёт в конец, звук – под указатель.</summary>
@@ -656,7 +695,7 @@ public sealed partial class MontageViewModel
         }
 
         var isPicture = Clip is null || MontagePlanner.Accepts(Clip.Source);
-        Part.Find(EffectsPart.Picture).IsEnabled = Part.Find(EffectsPart.Color).IsEnabled = Part.Find(EffectsPart.Caption).IsEnabled = Part.Find(EffectsPart.Motion).IsEnabled = isPicture;
+        Part.Find(EffectsPart.Picture).IsEnabled = Part.Find(EffectsPart.Color).IsEnabled = Part.Find(EffectsPart.Caption).IsEnabled = isPicture;
         NoteColor.Show(Mark?.Color ?? Clip?.NoteColor);
         OnPropertyChanged(nameof(MarkTitle));
         OnPropertyChanged(nameof(NoteText));

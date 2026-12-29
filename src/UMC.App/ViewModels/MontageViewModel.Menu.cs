@@ -238,7 +238,7 @@ public sealed partial class MontageViewModel
 
     /// <summary>Открывает раздел «Скорость» для выбранного куска.</summary>
     [RelayCommand(CanExecute = nameof(HasClips))]
-    private void ShowSpeed() => Part.Show(EffectsPart.Speed);
+    private void ShowSpeed() => OpenPart(EffectsPart.Speed);
 
     /// <summary>Стоп-кадр: кадр из-под указателя встаёт отдельным куском на две секунды.</summary>
     [RelayCommand(CanExecute = nameof(HasClips))]

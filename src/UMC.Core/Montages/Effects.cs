@@ -78,7 +78,7 @@ public static class EffectKinds
     public static IReadOnlyList<EffectKind> All { get; } =
     [
         EffectKind.Picture, EffectKind.Lut, EffectKind.Vignette, EffectKind.Grain, EffectKind.Denoise,
-        EffectKind.Caption, EffectKind.Motion,
+        EffectKind.Caption,
         EffectKind.Volume, EffectKind.Equalizer, EffectKind.NoiseReduction, EffectKind.Evenness, EffectKind.Fades,
     ];
 

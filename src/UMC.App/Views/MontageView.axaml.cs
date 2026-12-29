@@ -44,7 +44,7 @@ public partial class MontageView : UserControl
         }
 
         // Вкладки справа делят одну прокрутку: без сброса новая вкладка открывалась с середины.
-        TabBox.SelectionChanged += (_, _) => EffectsScroll.Offset = default;
+        TabBox.SelectionChanged += (_, _) => ScrollEffectsToTop();
         // Указатель могли отобрать посреди перетаскивания: эффект тогда не бросаем наугад.
         AddHandler(PointerCaptureLostEvent, OnShelfCaptureLost, RoutingStrategies.Bubble);
         BinBox.AddHandler(PointerPressedEvent, OnBinPressed, RoutingStrategies.Tunnel);
@@ -85,9 +85,33 @@ public partial class MontageView : UserControl
 
     private MontageViewModel? Model => DataContext as MontageViewModel;
 
-    /// <summary>На какую дорожку бросили файлы; null, если не на дорожки.</summary>
-    public (int Row, double At)? PlaceAt(DragEventArgs e) =>
-        Model is { IsExtended: true, HasClips: true } && new Rect(Lines.Bounds.Size).Contains(e.GetPosition(Lines)) ? Lines.PlaceAt(e.GetPosition(Lines)) : null;
+    /// <summary>
+    /// Прокрутка панели наверх после смены раздела: иначе новый раздел открывается с середины
+    /// и ползунков не видно. Ждём расчёта размеров – до него прокрутка возвращается обратно.
+    /// </summary>
+    private void ScrollEffectsToTop() => Dispatcher.UIThread.Post(
+        () => EffectsScroll.Offset = default,
+        DispatcherPriority.Background);
+
+    /// <summary>
+    /// Куда встанет брошенный файл. Место важно в обоих режимах: и на многих дорожках,
+    /// и на единственной дорожке простого режима.
+    /// </summary>
+    public (int Row, double At)? PlaceAt(DragEventArgs e)
+    {
+        if (Model is not { HasClips: true } model)
+        {
+            return null;
+        }
+
+        if (model.IsExtended)
+        {
+            return new Rect(Lines.Bounds.Size).Contains(e.GetPosition(Lines)) ? Lines.PlaceAt(e.GetPosition(Lines)) : null;
+        }
+
+        var at = e.GetPosition(SingleTrack);
+        return new Rect(SingleTrack.Bounds.Size).Contains(at) ? (0, Math.Max(0, model.Timeline.At(at.X))) : null;
+    }
 
     protected override void OnDataContextChanged(EventArgs e)
     {
@@ -99,6 +123,14 @@ public partial class MontageView : UserControl
 
         _model = model;
         // Только что поставили метку или текст: сразу можно печатать.
+        // Открыли другой раздел эффектов — прокрутка наверх: иначе ползунки остаются за краем.
+        model.Part.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName == nameof(Picker.Selected))
+            {
+                ScrollEffectsToTop();
+            }
+        };
         model.WantsText += isMark => Dispatcher.UIThread.Post(
             () =>
             {

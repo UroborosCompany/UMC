@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Copyright (C) 2026 UroborosCompany
 
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -46,6 +47,30 @@ public sealed class ToneCurveBox : Control
         get => GetValue(GridBrushProperty);
         set => SetValue(GridBrushProperty, value);
     }
+
+    /// <summary>Узлы перерисовываются и тогда, когда значения пришли от готового набора, а не от мыши.</summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != CurveProperty)
+        {
+            return;
+        }
+
+        if (change.OldValue is ToneCurve old)
+        {
+            old.PropertyChanged -= OnCurveChanged;
+        }
+
+        if (change.NewValue is ToneCurve now)
+        {
+            now.PropertyChanged += OnCurveChanged;
+        }
+
+        InvalidateVisual();
+    }
+
+    private void OnCurveChanged(object? sender, PropertyChangedEventArgs e) => InvalidateVisual();
 
     public override void Render(DrawingContext context)
     {

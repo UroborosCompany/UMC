@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Copyright (C) 2026 UroborosCompany
 
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -54,6 +55,30 @@ public sealed class ColorWheelBox : Control
         get => GetValue(WheelProperty);
         set => SetValue(WheelProperty, value);
     }
+
+    /// <summary>Кружок перерисовывается и тогда, когда значение пришло не от мыши, а от готового набора.</summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != WheelProperty)
+        {
+            return;
+        }
+
+        if (change.OldValue is WheelKnob old)
+        {
+            old.PropertyChanged -= OnWheelChanged;
+        }
+
+        if (change.NewValue is WheelKnob now)
+        {
+            now.PropertyChanged += OnWheelChanged;
+        }
+
+        InvalidateVisual();
+    }
+
+    private void OnWheelChanged(object? sender, PropertyChangedEventArgs e) => InvalidateVisual();
 
     public override void Render(DrawingContext context)
     {

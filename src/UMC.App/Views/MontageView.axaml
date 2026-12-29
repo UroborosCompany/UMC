@@ -289,7 +289,7 @@
         <Panel>
         <!-- Одна дорожка -->
         <Panel IsVisible="{Binding !IsExtended}">
-          <v:TimelineView AutomationProperties.Name="{x:Static res:Strings.MontageTrack}" />
+          <v:TimelineView x:Name="SingleTrack" AutomationProperties.Name="{x:Static res:Strings.MontageTrack}" />
           <ScrollBar Orientation="Horizontal" VerticalAlignment="Bottom" AllowAutoHide="False" Height="12" Minimum="0" Maximum="{Binding Timeline.Hidden}"
                      ViewportSize="{Binding Timeline.Seen}" SmallChange="1" LargeChange="{Binding Timeline.Seen}" Value="{Binding Timeline.Start}" IsVisible="{Binding Timeline.IsScrolled}" />
         </Panel>
@@ -783,111 +783,112 @@
                     </StackPanel>
 
                     <!-- Стопки эффектов: сверху вниз — порядок применения, как в макете -->
-                    <StackPanel Spacing="0" IsVisible="{Binding IsEffectsBodySeen}">
-                      <Border Classes="fxgroup">
-                        <StackPanel>
-                          <Border Classes="fxhead">
-                            <Grid ColumnDefinitions="Auto,Auto,*">
-                              <TextBlock Classes="fxname" Text="{x:Static res:Strings.MontageFxVideo} " />
-                              <TextBlock Grid.Column="1" Classes="fxcount" Text="{Binding VideoFxCount}" />
-                              <TextBlock Grid.Column="2" Classes="fxhint" Text="{x:Static res:Strings.MontageFxShelfHint}" />
-                            </Grid>
-                          </Border>
-                          <TextBlock Classes="hint" Margin="9,8,9,0" Text="{x:Static res:Strings.MontageFxEmptyVideo}" IsVisible="{Binding IsVideoStackEmpty}" />
-                          <ItemsControl x:Name="VideoEffectsBox" ItemsSource="{Binding VideoEffects}">
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="vm:EffectRow">
-                                <Border Classes="fx" Classes.off="{Binding IsOff}"
-                                        PointerPressed="OnEffectRowPressed" PointerReleased="OnEffectRowReleased">
-                                  <Grid ColumnDefinitions="18,15,*,Auto" ColumnSpacing="6">
-                                    <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" MinWidth="0" Padding="0"
-                                              AutomationProperties.Name="{Binding Name}" />
-                                    <!-- Ручка: за неё строку тянут вверх или вниз -->
-                                    <TextBlock Grid.Column="1" Classes="fxgrip" Text="&#x28FF;"
-                                               PointerPressed="OnEffectGripPressed" PointerReleased="OnEffectGripReleased" />
-                                    <Button Grid.Column="2" Classes="fxopen" Command="{Binding OpenCommand}"
-                                            ToolTip.Tip="{x:Static res:Strings.MontageFxTip}">
-                                      <StackPanel>
-                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Text}"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{DynamicResource Faint}" Margin="0,1,0,0"
-                                                   TextTrimming="CharacterEllipsis" />
+                    <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                      <StackPanel Spacing="0" IsVisible="{Binding IsEffectsBodySeen}">
+                        <Border Classes="fxgroup">
+                          <StackPanel>
+                            <Border Classes="fxhead">
+                              <Grid ColumnDefinitions="Auto,Auto,*">
+                                <TextBlock Classes="fxname" Text="{x:Static res:Strings.MontageFxVideo} " />
+                                <TextBlock Grid.Column="1" Classes="fxcount" Text="{Binding VideoFxCount}" />
+                                <TextBlock Grid.Column="2" Classes="fxhint" Text="{x:Static res:Strings.MontageFxShelfHint}" />
+                              </Grid>
+                            </Border>
+                            <TextBlock Classes="hint" Margin="9,8,9,0" Text="{x:Static res:Strings.MontageFxEmptyVideo}" IsVisible="{Binding IsVideoStackEmpty}" />
+                            <ItemsControl x:Name="VideoEffectsBox" ItemsSource="{Binding VideoEffects}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EffectRow">
+                                  <Border Classes="fx" Classes.off="{Binding IsOff}"
+                                          PointerPressed="OnEffectRowPressed" PointerReleased="OnEffectRowReleased">
+                                    <Grid ColumnDefinitions="18,15,*,Auto" ColumnSpacing="6">
+                                      <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" MinWidth="0" Padding="0"
+                                                AutomationProperties.Name="{Binding Name}" />
+                                      <!-- Ручка: за неё строку тянут вверх или вниз -->
+                                      <TextBlock Grid.Column="1" Classes="fxgrip" Text="&#x28FF;"
+                                                 PointerPressed="OnEffectGripPressed" PointerReleased="OnEffectGripReleased" />
+                                      <Button Grid.Column="2" Classes="fxopen" Command="{Binding OpenCommand}"
+                                              ToolTip.Tip="{x:Static res:Strings.MontageFxTip}">
+                                        <StackPanel>
+                                          <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Text}"
+                                                     TextTrimming="CharacterEllipsis" />
+                                          <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{DynamicResource Faint}" Margin="0,1,0,0"
+                                                     TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                      </Button>
+                                      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                        <Button Classes="fxmore" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}"
+                                                ToolTip.Tip="{x:Static res:Strings.MontageFxUp}" AutomationProperties.Name="{x:Static res:Strings.MontageFxUp}">
+                                          <c:Icon Classes="s" Kind="Up" />
+                                        </Button>
+                                        <Button Classes="fxmore" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}"
+                                                ToolTip.Tip="{x:Static res:Strings.MontageFxDown}" AutomationProperties.Name="{x:Static res:Strings.MontageFxDown}">
+                                          <c:Icon Classes="s" Kind="Down" />
+                                        </Button>
+                                        <Button Classes="fxmore" Command="{Binding RemoveCommand}"
+                                                ToolTip.Tip="{x:Static res:Strings.MontageFxRemove}" AutomationProperties.Name="{x:Static res:Strings.MontageFxRemove}">
+                                          <c:Icon Classes="s" Kind="Close" />
+                                        </Button>
                                       </StackPanel>
-                                    </Button>
-                                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-                                      <Button Classes="fxmore" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}"
-                                              ToolTip.Tip="{x:Static res:Strings.MontageFxUp}" AutomationProperties.Name="{x:Static res:Strings.MontageFxUp}">
-                                        <c:Icon Classes="s" Kind="Up" />
+                                    </Grid>
+                                  </Border>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </Border>
+                        <Border Classes="fxgroup">
+                          <StackPanel>
+                            <Border Classes="fxhead">
+                              <Grid ColumnDefinitions="Auto,Auto,*">
+                                <TextBlock Classes="fxname" Text="{x:Static res:Strings.MontageFxAudio} " />
+                                <TextBlock Grid.Column="1" Classes="fxcount" Text="{Binding AudioFxCount}" />
+                                <TextBlock Grid.Column="2" Classes="fxhint" Text="{x:Static res:Strings.MontageFxShelfHint}" />
+                              </Grid>
+                            </Border>
+                            <TextBlock Classes="hint" Margin="9,8,9,0" Text="{x:Static res:Strings.MontageFxEmptyAudio}" IsVisible="{Binding IsAudioStackEmpty}" />
+                            <ItemsControl x:Name="AudioEffectsBox" ItemsSource="{Binding AudioEffects}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EffectRow">
+                                  <Border Classes="fx" Classes.off="{Binding IsOff}"
+                                          PointerPressed="OnEffectRowPressed" PointerReleased="OnEffectRowReleased">
+                                    <Grid ColumnDefinitions="18,15,*,Auto" ColumnSpacing="6">
+                                      <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" MinWidth="0" Padding="0"
+                                                AutomationProperties.Name="{Binding Name}" />
+                                      <!-- Ручка: за неё строку тянут вверх или вниз -->
+                                      <TextBlock Grid.Column="1" Classes="fxgrip" Text="&#x28FF;"
+                                                 PointerPressed="OnEffectGripPressed" PointerReleased="OnEffectGripReleased" />
+                                      <Button Grid.Column="2" Classes="fxopen" Command="{Binding OpenCommand}"
+                                              ToolTip.Tip="{x:Static res:Strings.MontageFxTip}">
+                                        <StackPanel>
+                                          <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Text}"
+                                                     TextTrimming="CharacterEllipsis" />
+                                          <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{DynamicResource Faint}" Margin="0,1,0,0"
+                                                     TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
                                       </Button>
-                                      <Button Classes="fxmore" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}"
-                                              ToolTip.Tip="{x:Static res:Strings.MontageFxDown}" AutomationProperties.Name="{x:Static res:Strings.MontageFxDown}">
-                                        <c:Icon Classes="s" Kind="Down" />
-                                      </Button>
-                                      <Button Classes="fxmore" Command="{Binding RemoveCommand}"
-                                              ToolTip.Tip="{x:Static res:Strings.MontageFxRemove}" AutomationProperties.Name="{x:Static res:Strings.MontageFxRemove}">
-                                        <c:Icon Classes="s" Kind="Close" />
-                                      </Button>
-                                    </StackPanel>
-                                  </Grid>
-                                </Border>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
-                        </StackPanel>
-                      </Border>
-                      <Border Classes="fxgroup">
-                        <StackPanel>
-                          <Border Classes="fxhead">
-                            <Grid ColumnDefinitions="Auto,Auto,*">
-                              <TextBlock Classes="fxname" Text="{x:Static res:Strings.MontageFxAudio} " />
-                              <TextBlock Grid.Column="1" Classes="fxcount" Text="{Binding AudioFxCount}" />
-                              <TextBlock Grid.Column="2" Classes="fxhint" Text="{x:Static res:Strings.MontageFxShelfHint}" />
-                            </Grid>
-                          </Border>
-                          <TextBlock Classes="hint" Margin="9,8,9,0" Text="{x:Static res:Strings.MontageFxEmptyAudio}" IsVisible="{Binding IsAudioStackEmpty}" />
-                          <ItemsControl x:Name="AudioEffectsBox" ItemsSource="{Binding AudioEffects}">
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="vm:EffectRow">
-                                <Border Classes="fx" Classes.off="{Binding IsOff}"
-                                        PointerPressed="OnEffectRowPressed" PointerReleased="OnEffectRowReleased">
-                                  <Grid ColumnDefinitions="18,15,*,Auto" ColumnSpacing="6">
-                                    <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" MinWidth="0" Padding="0"
-                                              AutomationProperties.Name="{Binding Name}" />
-                                    <!-- Ручка: за неё строку тянут вверх или вниз -->
-                                    <TextBlock Grid.Column="1" Classes="fxgrip" Text="&#x28FF;"
-                                               PointerPressed="OnEffectGripPressed" PointerReleased="OnEffectGripReleased" />
-                                    <Button Grid.Column="2" Classes="fxopen" Command="{Binding OpenCommand}"
-                                            ToolTip.Tip="{x:Static res:Strings.MontageFxTip}">
-                                      <StackPanel>
-                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Text}"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{DynamicResource Faint}" Margin="0,1,0,0"
-                                                   TextTrimming="CharacterEllipsis" />
+                                      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                        <Button Classes="fxmore" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}"
+                                                ToolTip.Tip="{x:Static res:Strings.MontageFxUp}" AutomationProperties.Name="{x:Static res:Strings.MontageFxUp}">
+                                          <c:Icon Classes="s" Kind="Up" />
+                                        </Button>
+                                        <Button Classes="fxmore" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}"
+                                                ToolTip.Tip="{x:Static res:Strings.MontageFxDown}" AutomationProperties.Name="{x:Static res:Strings.MontageFxDown}">
+                                          <c:Icon Classes="s" Kind="Down" />
+                                        </Button>
+                                        <Button Classes="fxmore" Command="{Binding RemoveCommand}"
+                                                ToolTip.Tip="{x:Static res:Strings.MontageFxRemove}" AutomationProperties.Name="{x:Static res:Strings.MontageFxRemove}">
+                                          <c:Icon Classes="s" Kind="Close" />
+                                        </Button>
                                       </StackPanel>
-                                    </Button>
-                                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-                                      <Button Classes="fxmore" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}"
-                                              ToolTip.Tip="{x:Static res:Strings.MontageFxUp}" AutomationProperties.Name="{x:Static res:Strings.MontageFxUp}">
-                                        <c:Icon Classes="s" Kind="Up" />
-                                      </Button>
-                                      <Button Classes="fxmore" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}"
-                                              ToolTip.Tip="{x:Static res:Strings.MontageFxDown}" AutomationProperties.Name="{x:Static res:Strings.MontageFxDown}">
-                                        <c:Icon Classes="s" Kind="Down" />
-                                      </Button>
-                                      <Button Classes="fxmore" Command="{Binding RemoveCommand}"
-                                              ToolTip.Tip="{x:Static res:Strings.MontageFxRemove}" AutomationProperties.Name="{x:Static res:Strings.MontageFxRemove}">
-                                        <c:Icon Classes="s" Kind="Close" />
-                                      </Button>
-                                    </StackPanel>
-                                  </Grid>
-                                </Border>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
-                        </StackPanel>
-                      </Border>
-                    </StackPanel>
-
+                                    </Grid>
+                                  </Border>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+                    </ScrollViewer>
 
                     <!-- До и после: у картинки и у цвета -->
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" ToolTip.Tip="{x:Static res:Strings.MontageCompareTip}" Background="Transparent" IsVisible="{Binding IsLookPart}">
@@ -897,8 +898,9 @@
                     </Grid>
 
                     <!-- Картинка -->
-                    <StackPanel IsVisible="{Binding IsPicturePart}" Spacing="10">
-                      <ListBox x:Name="StyleBox" Classes="tiles" ItemsSource="{Binding Style.Choices}" SelectedItem="{Binding Style.Selected}" AutomationProperties.Name="{x:Static res:Strings.MontageStyle}" />
+                    <StackPanel x:Name="PicturePart" IsVisible="{Binding IsPicturePart}" Spacing="10">
+                      <ListBox x:Name="StyleBox" Classes="tiles" ItemsSource="{Binding Style.Choices}" SelectedItem="{Binding Style.Selected}" MaxHeight="118"
+                               ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{x:Static res:Strings.MontageStyle}" />
                       <StackPanel>
                         <ItemsControl ItemsSource="{Binding PictureKnobs}" />
                         <Grid Classes="fld" ColumnDefinitions="106,*" Margin="0,6,0,0">
@@ -969,71 +971,6 @@
                       </StackPanel>
 
                       <Button Classes="lnk" HorizontalAlignment="Left" Command="{Binding ResetColorCommand}" Content="{x:Static res:Strings.MontageResetColor}" IsVisible="{Binding IsColorResetSeen}" />
-                    </StackPanel>
-
-                    <!-- Движение: место с точками и вырезание фона -->
-                    <StackPanel IsVisible="{Binding IsMotionPart}" Spacing="10">
-                      <TextBlock Classes="hint" Text="{x:Static res:Strings.MontageMotionNeedVideo}" IsVisible="{Binding !IsMotionSeen}" />
-                      <StackPanel IsVisible="{Binding IsMotionSeen}" Spacing="10">
-                      <ListBox x:Name="MotionTabBox" Classes="seg" ItemsSource="{Binding MotionTab.Choices}" SelectedItem="{Binding MotionTab.Selected}"
-                               ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{x:Static res:Strings.MontageMotion}">
-                        <ListBox.ItemsPanel><ItemsPanelTemplate><c:Segments /></ItemsPanelTemplate></ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Text}" FontSize="12.5" /></DataTemplate></ListBox.ItemTemplate>
-                      </ListBox>
-
-                      <!-- Место: сдвиг, размер, поворот и плотность с точками -->
-                      <StackPanel IsVisible="{Binding IsMotionPlace}" Spacing="4">
-                        <ItemsControl ItemsSource="{Binding MotionRows}" />
-                        <Grid Classes="fld" ColumnDefinitions="106,*" Margin="0,8,0,0" IsVisible="{Binding HasMotionKeys}">
-                          <TextBlock Text="{x:Static res:Strings.MontageMotionEase}" FontSize="13" />
-                          <ComboBox Grid.Column="1" ItemsSource="{Binding MotionEase.Choices}" SelectedItem="{Binding MotionEase.Selected}"
-                                    AutomationProperties.Name="{x:Static res:Strings.MontageMotionEase}" />
-                        </Grid>
-                        <TextBlock Classes="hint" Text="{x:Static res:Strings.MontageMotionKeysHint}" IsVisible="{Binding HasMotionKeys}" Margin="0,4,0,0" />
-                        <TextBlock Classes="hint" Text="{x:Static res:Strings.MontageMotionHint}" IsVisible="{Binding !HasMotionKeys}" Margin="0,6,0,0" />
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6" Margin="0,8,0,0">
-                          <Button Classes="btn" Padding="4,0" HorizontalContentAlignment="Center" Command="{Binding PutInCornerCommand}" Content="{x:Static res:Strings.MontageInCorner}" />
-                          <Button Grid.Column="1" Classes="btn" Padding="4,0" HorizontalContentAlignment="Center" Command="{Binding PutHalfCommand}" Content="{x:Static res:Strings.MontagePutHalf}" />
-                          <Button Grid.Column="2" Classes="btn" Padding="4,0" HorizontalContentAlignment="Center" Command="{Binding PutFullCommand}" Content="{x:Static res:Strings.MontageWholeFrame}" />
-                        </Grid>
-                        <Button Classes="lnk" HorizontalAlignment="Left" Margin="0,4,0,0" Command="{Binding ResetMotionCommand}" Content="{x:Static res:Strings.MontageMotionReset}"
-                                IsVisible="{Binding HasMotionKeys}" />
-                      </StackPanel>
-
-                      <!-- Фон: вырезание зелёного или синего -->
-                      <StackPanel IsVisible="{Binding IsMotionKey}" Spacing="8">
-                        <StackPanel IsVisible="{Binding IsKeySeen}" Spacing="8">
-                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Background="Transparent">
-                            <TextBlock Text="{x:Static res:Strings.MontageMotionKey}" FontSize="13" VerticalAlignment="Center" />
-                            <CheckBox x:Name="KeyBox" Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding IsCutBackground}"
-                                      AutomationProperties.Name="{x:Static res:Strings.MontageMotionKey}" />
-                          </Grid>
-                          <StackPanel IsVisible="{Binding IsCutBackground}" Spacing="4">
-                            <Grid Classes="fld" ColumnDefinitions="106,*">
-                              <TextBlock Text="{x:Static res:Strings.MontageKeyColour}" FontSize="13" />
-                              <ComboBox x:Name="KeyColourBox" Grid.Column="1" ItemsSource="{Binding KeyColour.Choices}" SelectedItem="{Binding KeyColour.Selected}"
-                                        AutomationProperties.Name="{x:Static res:Strings.MontageKeyColour}" />
-                            </Grid>
-                            <ContentControl Classes="knob" Content="{Binding KeyTolerance}" />
-                            <ContentControl Classes="knob" Content="{Binding KeySoftness}" />
-                            <ContentControl Classes="knob" Content="{Binding KeySpill}" />
-                          </StackPanel>
-                          <TextBlock Classes="hint" Text="{x:Static res:Strings.MontageKeyHint}" />
-                          <Grid Classes="fld" ColumnDefinitions="106,*" Margin="0,4,0,0">
-                            <TextBlock Text="{x:Static res:Strings.MontageMask}" FontSize="13" />
-                            <ComboBox x:Name="MaskBox" Grid.Column="1" ItemsSource="{Binding Mask.Choices}" SelectedItem="{Binding Mask.Selected}"
-                                      AutomationProperties.Name="{x:Static res:Strings.MontageMask}" />
-                          </Grid>
-                          <Grid Classes="fld" ColumnDefinitions="106,*">
-                            <TextBlock Text="{x:Static res:Strings.MontageBlend}" FontSize="13" />
-                            <ComboBox x:Name="BlendBox" Grid.Column="1" ItemsSource="{Binding Blend.Choices}" SelectedItem="{Binding Blend.Selected}"
-                                      AutomationProperties.Name="{x:Static res:Strings.MontageBlend}" />
-                          </Grid>
-                          <TextBlock Classes="hint" Text="{x:Static res:Strings.MontageShapeHint}" />
-                        </StackPanel>
-                        <TextBlock Classes="hint" Text="{x:Static res:Strings.MontageKeyNeedLayer}" IsVisible="{Binding !IsKeySeen}" />
-                      </StackPanel>
-                      </StackPanel>
                     </StackPanel>
 
                     <!-- Звук: громкость и частоты куска, микшер дорожек -->

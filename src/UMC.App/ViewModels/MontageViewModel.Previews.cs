@@ -43,7 +43,6 @@ public sealed partial class MontageViewModel
 
     /// <summary>Открыта часть, которая меняет вид кадра: у неё есть «до и после».</summary>
     public bool IsLookPart => IsPicturePart || IsColorPart;
-    public bool IsMotionPart => Part.Value is EffectsPart.Motion;
     public bool IsCaptionPart => Part.Value is EffectsPart.Caption;
     public bool IsSoundPart => Part.Value is EffectsPart.Sound;
     public bool IsSpeedPart => Part.Value is EffectsPart.Speed;
@@ -88,7 +87,7 @@ public sealed partial class MontageViewModel
         Part = new Picker(
             [
                 new(EffectsPart.Transition, Strings.MontageJoint), new(EffectsPart.Picture, Strings.MontagePicture),
-                new(EffectsPart.Color, Strings.MontageColorPart), new(EffectsPart.Motion, Strings.MontageMotion),
+                new(EffectsPart.Color, Strings.MontageColorPart),
                 new(EffectsPart.Sound, Strings.MontageSound), new(EffectsPart.Caption, Strings.MontageCaption), new(EffectsPart.Speed, Strings.SubSpeed),
             ],
             EffectsPart.Transition,
@@ -164,7 +163,6 @@ public sealed partial class MontageViewModel
         OnPropertyChanged(nameof(IsTransitionPart));
         OnPropertyChanged(nameof(IsPicturePart));
         OnPropertyChanged(nameof(IsColorPart));
-        OnPropertyChanged(nameof(IsMotionPart));
         OnPropertyChanged(nameof(IsSoundPart));
         OnPropertyChanged(nameof(IsLookPart));
         OnPropertyChanged(nameof(IsCaptionPart));
@@ -173,6 +171,13 @@ public sealed partial class MontageViewModel
         ShowPanels();
         PreviewClip();
         ShowTiles();
+    }
+
+    /// <summary>Открывает раздел эффектов без щелчка по полоске: вид обязан обновиться так же, как при выборе руками.</summary>
+    private void OpenPart(EffectsPart part)
+    {
+        Part.Show(part);
+        ShowPart();
     }
 
     /// <summary>Обновляет просмотр. Если настраивают сам кусок, указатель встаёт туда, где виден только он.</summary>
@@ -196,7 +201,6 @@ public sealed partial class MontageViewModel
         // Картинка и цвет переносятся порознь: «Повторить везде» в части «Цвет» не трогает яркость и поворот.
         EffectsPart.Picture => to with { Effects = from.Effects.WithoutColor() with { Caption = to.Effects.Caption, Volume = to.Effects.Volume } },
         EffectsPart.Color => to with { Effects = to.Effects.WithColorOf(from.Effects) },
-        EffectsPart.Motion => to with { Effects = to.Effects with { Motion = from.Effects.Motion } },
         // Звук переносится вместе с микшером: громкость и плавность – часть звука.
         EffectsPart.Sound => to with
         {
@@ -214,7 +218,6 @@ public sealed partial class MontageViewModel
         Part.Find(EffectsPart.Transition).IsMarked = HasTransition;
         Part.Find(EffectsPart.Picture).IsMarked = IsPictureChanged(clip);
         Part.Find(EffectsPart.Color).IsMarked = clip.Effects.IsColorChanged;
-        Part.Find(EffectsPart.Motion).IsMarked = Item is { } item ? item.HasMotion || item.Key.IsOn || item.Frame.IsShaped : clip.Effects.IsMotionChanged;
         Part.Find(EffectsPart.Caption).IsMarked = HasCaption;
         Part.Find(EffectsPart.Sound).IsMarked = clip.Effects.Volume != 100 || clip.Effects.SoundFadeIn > TimeSpan.Zero
             || clip.Effects.SoundFadeOut > TimeSpan.Zero || clip.Effects.IsSoundChanged;

@@ -514,6 +514,9 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         var fxScroll = window.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "EffectsScroll");
         fxScroll.Offset = new Vector(0, 0);
         Settle();
+        // Стопка живёт в своей прокрутке: строку сначала показываем целиком.
+        grips[1].BringIntoView();
+        Settle();
         var from = Center(grips[1]);
         var to = Center(grips[0]);
         var view = window.GetVisualDescendants().OfType<MontageView>().First();
@@ -867,6 +870,39 @@ public sealed class MontageWindowTests(NumberedClips clips, SampleMedia samples)
         Point Center(Visual what) => what.TranslatePoint(new Point(what.Bounds.Width / 2, what.Bounds.Height / 2), window)!.Value;
         double Y(int row) => 26 + line.MarkLane - line.Top + montage.Rows[row].Top + (montage.Rows[row].Height / 2);
         Point At(double x, double y) => tracks.TranslatePoint(new Point(x, y), window)!.Value;
+    }
+
+    /// <summary>
+    /// Бросок файла в монтаж: кусок встаёт туда, куда его бросили, — и на одной дорожке,
+    /// и на многих. Раньше в простом режиме место броска терялось и кусок уезжал в конец.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task Dropped_file_lands_where_it_was_dropped_in_both_modes()
+    {
+        var (window, main, montage) = await OpenAsync(clips.First);
+        Assert.False(montage.IsExtended);
+        var before = montage.Timeline.Length;
+
+        // Простой режим: одна дорожка, бросок в середину первого куска.
+        await main.DropAsync([clips.Second], (0, 2));
+        await WaitAsync(() => montage.Timeline.Length > before);
+        Assert.Contains(Starts(montage), start => Math.Abs(start - 2) < 0.01);
+
+        // Расширенный режим: бросок на главную дорожку в другое место тоже не сдвигает кусок в конец.
+        montage.IsExtended = true;
+        Settle();
+        before = montage.Timeline.Length;
+        await main.DropAsync([clips.Dense], (0, 5));
+        await WaitAsync(() => montage.Timeline.Length > before);
+        Assert.Contains(Starts(montage), start => Math.Abs(start - 5) < 0.01);
+        Settle();
+        window.Close();
+        await WaitAsync(() => main.App.Dialog is not null || !window.IsVisible);
+        main.App.Dialog?.Finish("no");
+        await WaitAsync(() => !window.IsVisible);
+
+        static double[] Starts(MontageViewModel montage) =>
+            [.. Enumerable.Range(0, montage.Shown.Clips.Count).Select(i => montage.Shown.StartOf(i).TotalSeconds)];
     }
 
     private async Task<(MainWindow Window, MainViewModel Main, MontageViewModel Montage)> OpenAsync(params string[] files)

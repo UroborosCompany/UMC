@@ -168,10 +168,9 @@ public sealed partial class MontageViewModel
     }
 
     /// <summary>Открывает в эффектах тот раздел, где настраивается этот вид.</summary>
-    public void OpenEffect(EffectKind kind) => Part.Show(kind switch
+    public void OpenEffect(EffectKind kind) => OpenPart(kind switch
     {
         EffectKind.Caption => EffectsPart.Caption,
-        EffectKind.Motion => EffectsPart.Motion,
         EffectKind.Lut or EffectKind.Vignette or EffectKind.Grain => EffectsPart.Color,
         EffectKind.Volume or EffectKind.Equalizer or EffectKind.NoiseReduction or EffectKind.Evenness or EffectKind.Fades => EffectsPart.Sound,
         _ => EffectsPart.Picture,

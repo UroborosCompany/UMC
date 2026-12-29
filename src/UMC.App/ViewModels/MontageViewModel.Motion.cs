@@ -203,13 +203,12 @@ public sealed partial class MontageViewModel
         OnPropertyChanged(nameof(IsKeySeen));
     }
 
-    /// <summary>Обновляет строки движения, пока указатель едет по ролику.</summary>
+    /// <summary>
+    /// Строки движения в списке эффектов больше не показываются: раздел «Движение» убран.
+    /// Сами точки движения остаются в ролике и работают при показе и выводе.
+    /// </summary>
     private void ShowMotionNow()
     {
-        if (IsEffectsTab && IsMotionPart && Clip is { } clip)
-        {
-            ShowMotion(clip);
-        }
     }
 
     /// <summary>Пользователь подвинул ползунок: если у движения есть точки, значение запоминается в этом месте.</summary>

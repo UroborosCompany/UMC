@@ -330,7 +330,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
         Select(index);
         Tab.Show(MontageTab.Effects);
         _isJointOpened = true;
-        Part.Show(EffectsPart.Transition);
+        OpenPart(EffectsPart.Transition);
         ShowTab();
         ShowPart();
     }
@@ -855,7 +855,7 @@ public sealed partial class MontageViewModel : ObservableObject, IDisposable
         // переход показывается, только когда по стыку кусков щёлкнули.
         if (IsEffectsTab && IsTransitionPart && !_isJointOpened && Clip is not null)
         {
-            Part.Show(EffectsPart.Picture);
+            OpenPart(EffectsPart.Picture);
         }
 
         OnPropertyChanged(nameof(IsCutTab));
